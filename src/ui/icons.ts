@@ -54,6 +54,11 @@ export const ICONS = {
     <path class="ln f-cream" d="M8 12q21-3 42-1 2 22 0 43-21 3-42 1Q6 33 8 12z"/>
     <path class="ln-thin" d="M15 43q3-17 10-10t8 8 8-4"/>
     <path class="ln f-game" d="M39 37l4-12L54 6l8 5-11 19z"/><path class="f-ink" d="M39 38l1-6 5 3z"/>`),
+  likely: wrap(`
+    <path class="ln f-coral" d="M22 38l-7 20 9-3 5 7 5-20zM42 38l7 20-9-3-5 7-5-20z"/>
+    <path class="ln f-game" d="M32 3q4 5 9 3 2 5 8 5-1 6 4 9-4 4-2 9-6 1-7 7-6-1-9 4-5-5-11-3-1-6-7-7 2-5-3-9 5-3 4-9 6 0 7-5 4 1 7-4z"/>
+    <circle class="ln f-cream" cx="33" cy="22" r="10.500"/>
+    <circle class="f-ink" cx="29.500" cy="20.500" r="1.900"/><circle class="f-ink" cx="36.500" cy="20.500" r="1.900"/><path class="ln-thin" d="M29 26q4 3 8-.5"/>`),
 
   // Interface
   heart: wrap(`<path class="ln f-coral" d="M32 55C8 39 6 27 8 20c3-11 18-13 24-1 6-12 21-10 24 1 2 7 0 19-24 35z"/>`),

@@ -96,5 +96,13 @@ export const LINES = {
   maxGuess: 24,
 };
 
+export const LIKELY = {
+  rounds: 5,
+  voteSeconds: 25, // it moves on as soon as everyone has voted
+  revealMs: 9000, // long enough to protest
+  minVotes: 2, // fewer than this and nobody "won" the vote
+  pointsPerMatch: 1, // for voting for the one most people voted for (everyone tied for first counts)
+};
+
 /** Host auto-advances from a game's results screen if nobody presses Next. */
 export const RESULTS_AUTO_ADVANCE_MS = 25000;

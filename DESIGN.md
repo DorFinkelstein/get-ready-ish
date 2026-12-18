@@ -71,6 +71,7 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 | Taboo Trap | `taboo` | `#ff9fce` (assumed) | same |
 | T-Rex Runner | `trex` | `#5fd4e6` (assumed) | same, plus the cacti |
 | One Line Each | `lines` | `#7edb7a` (assumed) | same, plus the notepad's edge and the pencil |
+| Most Likely To | `likely` | `#df85ff` (assumed) | same, plus your pick |
 
 **Flappy Bird scene:** *a bird got into the living room at night.* Drawn on canvas in the avatars' style: navy pen outline, flat palette fills, edges slightly uneven like a hand would draw them.
 - **Bird:** amber (amber means "you"), cream belly and wing, coral beak, dot eye. The wing lifts, sweeps down and settles on every flap; the body tips up when flapping and nose-down (about 40° at most) when diving.
@@ -103,12 +104,16 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - **Your turn:** the notepad gets an amber frame, and a green pencil with a coral eraser appears under it. It gets shorter as you draw, until the line ends by itself.
 - **Reveal and gallery:** the word card turns amber for a right guess, cream otherwise. The results show every drawing as a small notepad, with a gray edge if nobody got it.
 
+**Most Likely To:** *a yearbook page of everyone in the room.*
+- **Photos:** one cream photo per player, avatar over name. Your pick turns orchid and lifts. 2 to 4 across on phones, depending on how many play.
+- **Reveal:** the voters' small avatars drop onto the photos one after the other (yours has an orchid ring), photos without votes fade, then the winner turns amber with a rosette. The results list everyone's official titles.
+
 **Shared parts:** the settings button and background stay constant on every screen.
 
 ## 4. Assets and content
 - **Images:** none. All illustration is inline SVG drawn for this project.
 - **Avatars:** 8 household objects with faces (lamp, mug, cushion, remote, houseplant, toaster, teapot, sock). Navy outline, flat fills from the palette, two-dot eyes, each with its own expression.
-- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race), snapping jaws (Taboo Trap), the dinosaur (T-Rex Runner), a squiggle on paper with a pencil (One Line Each).
+- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race), snapping jaws (Taboo Trap), the dinosaur (T-Rex Runner), a squiggle on paper with a pencil (One Line Each), a smiling rosette (Most Likely To).
 - **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the preview mode's bot players and their names are invented. All copy lives in `src/core/copy.ts`.
 
 ## 5. Assumptions
@@ -130,3 +135,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — added the Idle Games window to the lobby: three picks with a border and hard shadow in each game's tint, then the game inside the same sheet, which grows to 48rem. "Your best" is amber. On a phone held sideways the sheet's header, back button and best share one slim bar.
 - 2026-12-19 — added the waiting screen for people who (re)join during a mini-game: one card with the game being played in its tint, and Idle Games as the main button. The lost screen reconnects by itself and shows that on its button.
 - 2026-12-19 — added One Line Each with a green tint `#7edb7a` (assumed), halfway between the lime and the mint, and its notepad (section 3).
+- 2026-12-19 — added Most Likely To with an orchid tint `#df85ff` (assumed) and its yearbook photos (section 3).

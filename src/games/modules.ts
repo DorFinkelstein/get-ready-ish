@@ -10,5 +10,6 @@ import clicker from "./clicker";
 import taboo from "./taboo";
 import trex from "./trex";
 import lines from "./lines";
+import likely from "./likely";
 
-export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words, flappy, clicker, taboo, trex, lines };
+export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words, flappy, clicker, taboo, trex, lines, likely };

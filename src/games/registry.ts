@@ -1,7 +1,7 @@
 // Game metadata only. The playable modules are mapped in modules.ts.
 import type { IconId } from "../ui/icons";
 
-export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy" | "clicker" | "taboo" | "trex" | "lines";
+export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy" | "clicker" | "taboo" | "trex" | "lines" | "likely";
 
 export interface GameInfo {
   id: GameId;
@@ -93,6 +93,15 @@ export const GAMES: Record<GameId, GameInfo> = {
     blurb: "One terrible drawing, made by all of you.",
     rules:
       "Take turns guessing. Everyone else sees a secret word and draws it together, one line each, then the next person takes over. Lift your finger and your line is done. No letters, no numbers, no helping out loud. A right guess is 2 points for the guesser and 1 for everyone who drew. With 6 or more of you, two guess together.",
+  },
+  likely: {
+    id: "likely",
+    name: "Most Likely To",
+    icon: "likely",
+    minPlayers: 3,
+    blurb: "Vote for a friend. Stay friends, ideally.",
+    rules:
+      "Who's most likely to miss a flight while sitting at the gate? Tap whoever fits best, yourself included. Then everyone sees who voted for whom. If you picked the same person as most of the group, you get a point. 5 questions, and nobody's safe.",
   },
 };
 

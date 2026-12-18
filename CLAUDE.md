@@ -19,7 +19,7 @@ Pushing in the middle of someone's game is safe, but players with different vers
 ## Trying things out
 
 - Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
-- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`) plays one game
+- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`, `play-likely`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
 - Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
@@ -105,6 +105,9 @@ its id in `defaultSettings` (`session.ts`).
   the word before the reveal. Lines are streamed to the host, which checks turn, length and points (`linesPen.ts`).
   Words are in `linesWords.ts`, other accepted names after a slash. One message can't be over 16 KB (PeerJS), so
   every device keeps the finished drawings for the gallery itself.
+- **Most Likely To:** 5 prompts, everyone votes for a player, themselves included. 1 point for voting for the one with the
+  most votes (at least 2; everyone tied for first counts). Only the number of votes is sent before the reveal, then who
+  voted for whom. Prompts in `likelyPrompts.ts` tease habits, never looks, age, weight, money, brains or love life.
 - Players tied for first in DumbGPT, Aim, Flappy Bird or T-Rex Runner each get the full bonus.
 
 ## Conventions
