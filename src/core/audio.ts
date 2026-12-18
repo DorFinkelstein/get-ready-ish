@@ -7,6 +7,7 @@ export type SoundId =
   | "lobby.join" | "lobby.leave"
   | "intro.ready" | "intro.tick" | "intro.go"
   | "flappy.flap" | "flappy.point" | "flappy.crash"
+  | "clicker.click" | "clicker.finish"
   | "results.reveal" | "results.winner";
 
 const registry: Partial<Record<SoundId, string>> = {

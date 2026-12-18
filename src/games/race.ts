@@ -63,6 +63,65 @@ export function raceHost(ctx: GameCtx<RaceMy, null>, opts: HostOptions) {
   });
 }
 
+/** "Get ready, 3, 2, 1" over the play area, then out of the way. */
+export function countdownOverlay(
+  ctx: GameCtx<any, any>,
+  opts: { arena: HTMLElement; localStart: number; getReady: string; go: string; onGo(): void }
+) {
+  const countEl = h("span", { class: "race-count" }, "3");
+  const overlay = h("div", { class: "race-overlay" }, h("span", { class: "race-overlay-label" }, opts.getReady), countEl);
+  opts.arena.append(overlay);
+  let lastCount = -1;
+  let raf = 0;
+  const frame = () => {
+    const left = opts.localStart - Date.now();
+    if (left <= 0) {
+      overlay.classList.add("is-hidden");
+      countEl.textContent = opts.go;
+      play("intro.go");
+      return opts.onGo();
+    }
+    const n = Math.min(3, Math.ceil(left / 1000));
+    if (n !== lastCount) {
+      lastCount = n;
+      countEl.textContent = String(n);
+      replay(countEl, "race-tick");
+      play("intro.tick");
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  const stop = () => cancelAnimationFrame(raf);
+  ctx.onCleanup(stop);
+  return { overlay, stop };
+}
+
+interface RankedRow {
+  id: string;
+  rank: number;
+  won: boolean;
+  share: number; // length of the bar, 0 to 1
+  text: string;
+}
+
+/** Results: everyone in order, with a bar each. */
+export function rankedList(ctx: GameCtx<any, any>, rows: RankedRow[]) {
+  return h("ol", { class: "race-results card pop-in" },
+    rows.map((r, i) => {
+      const p = ctx.player(r.id);
+      return h("li", { class: `race-result${r.won ? " is-winner" : ""}${r.id === ctx.selfId ? " is-me" : ""}`, style: `--i:${i}` },
+        h("span", { class: "race-result-rank" }, String(r.rank)),
+        p ? avatarBadge(p, "sm") : null,
+        h("span", { class: "race-row-main" },
+          h("span", { class: "race-row-name" }, p?.name ?? "???"),
+          h("span", { class: "race-row-bar" }, h("span", { style: `--w:${r.share}` }))
+        ),
+        h("span", { class: "race-row-n" }, r.text)
+      );
+    })
+  );
+}
+
 interface ViewOptions {
   arena: HTMLElement; // the play area; the countdown is laid over it
   copy: {
@@ -92,9 +151,6 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
     h("div", { class: "race-score" }, scoreNum, h("span", { class: "race-score-label" }, opts.label)),
     h("div", { class: "race-time" }, h("span", { class: "race-time-track" }, timeFill), timeNum)
   );
-  const countEl = h("span", { class: "race-count" }, "3");
-  const overlay = h("div", { class: "race-overlay" }, h("span", { class: "race-overlay-label" }, c.getReady), countEl);
-  opts.arena.append(overlay);
   const board = h("ol", { class: "race-board" });
   root.append(
     h("div", { class: "race pop-in" },
@@ -138,54 +194,42 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
   };
 
   // ---- clock: countdown -> play -> time's up
-  let phase: "countdown" | "playing" | "over" = "countdown";
-  let lastCount = -1;
+  let over = false;
   let raf = 0;
+  const frame = () => {
+    const left = localEnd - Date.now();
+    if (left <= 0) return end();
+    timeFill.style.transform = `scaleX(${left / durationMs})`;
+    timeNum.textContent = String(Math.ceil(left / 1000));
+    hud.classList.toggle("is-urgent", left <= 5000);
+    raf = requestAnimationFrame(frame);
+  };
+  const countdown = countdownOverlay(ctx, {
+    arena: opts.arena, localStart, getReady: c.getReady, go: c.go,
+    onGo() {
+      opts.onStart();
+      frame();
+    },
+  });
   const end = () => {
-    if (phase === "over") return;
-    phase = "over";
+    if (over) return;
+    over = true;
     opts.onEnd();
     timeFill.style.transform = "scaleX(0)";
     timeNum.textContent = "0";
     ctx.toHost({ k: "score", n: counts[ctx.selfId] });
-    overlay.replaceChildren(
+    countdown.overlay.replaceChildren(
       h("span", { class: "race-count is-done" }, c.timeUp),
       h("span", { class: "race-overlay-label" }, c.tallying)
     );
-    overlay.classList.remove("is-hidden");
+    countdown.overlay.classList.remove("is-hidden");
   };
-  const frame = () => {
-    const now = Date.now();
-    if (now >= localEnd) return end();
-    if (now < localStart) {
-      const n = Math.min(3, Math.ceil((localStart - now) / 1000));
-      if (n !== lastCount) {
-        lastCount = n;
-        countEl.textContent = String(n);
-        replay(countEl, "race-tick");
-        play("intro.tick");
-      }
-    } else {
-      if (phase === "countdown") {
-        phase = "playing";
-        overlay.classList.add("is-hidden");
-        countEl.textContent = c.go;
-        play("intro.go");
-        opts.onStart();
-      }
-      const left = localEnd - now;
-      timeFill.style.transform = `scaleX(${left / durationMs})`;
-      timeNum.textContent = String(Math.ceil(left / 1000));
-      hud.classList.toggle("is-urgent", left <= 5000);
-    }
-    raf = requestAnimationFrame(frame);
-  };
-  raf = requestAnimationFrame(frame);
   ctx.onCleanup(() => cancelAnimationFrame(raf));
 
   // ---- results
   ctx.on("result", (p) => {
     cancelAnimationFrame(raf);
+    countdown.stop();
     end();
     const rows = p.rows as Row[];
     const winners = p.winners as string[];
@@ -197,21 +241,9 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
     root.append(
       h("div", { class: "game-results" },
         verdict(title, null, winners.length ? "good" : "neutral"),
-        h("ol", { class: "race-results card pop-in" },
-          rows.map((r, i) => {
-            const pl = ctx.player(r.id);
-            const won = winners.includes(r.id);
-            return h("li", { class: `race-result${won ? " is-winner" : ""}${r.id === ctx.selfId ? " is-me" : ""}`, style: `--i:${i}` },
-              h("span", { class: "race-result-rank" }, String(rows.findIndex((x) => x.n === r.n) + 1)),
-              pl ? avatarBadge(pl, "sm") : null,
-              h("span", { class: "race-row-main" },
-                h("span", { class: "race-row-name" }, pl?.name ?? "???"),
-                h("span", { class: "race-row-bar" }, h("span", { style: `--w:${r.n / max}` }))
-              ),
-              h("span", { class: "race-row-n" }, opts.amount(r.n))
-            );
-          })
-        ),
+        rankedList(ctx, rows.map((r) => ({
+          id: r.id, rank: rows.findIndex((x) => x.n === r.n) + 1, won: winners.includes(r.id), share: r.n / max, text: opts.amount(r.n),
+        }))),
         pointsList(ctx, points),
         resultsFooter(ctx, points)
       )

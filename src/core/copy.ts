@@ -183,6 +183,27 @@ export const copy = {
     gaps: (n: number) => `${n} gap${n === 1 ? "" : "s"}`,
   },
 
+  clicker: {
+    getReady: "Wind up",
+    go: "Go!",
+    place: "place",
+    tap: "Tap!",
+    click: "Click!",
+    parked: "Parked",
+    phew: "Give that finger a rest",
+    cps: (n: number) => `${n} a second`,
+    hint: "Click the button, the track, or mash the space bar.",
+    hintTouch: "Two thumbs are allowed.",
+    board: "Clicker Race track",
+    ordinal: (n: number) => `${n}${["th", "st", "nd", "rd"][n] ?? "th"}`,
+    finished: (n: number) => (n === 1 ? "You won!" : n === 2 ? "Second!" : n === 3 ? "Third!" : "Made it!"),
+    keepGoing: "Keep going!",
+    winner: (name: string) => `${name} wins. Somebody check that finger.`,
+    nobody: "Nobody moved. Very relaxing race.",
+    time: (ms: number) => `${(ms / 1000).toFixed(2)} s`,
+    gotTo: (pct: number) => `got to ${pct}%`,
+  },
+
   results: {
     title: "Round results",
     pts: (n: number) => `${n} pt${n === 1 ? "" : "s"}`,

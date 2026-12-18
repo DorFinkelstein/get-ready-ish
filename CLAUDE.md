@@ -15,11 +15,11 @@ TypeScript + Vite, no UI framework, static hosting. PeerJS for networking.
 ## Trying things out
 
 - Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
-- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`) plays one game
+- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
 - Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
-  so Aim, Flappy Bird and count-ups freeze there; that isn't a bug.
+  so Aim, Flappy Bird, Clicker Race and count-ups freeze there; that isn't a bug.
 
 ## How it works
 
@@ -67,6 +67,9 @@ its id in `defaultSettings` (`session.ts`).
   (750 KB gzipped) only the host downloads. Missing words go in `EXTRA` in `dictionary.ts`.
 - **Flappy Bird:** 60 seconds, crash and retry freely, only your best run counts. 1 point per full 5
   gaps, plus 2 for the best run. The host refuses scores higher than the clock allows.
+- **Clicker Race:** 3, 2 and 1 points for the first three. Two players: 3 and 2, nobody gets the 1. Each
+  device drives its own car and reports it; the host caps the speed and orders finishes by the racer's
+  own time. Anyone not over the line 20 seconds after the winner is placed by distance.
 - Players tied for first in DumbGPT, Aim or Flappy Bird each get the full bonus.
 
 ## Conventions

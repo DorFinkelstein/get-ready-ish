@@ -26,6 +26,16 @@
   /* per-game tint, overridden by [data-game] */
   --c-game: var(--c-border);
 
+  /* Toy car paint, by lane (all assumed). Amber is missing on purpose: it means "you". */
+  --c-car-1: #6fa3f6;
+  --c-car-2: #ff7a6b;
+  --c-car-3: #6fd6b0;
+  --c-car-4: #c3a6ff;
+  --c-car-5: #fff9eb;
+  --c-car-6: #1560d6;
+  --c-car-7: #ff9fce;
+  --c-car-8: #bfe06a;
+
   /* ---- Typography ---- */
   --font-display: "Lilita One", "Arial Black", "Segoe UI Black", system-ui, sans-serif;
   --font-body: "Figtree Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
@@ -74,6 +84,7 @@
 [data-game="aim"]      { --c-game: #6fa3f6; }
 [data-game="words"]    { --c-game: #6fd6b0; } /* (assumed) */
 [data-game="flappy"]   { --c-game: #c3a6ff; } /* (assumed) */
+[data-game="clicker"]  { --c-game: #bfe06a; } /* (assumed) */
 
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) {

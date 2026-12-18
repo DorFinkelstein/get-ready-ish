@@ -31,6 +31,14 @@ export const ICONS = {
     <path class="ln f-game" d="M33 33C25 29 17 30 10 37q1 5 6 5 0 5 6 5 1 4 6 3 8-5 5-17z"/>
     <circle class="f-ink" cx="41" cy="26" r="3"/>
     <path class="ln-thin" d="M33 13q-1-5-5-6M36 13q1-4 0-7"/>`),
+  clicker: wrap(`
+    <path class="tube-o" d="M8 34h10"/><path class="tube t-grey" d="M8 34h10"/>
+    <path class="ln f-amber" d="M8 33C3 28 2 20 7 19q6 1 4 9l-2 5q4 4 3 10-1 5-6 5-4-3-1-9z"/>
+    <path class="ln f-cream" d="M25 30q-1-15 12-15 12 1 12 15z"/>
+    <path class="ln f-game" d="M14 46q-2-16 12-17h18q15 1 17 13l-1 6H16z"/>
+    <circle class="f-ink" cx="36" cy="23" r="2.4"/><circle class="f-ink" cx="43" cy="23" r="2.4"/>
+    <circle class="ln f-cream" cx="26" cy="48" r="7"/><circle class="ln f-cream" cx="49" cy="48" r="7"/>
+    <circle class="f-ink" cx="26" cy="48" r="2"/><circle class="f-ink" cx="49" cy="48" r="2"/>`),
 
   // Interface
   heart: wrap(`<path class="ln f-coral" d="M32 55C8 39 6 27 8 20c3-11 18-13 24-1 6-12 21-10 24 1 2 7 0 19-24 35z"/>`),

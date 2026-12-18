@@ -73,7 +73,7 @@ export interface SessionState extends Omit<SharedState, "phase"> {
 export const SETTINGS_LIMITS = { gamesPerRound: [1, GAME_IDS.length], readySeconds: [10, 60] } as const;
 
 const defaultSettings = (): HostSettings => ({
-  enabled: { imposter: true, dumbgpt: true, aim: true, words: true, flappy: true },
+  enabled: { imposter: true, dumbgpt: true, aim: true, words: true, flappy: true, clicker: true },
   gamesPerRound: 3,
   readySeconds: 30,
 });

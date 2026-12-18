@@ -45,5 +45,18 @@ export const FLAPPY = {
   retryMs: 650, // how long a crashed bird lies there before a tap restarts
 };
 
+export const CLICKER = {
+  countdownMs: 3500,
+  trackMeters: 100, // about 20 seconds at 7 clicks a second
+  push: 0.42, // speed every click adds, in meters per second...
+  drag: 0.45, // ...and how quickly the car loses it again
+  airDrag: 0.02, // extra drag at high speed, so a fast clicker wins without vanishing
+  maxClicksPerSecond: 20, // more than this isn't a finger
+  placePoints: [3, 2, 1], // first, second, third
+  celebrateMs: 3500, // pause once every scoring place is taken
+  stragglerSeconds: 20, // time everyone else gets after the winner
+  maxSeconds: 90,
+};
+
 /** Host auto-advances from a game's results screen if nobody presses Next. */
 export const RESULTS_AUTO_ADVANCE_MS = 25000;
