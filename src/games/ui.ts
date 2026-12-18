@@ -1,0 +1,102 @@
+// Pieces shared by every mini-game screen.
+import { h, motionReduced } from "../core/dom";
+import { copy } from "../core/copy";
+import { avatarBadge } from "../ui/parts";
+import type { Player } from "../core/session";
+import type { GameCtx } from "./runtime";
+import { RESULTS_AUTO_ADVANCE_MS } from "./config";
+
+/** A shrinking bar for a deadline (local clock). Turns amber for the last 5 seconds. */
+export function timerBar(ctx: GameCtx<any, any>, endsAtLocal: number, totalMs: number) {
+  const fill = h("span", { class: "tbar-fill" });
+  const secs = h("span", { class: "tbar-secs" });
+  const el = h("div", { class: "tbar", role: "timer" }, h("span", { class: "tbar-track" }, fill), secs);
+  let raf = 0;
+  let stopped = false;
+  const tick = () => {
+    if (stopped) return;
+    const left = Math.max(0, endsAtLocal - Date.now());
+    fill.style.transform = `scaleX(${Math.min(1, left / totalMs)})`;
+    secs.textContent = `${Math.ceil(left / 1000)}s`;
+    el.classList.toggle("is-urgent", left <= 5000);
+    if (left > 0) raf = requestAnimationFrame(tick);
+  };
+  tick();
+  const stop = () => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+  };
+  ctx.onCleanup(stop);
+  return { el, stop };
+}
+
+/** Avatar + name, inline. */
+export function who(p: Player | undefined, selfId: string, size: "sm" | "md" = "sm") {
+  if (!p) return h("span", { class: "who" }, "???");
+  return h("span", { class: `who${p.id === selfId ? " is-me" : ""}` },
+    avatarBadge(p, size),
+    h("span", { class: "who-name" }, p.name),
+    p.id === selfId ? h("span", { class: "who-you" }, copy.game.you) : null
+  );
+}
+
+/** "Points this game" list, highest first. */
+export function pointsList(ctx: GameCtx<any, any>, points: Record<string, number>) {
+  const rows = ctx.players
+    .map((p) => ({ p, n: points[p.id] ?? 0 }))
+    .sort((a, b) => b.n - a.n);
+  const any = rows.some((r) => r.n > 0);
+  return h("section", { class: "points" },
+    h("h3", { class: "points-title" }, copy.game.pointsTitle),
+    any
+      ? h("ul", { class: "points-list" },
+          rows.map(({ p, n }, i) =>
+            h("li", { class: `points-row${n > 0 ? " is-scored" : ""}`, style: `--i:${i}` },
+              who(p, ctx.selfId),
+              h("span", { class: "points-n" }, copy.game.plus(n))
+            )))
+      : h("p", { class: "muted" }, copy.game.noPoints)
+  );
+}
+
+/** Host: "Next game" (auto after a while). Guests: a waiting note. */
+export function resultsFooter(ctx: GameCtx<any, any>, points: Record<string, number>) {
+  if (!ctx.isHost) {
+    return h("div", { class: "game-foot" },
+      h("p", { class: "waiting-note" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), copy.game.waitingHost));
+  }
+  const btn = h("button", { class: "btn btn-primary btn-lg", type: "button" },
+    ctx.isLastGame ? copy.game.toResults : copy.game.next);
+  const auto = h("p", { class: "hint center" });
+  btn.addEventListener("click", () => ctx.finish(points));
+  const endsAt = Date.now() + RESULTS_AUTO_ADVANCE_MS;
+  ctx.every(500, () => {
+    const left = Math.ceil((endsAt - Date.now()) / 1000);
+    auto.textContent = left <= 10 ? copy.game.autoNext(Math.max(0, left)) : "";
+    if (left <= 0) ctx.finish(points);
+  });
+  return h("div", { class: "game-foot" }, btn, auto);
+}
+
+/** A big headline card used at the top of each game's results. */
+export function verdict(title: string, sub?: Node | string | null, tone: "good" | "bad" | "neutral" = "neutral") {
+  return h("div", { class: `verdict tone-${tone} pop-in` },
+    h("h2", { class: "verdict-title" }, title),
+    sub ? h("div", { class: "verdict-sub" }, sub) : null
+  );
+}
+
+/** Tally votes: returns counts and the ids that got the most (empty if nobody voted). */
+export function tally(votes: Record<string, string | null>) {
+  const counts: Record<string, number> = {};
+  for (const target of Object.values(votes)) if (target) counts[target] = (counts[target] ?? 0) + 1;
+  const max = Math.max(0, ...Object.values(counts));
+  const top = max > 0 ? Object.keys(counts).filter((id) => counts[id] === max) : [];
+  return { counts, top };
+}
+
+export { shuffle } from "../core/random";
+
+export const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)];
+
+export const reduced = motionReduced;

@@ -1,0 +1,84 @@
+// Tiny DOM helpers. No framework: screens build elements with h() and clean up after themselves.
+
+type Child = Node | string | number | null | undefined | false;
+type Props = Record<string, unknown> & {
+  class?: string;
+  style?: string;
+  on?: Partial<Record<keyof HTMLElementEventMap, (e: any) => void>>;
+};
+
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Props | null = null,
+  ...children: (Child | Child[])[]
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  if (props) {
+    for (const [key, value] of Object.entries(props)) {
+      if (value === undefined || value === null || value === false) continue;
+      if (key === "on") {
+        for (const [evt, fn] of Object.entries(value as object)) el.addEventListener(evt, fn as EventListener);
+      } else if (key === "class") {
+        el.className = String(value);
+      } else if (key === "dataset") {
+        Object.assign(el.dataset, value);
+      } else if (key in el && typeof value !== "string") {
+        (el as any)[key] = value;
+      } else {
+        el.setAttribute(key, value === true ? "" : String(value));
+      }
+    }
+  }
+  append(el, children);
+  return el;
+}
+
+function append(el: Element, children: (Child | Child[])[]) {
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    el.append(child instanceof Node ? child : String(child));
+  }
+}
+
+/** Parses an SVG string (our own, trusted, inline art) into an element. */
+export function svg(markup: string, className?: string): SVGSVGElement {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = markup.trim();
+  const node = tpl.content.firstElementChild as SVGSVGElement;
+  if (className) node.classList.add(...className.split(" "));
+  node.setAttribute("aria-hidden", "true");
+  node.setAttribute("focusable", "false");
+  return node;
+}
+
+export function clear(el: Element) {
+  while (el.firstChild) el.firstChild.remove();
+}
+
+/** Restart a one-shot CSS animation class. */
+export function replay(el: Element, className: string) {
+  el.classList.remove(className);
+  void (el as HTMLElement).offsetWidth;
+  el.classList.add(className);
+}
+
+export const motionReduced = () =>
+  document.documentElement.dataset.motion === "reduced" ||
+  (document.documentElement.dataset.motion !== "full" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/** Animates a number from `from` to `to` inside el.textContent. */
+export function countUp(el: Element, from: number, to: number, ms = 900) {
+  if (motionReduced() || from === to) {
+    el.textContent = String(to);
+    return;
+  }
+  const start = performance.now();
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / ms);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = String(Math.round(from + (to - from) * eased));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}

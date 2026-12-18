@@ -1,0 +1,84 @@
+# Design Spec — Get Ready-ish
+
+> Source of truth for the look of this project. `src/styles/tokens.css` is generated from it.
+> Anything filled in without being told is marked **(assumed)**.
+> When something changes: edit this file first, add a changelog line, then update `tokens.css` and the components.
+
+## 1. Brief
+- **What it is / who it is for:** a serverless P2P party game (remake of Broken Reception). Friends and family, including middle-aged people who don't game much, each on their own phone or laptop, usually sitting together.
+- **Concept:** *A living room at night, lit by the TV.* Deep navy is the dark room, the blues are screen glow, cream is lamp light. Everything is chunky and pressable, like game pieces on the coffee table.
+- **Feeling:** the "we're on the sofa with nothing to do, so anything is fun" feeling. Clean (not chaotic, not "let's eat crayons"), with small animations that give it character. Must not look like Kahoot's educational look.
+- **References:** Gartic Phone (friendliness), Blooket (chunky, game-y presentation, without the classroom part). Avoid: Kahoot look, messy/chaotic collage.
+
+## 2. Global style
+
+### Color roles
+| Token | HEX | RGB | Role | Contrast |
+|---|---|---|---|---|
+| `--c-bg` | `#1a1b41` | 26, 27, 65 | Page background | — |
+| `--c-bg-deep` | `#12132f` | 18, 19, 47 | **(assumed)** Recessed wells: inputs, slider tracks, lobby code tiles | — |
+| `--c-surface` | `#2a2d66` | 42, 45, 102 | Cards, panels, sheets | — |
+| `--c-surface-raised` | `#353985` | 53, 57, 133 | **(assumed)** Hovered/selected tiles | — |
+| `--c-text` | `#fff9eb` | 255, 249, 235 | All text | 15.7:1 on bg, 12.0:1 on surface |
+| `--c-text-muted` | `#c9c6dc` | 201, 198, 220 | **(assumed)** Labels, hints, secondary text | 9.9:1 on bg, 7.6:1 on surface |
+| `--c-accent` | `#0c51c0` | 12, 81, 192 | Primary button fill | cream on it 6.8:1 |
+| `--c-accent-hover` | `#1560d6` | 21, 96, 214 | **(assumed)** Hovered primary button | cream on it 5.4:1 |
+| `--c-border` | `#6fa3f6` | 111, 163, 246 | Outlines on cards, buttons, inputs; links | 6.5:1 on bg |
+| `--c-focus` | `#6fa3f6` | 111, 163, 246 | Keyboard focus ring | 4.95:1 on surface |
+| `--c-depth` | `#0c51c0` | 12, 81, 192 | Hard offset shadow under cards and secondary buttons | — |
+| `--c-depth-btn` | `#072f73` | 7, 47, 115 | **(assumed)** Hard shadow under primary buttons (darker, so it reads under a `#0c51c0` fill) | — |
+| `--c-highlight` | `#ffc145` | 255, 193, 69 | **(assumed hue)** Winner, "your turn", podium #1, the "-ish", host crown, selected avatar | navy text on it |
+| `--c-danger` | `#ff7a6b` | 255, 122, 107 | **(assumed hue)** Errors, lost hearts, wrong answers | 4.9:1 on surface |
+
+Note: `#0c51c0` is only ~2.4:1 against the background, so it is never used as a visible outline. It fills buttons and draws shadows; `#6fa3f6` draws outlines.
+
+### Typography
+- **Display:** Lilita One 400 — titles, wordmark, buttons, big numbers. Fallback `"Arial Black", "Segoe UI Black", system-ui, sans-serif`.
+- **Body:** Figtree (variable, 400–800) — everything else. Fallback `"Segoe UI", system-ui, -apple-system, Roboto, sans-serif`.
+- **Loading:** self-hosted via `@fontsource` packages, bundled by Vite, latin subset only, `font-display: swap`. No third-party CDN.
+- **Scale:** 13 / 15 / 17 (base) / 21 / 28–40 / 44–80 px. Line height 1.5 body, 1.05 display.
+
+### Shape
+- **Corners:** soft — 8 / 14 / 20 px. Pills only for small chips.
+- **Borders:** 2.5px `--c-border`.
+- **Depth:** hard offset shadow straight down (6px cards, 5px buttons). Buttons sink into their shadow on press.
+- **Layout:** phone-first, one thing dominates each screen. Narrow column (30rem) for home; lobby goes two-column on wide screens.
+
+### Spacing and sizing
+- Scale 4 / 8 / 14 / 20 / 32 / 52 px. Touch targets at least 48px.
+
+### Motion — "lively but quick"
+- Easing: `--ease-standard` for moves, `--ease-pop` (small overshoot) for things appearing. Durations 110 / 220 / 380 ms; nothing blocks input.
+- Used for: button press, cards popping in, players bouncing into the lobby, avatar selection bounce, ready-chip flip, countdown pulse in the last 5s, podium rising + score count-up, wordmark bounce on home.
+- **Background:** 4 very slow (40–70s) drifting pools of blue light. Transform-only, no blur filter.
+- **Reduced motion:** honours `prefers-reduced-motion`; the Settings panel can force it on or off (`html[data-motion]`). Background stops, pops become fades.
+
+### Shaders / effects
+- None.
+
+## 3. Per-game themes
+Same base everywhere; each game gets its own icon and one tint (`--c-game`) via `data-game`.
+
+| Game | `data-game` | `--c-game` | Used on |
+|---|---|---|---|
+| Imposter | `imposter` | `#ff7a6b` | intro icon badge, title underline, stage header bar |
+| DumbGPT | `dumbgpt` | `#ffc145` | same |
+| Aim | `aim` | `#6fa3f6` | same |
+
+**Shared parts:** the settings button and background stay constant on every screen.
+
+## 4. Assets and content
+- **Images:** none. All illustration is inline SVG drawn for this project.
+- **Avatars:** 8 household objects with faces (lamp, mug, cushion, remote, houseplant, toaster, teapot, sock). Navy outline, flat fills from the palette, two-dot eyes, each with its own expression.
+- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim).
+- **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the preview mode's bot players and their names are invented. All copy lives in `src/core/copy.ts`.
+
+## 5. Assumptions
+- (assumed) `--c-bg-deep`, `--c-surface-raised`, `--c-text-muted`, `--c-accent-hover`, `--c-depth-btn`, `--c-disabled` were derived from the user's palette.
+- (assumed) Amber `#ffc145` and coral `#ff7a6b` hues; approved as "one warm accent + red", exact hues not confirmed.
+- (assumed) Snarky copy wording.
+
+## 6. Changelog
+- 2026-12-18 — initial spec.
+- 2026-12-18 — after visual review: line-only art parts (mug handle, lamp stem, teapot handle, plug cords, target ticks) drawn as outlined "tubes" so they read on dark wells; home goes two-column at ≥960px with a bobbing avatar "lineup" shelf under the tagline; lobby controls sit below the players on phones; podium heights follow place (ties share height); settings button scrolls with the page instead of floating.
+- 2026-12-18 — mini-games ported. Each game screen uses its tint (`--c-game`) for borders, timer bars and key accents; amber stays "you / winner"; coral stays "danger / imposter". Imposter: cream secret card (coral when you're the imposter), chat-style hint log, avatar suspect tiles. DumbGPT: chat UI (cream user bubble, tinted AI bubble), anonymous answer cards with amber check, results ranked with crown. Aim redesigned: dark dotted arena with tint border, cream/blue/cream/coral targets with an amber lifetime ring, 3-2-1 overlay, particle burst + "+1" on hit, coral ripple on miss, big amber hit counter, live bar leaderboard.

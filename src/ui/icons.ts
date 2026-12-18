@@ -1,0 +1,45 @@
+// Interface and game icons, drawn in the same outline style as the avatars.
+import { svg } from "../core/dom";
+
+const wrap = (body: string, vb = "0 0 64 64") =>
+  `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+
+export const ICONS = {
+  // Games
+  imposter: wrap(`
+    <path class="ln f-cream" d="M8 20q24-12 48 0 2 19-10 30-6 5-14 5t-14-5C6 39 6 30 8 20z"/>
+    <path class="ln f-ink" d="M15 28q6-5 12 1-6 5-12-1zM37 29q6-6 12-1-6 6-12 1z"/>
+    <path class="ln-thin" d="M26 44q6 3 12 0"/>
+    <path class="ln f-game" d="M48 4l2.6 5.4L56 12l-5.4 2.6L48 20l-2.6-5.4L40 12l5.4-2.6z"/>`),
+  dumbgpt: wrap(`
+    <path class="ln f-cream" d="M10 10h44a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H30l-12 11v-11h-8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z"/>
+    <path class="ln-thin" d="M33 10l-4 9 6 5-5 9"/>
+    <circle class="f-ink" cx="20" cy="27" r="3"/><circle class="f-ink" cx="44" cy="27" r="3"/>
+    <path class="ln f-game" d="M50 2l2 4.4 4.4 2-4.4 2L50 15l-2-4.6-4.4-2 4.4-2z"/>`),
+  aim: wrap(`
+    <circle class="ln f-cream" cx="32" cy="32" r="24"/>
+    <circle class="ln f-game" cx="32" cy="32" r="15"/>
+    <circle class="ln f-cream" cx="32" cy="32" r="6"/>
+    <path class="tube-o" d="M32 3v11M32 50v11M3 32h11M50 32h11"/><path class="tube t-cream" d="M32 3v11M32 50v11M3 32h11M50 32h11"/>`),
+
+  // Interface
+  gear: wrap(`<path class="ln-ui" d="M32 21a11 11 0 1 0 0 22 11 11 0 0 0 0-22z"/>
+    <path class="ln-ui" d="M28 6h8l1.5 7 5 2 6-4 5.5 5.5-4 6 2 5 7 1.5v8l-7 1.5-2 5 4 6-5.5 5.5-6-4-5 2L36 58h-8l-1.5-7-5-2-6 4-5.5-5.5 4-6-2-5L6 36v-8l7-1.5 2-5-4-6L16.5 10l6 4 5-2z"/>`),
+  close: wrap(`<path class="ln-ui" d="M16 16l32 32M48 16L16 48"/>`),
+  copy: wrap(`<rect class="ln-ui" x="20" y="20" width="32" height="34" rx="6"/><path class="ln-ui" d="M44 14v-2a4 4 0 0 0-4-4H16a4 4 0 0 0-4 4v28a4 4 0 0 0 4 4h4"/>`),
+  share: wrap(`<path class="ln-ui" d="M32 40V8M20 20l12-12 12 12"/><path class="ln-ui" d="M14 30v22a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V30"/>`),
+  check: wrap(`<path class="ln-ui" d="M12 34l13 13 27-29"/>`),
+  crown: wrap(`<path class="ln f-amber" d="M8 50l-2-30 14 12 12-20 12 20 14-12-2 30z"/>`),
+  back: wrap(`<path class="ln-ui" d="M38 14L20 32l18 18"/>`),
+  plug: wrap(`
+    <path class="ln f-grey" d="M14 22h22v14a11 11 0 0 1-22 0z"/>
+    <path class="tube-o" d="M20 21V10M30 21V10M25 47v8q0 4 6 4h12"/><path class="tube t-grey" d="M20 21V10M30 21V10M25 47v8q0 4 6 4h12"/>
+    <path class="ln f-grey" d="M50 44h-8V30h8a7 7 0 0 1 0 14z"/>
+    <path class="tube-o" d="M58 34h4M58 40h4"/><path class="tube t-grey" d="M58 34h4M58 40h4"/>`, "0 0 66 64"),
+};
+
+export type IconId = keyof typeof ICONS;
+
+export function icon(id: IconId, className = "icon"): SVGSVGElement {
+  return svg(ICONS[id], className);
+}

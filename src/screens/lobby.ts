@@ -1,0 +1,140 @@
+import { clear, h } from "../core/dom";
+import { copy } from "../core/copy";
+import { play } from "../core/audio";
+import {
+  leaveLobby, minPlayersNeeded, playableGames, session, startRound, type SessionState,
+} from "../core/session";
+import { icon } from "../ui/icons";
+import { GAME_IDS, GAMES } from "../games/registry";
+import { emptySeat, playerTile, wordmark } from "../ui/parts";
+import { toast } from "../ui/controls";
+import { openHostSettings } from "./hostSettings";
+import type { Screen } from "./types";
+
+const MAX_PLAYERS = 8;
+
+export function inviteLink(code: string) {
+  return `${location.origin}${location.pathname}#join=${code}`;
+}
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const lobbyScreen: Screen = (root) => {
+  const c = copy.lobby;
+  const s0 = session.get();
+
+  // --- code card ---
+  const codeTiles = h(
+    "div",
+    { class: "code-tiles", "aria-label": `${c.code}: ${s0.code.split("").join(" ")}` },
+    [...s0.code].map((ch, i) => h("span", { class: "code-tile", style: `--i:${i}`, "aria-hidden": "true" }, ch))
+  );
+  const copyBtn = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, icon("copy"), h("span", null, c.copyCode));
+  copyBtn.addEventListener("click", async () => {
+    toast((await copyText(session.get().code)) ? c.copied : c.copyFailed);
+  });
+  const shareBtn = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, icon("share"), h("span", null, c.shareLink));
+  shareBtn.addEventListener("click", async () => {
+    const url = inviteLink(session.get().code);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: copy.appName, text: copy.tagline, url });
+        return;
+      } catch {
+        /* cancelled: fall back to copying */
+      }
+    }
+    toast((await copyText(url)) ? c.linkCopied : c.copyFailed);
+  });
+
+  // --- host controls / guest note ---
+  const settingsBtn = h("button", { class: "btn btn-secondary btn-block", type: "button" }, c.settings);
+  settingsBtn.addEventListener("click", openHostSettings);
+  const startBtn = h("button", { class: "btn btn-primary btn-lg btn-block", type: "button" }, c.start);
+  startBtn.addEventListener("click", startRound);
+  const startNote = h("p", { class: "hint center" });
+  const controls = h("div", { class: "lobby-controls" });
+
+  const statusLine = h("p", { class: "status-line", role: "status", "aria-live": "polite" });
+  const countLabel = h("span", { class: "card-count" });
+  const list = h("ul", { class: "player-grid" });
+
+  const leaveBtn = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, icon("back"), h("span", null, c.leave));
+  leaveBtn.addEventListener("click", leaveLobby);
+
+  root.append(
+    h("div", { class: "lobby" },
+      h("header", { class: "topbar" }, leaveBtn, wordmark("sm")),
+      h("div", { class: "lobby-grid" },
+        h("section", { class: "card code-card pop-in" },
+          h("span", { class: "label" }, c.code),
+          codeTiles,
+          h("div", { class: "btn-row" }, copyBtn, shareBtn)
+        ),
+        h("section", { class: "card players-card pop-in", style: "--delay:60ms" },
+          h("div", { class: "card-head" }, h("h2", { class: "card-title" }, "Players"), countLabel),
+          list,
+          statusLine
+        ),
+        controls
+      )
+    )
+  );
+
+  const seen = new Set<string>();
+  let first = true;
+
+  function render(s: SessionState) {
+    // players
+    clear(list);
+    s.players.forEach((p, i) => {
+      const tile = playerTile(p, s.selfId, i);
+      if (!seen.has(p.id)) {
+        tile.classList.add(first ? "pop-in" : "bounce-in");
+        if (!first) play("lobby.join");
+        seen.add(p.id);
+      }
+      list.append(tile);
+    });
+    const seats = Math.min(MAX_PLAYERS, Math.max(4, s.players.length + 1)) - s.players.length;
+    for (let i = 0; i < seats; i++) list.append(emptySeat(s.players.length + i));
+    countLabel.textContent = c.players(s.players.length);
+
+    // status
+    const e = s.event;
+    statusLine.textContent =
+      e?.kind === "joined" ? c.status.joined(e.name)
+      : e?.kind === "left" ? c.status.left(e.name)
+      : e?.kind === "roundDone" ? c.status.roundDone
+      : s.isHost ? c.status.hostEmpty : "";
+
+    // controls
+    clear(controls);
+    if (s.isHost) {
+      const playable = playableGames(s).length > 0;
+      const need = minPlayersNeeded(s);
+      startBtn.disabled = !playable;
+      // Games that are on but locked until more people join: they get skipped, so say so.
+      const locked = GAME_IDS.filter((id) => s.settings.enabled[id] && GAMES[id].minPlayers > s.players.length).map((id) => GAMES[id]);
+      startNote.textContent =
+        !Number.isFinite(need) ? c.noGames
+        : !playable ? c.needMore(need - s.players.length)
+        : locked.length ? c.needMoreFor(locked.map((g) => g.name), Math.max(...locked.map((g) => g.minPlayers)) - s.players.length)
+        : "";
+      controls.append(startBtn, startNote, settingsBtn);
+    } else {
+      controls.append(h("p", { class: "waiting-note" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), c.waitingHost));
+    }
+    first = false;
+  }
+
+  render(s0);
+  return session.subscribe((s) => s.phase === "lobby" && render(s));
+};

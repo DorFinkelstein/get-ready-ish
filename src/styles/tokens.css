@@ -1,0 +1,87 @@
+/* tokens.css — generated from DESIGN.md. Change DESIGN.md first, then this file.
+   Components use these variables and never hard-code colors, radii or durations. */
+
+:root {
+  /* ---- Color roles ---- */
+  --c-bg: #1a1b41;            /* the dark living room: page background */
+  --c-bg-deep: #12132f;       /* (assumed) recessed wells: inputs, tracks, code tiles */
+  --c-surface: #2a2d66;       /* cards, panels, sheets */
+  --c-surface-raised: #353985;/* (assumed) hover state of surfaces, selected tiles */
+  --c-text: #fff9eb;          /* all text */
+  --c-text-muted: #c9c6dc;    /* (assumed) secondary text, labels, hints */
+  --c-accent: #0c51c0;        /* primary button fill */
+  --c-on-accent: #fff9eb;     /* text on primary buttons */
+  --c-accent-hover: #1560d6;  /* (assumed) hovered primary button */
+  --c-border: #6fa3f6;        /* outlines on cards, buttons, inputs; links */
+  --c-focus: #6fa3f6;         /* keyboard focus ring */
+  --c-depth: #0c51c0;         /* hard offset shadow under cards */
+  --c-depth-btn: #072f73;     /* (assumed) hard shadow under primary buttons */
+  --c-disabled: #3b3e6e;      /* (assumed) disabled fills */
+  --c-highlight: #ffc145;     /* (assumed) winner, your turn, "-ish", host crown */
+  --c-on-highlight: #1a1b41;  /* text on amber */
+  --c-danger: #ff7a6b;        /* (assumed) errors, lost hearts, wrong answers */
+  --c-glow-a: #0c51c0;        /* background light pools */
+  --c-glow-b: #6fa3f6;
+
+  /* per-game tint, overridden by [data-game] */
+  --c-game: var(--c-border);
+
+  /* ---- Typography ---- */
+  --font-display: "Lilita One", "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+  --font-body: "Figtree Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-lg: 1.3125rem;
+  --fs-xl: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  --fs-xxl: clamp(2.75rem, 1.6rem + 6vw, 5rem);
+  --lh-base: 1.5;
+  --lh-tight: 1.05;
+
+  /* ---- Shape ---- */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+  --border-width: 2.5px;
+  --shadow-card: 0 6px 0 var(--c-depth);
+  --shadow-btn: 0 5px 0 var(--c-depth-btn);
+  --shadow-btn-secondary: 0 5px 0 var(--c-depth);
+  --press-depth: 5px;
+
+  /* ---- Spacing ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.875rem;
+  --space-4: 1.25rem;
+  --space-5: 2rem;
+  --space-6: 3.25rem;
+  --tap: 48px;
+  --content-narrow: 30rem;
+  --content-wide: 62rem;
+
+  /* ---- Motion (lively but quick) ---- */
+  --dur-fast: 110ms;
+  --dur-base: 220ms;
+  --dur-slow: 380ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Per-game tints: same base, one accent each */
+[data-game="imposter"] { --c-game: #ff7a6b; }
+[data-game="dumbgpt"]  { --c-game: #ffc145; }
+[data-game="aim"]      { --c-game: #6fa3f6; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}
+:root[data-motion="reduced"] {
+  --dur-fast: 0.01ms;
+  --dur-base: 0.01ms;
+  --dur-slow: 0.01ms;
+}

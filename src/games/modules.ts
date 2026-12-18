@@ -1,0 +1,8 @@
+// Game id -> playable module. Kept apart from registry.ts (pure metadata) to avoid import cycles.
+import type { GameId } from "./registry";
+import type { GameModule } from "./runtime";
+import imposter from "./imposter";
+import dumbgpt from "./dumbgpt";
+import aim from "./aim";
+
+export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim };

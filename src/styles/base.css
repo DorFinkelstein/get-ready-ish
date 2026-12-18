@@ -1,0 +1,158 @@
+/* Base: reset, page, background, typography, motion primitives. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  background: var(--c-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font: var(--fs-base) / var(--lh-base) var(--font-body);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 { margin: 0; font-weight: 400; }
+p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+svg { display: block; }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+::selection { background: var(--c-border); color: var(--c-bg); }
+
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: grid;
+}
+
+/* Every screen stacks in the same grid cell so the outgoing one can fade over the incoming. */
+.screen {
+  grid-area: 1 / 1;
+  min-height: 100dvh;
+  padding:
+    max(var(--space-4), env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-6), env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
+  animation: screen-in var(--dur-slow) var(--ease-standard) both;
+}
+.screen-out {
+  animation: screen-out var(--dur-fast) linear both;
+  pointer-events: none;
+}
+@keyframes screen-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes screen-out { to { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- Background: TV glow on the wall ---------- */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glow {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  opacity: 0.22;
+  will-change: transform;
+  animation: drift 60s ease-in-out infinite alternate;
+}
+.glow-1 { left: -25vmax; top: -30vmax; background: radial-gradient(closest-side, var(--c-glow-a), transparent); }
+.glow-2 { right: -30vmax; top: 10vh; background: radial-gradient(closest-side, var(--c-glow-b), transparent); opacity: 0.12; animation-duration: 74s; animation-delay: -20s; }
+.glow-3 { left: 10vw; bottom: -45vmax; background: radial-gradient(closest-side, var(--c-glow-a), transparent); opacity: 0.18; animation-duration: 52s; animation-delay: -35s; }
+.glow-4 { right: 5vw; top: -40vmax; width: 45vmax; height: 45vmax; background: radial-gradient(closest-side, var(--c-glow-b), transparent); opacity: 0.08; animation-duration: 66s; animation-delay: -12s; }
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.35));
+}
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(8vw, 6vh, 0) scale(1.08); }
+  100% { transform: translate3d(-4vw, 12vh, 0) scale(0.96); }
+}
+
+/* ---------- Motion primitives ---------- */
+.pop-in { animation: pop-in var(--dur-slow) var(--ease-pop) both; animation-delay: var(--delay, calc(var(--i, 0) * 45ms)); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+
+.bounce-in { animation: bounce-in 520ms var(--ease-pop) both; }
+@keyframes bounce-in {
+  0% { opacity: 0; transform: translateY(-24px) scale(0.8); }
+  60% { opacity: 1; transform: translateY(3px) scale(1.04); }
+  100% { transform: none; }
+}
+
+.bounce { animation: bounce 420ms var(--ease-pop); }
+@keyframes bounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.16) translateY(-4px); }
+  100% { transform: scale(1); }
+}
+
+.shake { animation: shake 360ms var(--ease-standard); }
+@keyframes shake {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* Reduced motion: remove movement, keep state changes readable. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .glow { animation: none; }
+  :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+  }
+}
+:root[data-motion="reduced"] .glow { animation: none; }
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+}
+
+/* ---------- Avatar art palette ---------- */
+.avatar-art, .icon, .icon-game, .plug-art { width: 100%; height: 100%; overflow: visible; }
+.ln { stroke: var(--c-bg); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.ln-thin { stroke: var(--c-bg); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.ln-ui { stroke: currentColor; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.tube-o { fill: none; stroke: var(--c-bg); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.tube { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.t-blue { stroke: var(--c-border); }
+.t-cream { stroke: var(--c-text); }
+.t-grey { stroke: var(--c-text-muted); }
+.t-amber { stroke: var(--c-highlight); }
+.eye, .f-ink { fill: var(--c-bg); }
+.f-none { fill: none; }
+.f-amber { fill: var(--c-highlight); }
+.f-blue { fill: var(--c-border); }
+.f-deep { fill: var(--c-accent-hover); }
+.f-coral { fill: var(--c-danger); }
+.f-cream { fill: var(--c-text); }
+.f-grey { fill: var(--c-text-muted); }
+.f-game { fill: var(--c-game); }
+.blush { fill: var(--c-danger); opacity: 0.55; }
+.glint { stroke: var(--c-text); opacity: 0.7; }
+.steam { stroke: var(--c-text-muted); stroke-width: 3; }
