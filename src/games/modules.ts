@@ -8,5 +8,6 @@ import words from "./words";
 import flappy from "./flappy";
 import clicker from "./clicker";
 import taboo from "./taboo";
+import trex from "./trex";
 
-export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words, flappy, clicker, taboo };
+export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words, flappy, clicker, taboo, trex };

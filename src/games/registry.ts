@@ -1,7 +1,7 @@
 // Game metadata only. The playable modules are mapped in modules.ts.
 import type { IconId } from "../ui/icons";
 
-export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy" | "clicker" | "taboo";
+export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy" | "clicker" | "taboo" | "trex";
 
 export interface GameInfo {
   id: GameId;
@@ -75,6 +75,15 @@ export const GAMES: Record<GameId, GameInfo> = {
     blurb: "Describe the word. Three words are a trap, and nobody tells you which.",
     rules:
       "Take turns giving clues. The clue giver sees a secret word and has 30 seconds to type clues for it. Everyone else sees 3 banned words. Guess the secret word and you both get 2 points. If the clue giver uses a banned word, the first to hit the big red button gets 1 point instead. False alarms jam your button.",
+  },
+  trex: {
+    id: "trex",
+    name: "T-Rex Runner",
+    icon: "trex",
+    minPlayers: 2,
+    blurb: "The Wi-Fi is fine. You're doing this on purpose.",
+    rules:
+      "Your dinosaur runs, you jump. Clear every cactus on the windowsill, and it keeps getting faster. Crash and you start over, as often as you like, for 60 seconds. Only your longest run counts, and every 150 on the counter is a point.",
   },
 };
 

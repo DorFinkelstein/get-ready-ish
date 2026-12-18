@@ -167,6 +167,24 @@ export const copy = {
     words: (n: number) => `${n} word${n === 1 ? "" : "s"}`,
   },
 
+  trex: {
+    getReady: "Get ready",
+    go: "Run!",
+    best: "best",
+    timeUp: "Time's up!",
+    tallying: "Sweeping up the soil…",
+    hint: "Tap, click or press space to jump. Hold it to jump higher.",
+    tapToStart: "Tap to run",
+    crashed: ["Ouch. Pointy.", "Extinct. Again.", "The cactus won.", "Tiny arms, big crash.", "It was right there."],
+    again: "Tap to go again",
+    point: "+1 point",
+    board: "T-Rex Runner game",
+    winner: (name: string) => `${name} avoided extinction.`,
+    tie: "Tied for first. The meteor can wait.",
+    nobody: "Nobody ran. The cacti are confused.",
+    units: (n: number) => String(n),
+  },
+
   flappy: {
     getReady: "Get ready",
     go: "Flap!",

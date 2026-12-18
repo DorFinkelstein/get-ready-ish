@@ -44,6 +44,12 @@ export const ICONS = {
     <path class="ln f-cream" d="M10 25q1 1 5 8 5-2 6-8 1 3 6 9 5-4 5-9 1 4 6 9 5-4 5-9 2 5 6 8 4-4 5-8z"/>
     <path class="ln f-game" d="M6 37q8-1 10 6 5-1 5 5 5-3 11 2 6-5 11-2 0-6 5-5 2-7 10-6 1 20-26 21Q5 57 6 37z"/>
     <circle class="f-ink" cx="24" cy="17" r="2.8"/><circle class="f-ink" cx="40" cy="17" r="2.8"/>`),
+  trex: wrap(`
+    <path class="ln f-amber" d="M26 46l-1 13h8M38 45l1 14h8"/>
+    <path class="ln f-amber" d="M30 11q1-6 8-6h14q8 0 8 8v6q0 5-6 5h-8q1 14-5 21-6 6-15 5Q9 48 4 24q0-5 4-2 4 8 11 7 9-1 11-18z"/>
+    <path class="ln-thin" d="M50 18.500q5 .5 9-1.500M45 31q7-1 8 4"/>
+    <circle class="f-ink" cx="43" cy="13" r="3"/>
+    <path class="ln-thin" d="M13 34l3 3M19 35l3 3M25 31l3 3"/>`),
 
   // Interface
   heart: wrap(`<path class="ln f-coral" d="M32 55C8 39 6 27 8 20c3-11 18-13 24-1 6-12 21-10 24 1 2 7 0 19-24 35z"/>`),

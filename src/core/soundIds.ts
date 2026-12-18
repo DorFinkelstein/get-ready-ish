@@ -7,6 +7,7 @@ export const SOUND_IDS = [
   "flappy.flap", "flappy.point", "flappy.crash",
   "clicker.click", "clicker.finish",
   "taboo.buzz", "taboo.falseAlarm", "taboo.guessed",
+  "trex.jump", "trex.point", "trex.crash",
   "results.reveal", "results.winner",
 ] as const;
 

@@ -16,11 +16,11 @@ TypeScript + Vite, no UI framework, static hosting. PeerJS for networking.
 ## Trying things out
 
 - Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
-- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`) plays one game
+- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
 - Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
-  so Aim, Flappy Bird, Clicker Race and count-ups freeze there; that isn't a bug.
+  so Aim, Flappy Bird, T-Rex Runner, Clicker Race and count-ups freeze there; that isn't a bug.
 
 ## How it works
 
@@ -43,9 +43,10 @@ Each game is a `GameModule` (`runtime.ts`):
 - Validate every guest message on the host: sender, phase and content.
 - Don't broadcast secrets, such as who the imposter is or who wrote an answer, before the results.
 
-Games where everyone plays alone against one clock and the highest number wins (Aim, Flappy Bird) share
+Games where everyone plays alone against one clock and the highest number wins (Aim, Flappy Bird, T-Rex Runner) share
 `race.ts`: host tally, countdown, live board and results. Flappy Bird is split into `flappyWorld.ts`
 (physics, seeded so everyone gets the same gaps) and `flappyArt.ts` (canvas, colors read from tokens).
+T-Rex Runner is split the same way, and `canvasPen.ts` holds the drawing helpers both use.
 
 `run()` can start before its container is on the page (it does on guests), so don't measure elements or
 read computed styles there. Wait for a `ResizeObserver` or the first frame. Bots don't show this; test
@@ -69,6 +70,9 @@ its id in `defaultSettings` (`session.ts`).
   (750 KB gzipped) only the host downloads. Missing words go in `EXTRA` in `dictionary.ts`.
 - **Flappy Bird:** 60 seconds, crash and retry freely, only your best run counts. 1 point per full 6
   gaps, plus 2 for the best run. The host refuses scores higher than the clock allows.
+- **T-Rex Runner:** same deal as Flappy Bird: 60 seconds, longest run counts. 1 point per full 150 on the counter,
+  no bonus for the longest run. Speed, jump, cacti and counter follow Chrome's game (`trexWorld.ts`), so a perfect
+  minute is 702. Every screen shows equally far ahead of the dino; keep it that way, it's what makes it fair.
 - **Clicker Race:** 4, 3 and 2 points for the first three, 1 for everyone else who moved. Two players: 3 and 2. Each
   device drives its own car and reports it; the host caps the speed and orders finishes by the racer's
   own time. Anyone not over the line 20 seconds after the winner is placed by distance.

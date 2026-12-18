@@ -13,7 +13,7 @@ npm run contrast   # check tokens.css colour contrast
 
 ## Status
 
-Design, screens, real P2P multiplayer and seven mini-games (Imposter, DumbGPT, Aim, Connect The Words, Flappy Bird, Clicker Race, Taboo Trap) are in.
+Design, screens, real P2P multiplayer and eight mini-games (Imposter, DumbGPT, Aim, Connect The Words, Flappy Bird, Clicker Race, Taboo Trap, T-Rex Runner) are in.
 Sounds are added as they're composed: drop WAVs in `sounds/` and run `npm run sounds` (see `sounds/README.md`). Game timings and
 points live in `src/games/config.ts`.
 
@@ -30,7 +30,7 @@ points live in `src/games/config.ts`.
 
 **Dev tools** (dev server only): the bottom-left panel adds bots on the host, and
 `http://localhost:5173/?x#preview=lobby` (or `intro`, `playing`, `results`, `lost`) jumps to a
-screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
+screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
 
 ## Layout
 
@@ -43,8 +43,9 @@ screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-w
   - `registry.ts` (names, rules), `modules.ts` (id → game), `config.ts` (timings, points).
   - `runtime.ts` + `bus.ts`: how a game runs. The host deals private setup to each player, runs
     the logic and broadcasts; everyone renders. Bots play on the host via each game's `bot()`.
-  - `race.ts`: countdown, clock, live board and results shared by Aim and Flappy Bird.
+  - `race.ts`: countdown, clock, live board and results shared by Aim, Flappy Bird and T-Rex Runner.
   - `flappy.ts` (game), `flappyWorld.ts` (physics, no drawing), `flappyArt.ts` (canvas art).
+  - `trex.ts` (game), `trexWorld.ts` (physics), `trexArt.ts` (canvas art); `canvasPen.ts` has the shared drawing helpers.
   - `clicker.ts` (game), `clickerArt.ts` (SVG cars and track).
   - `taboo.ts` (game), `tabooDeck.ts` (secret and banned words), `tabooMatch.ts` (spots a word and its relatives).
   - `ui.ts`: shared timer bar, points list, results footer. Styles are in `src/styles/games.css`.

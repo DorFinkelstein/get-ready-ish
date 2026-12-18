@@ -24,6 +24,9 @@ Git keeps the OGGs but not the WAVs (they're big), so **keep your originals back
 | `taboo.buzz.wav` | Hitting the red button |
 | `taboo.falseAlarm.wav` | You buzzed and nothing banned was said |
 | `taboo.guessed.wav` | Someone guessed the secret word |
+| `trex.jump.wav` | Every jump in T-Rex Runner (plays a lot, keep it short and soft) |
+| `trex.point.wav` | Every 150 on the counter, when it's worth a point |
+| `trex.crash.wav` | Running into a cactus |
 | `results.reveal.wav` | An answer is revealed; second and third place step onto the podium |
 | `results.winner.wav` | A game's results, and first place on the podium |
 

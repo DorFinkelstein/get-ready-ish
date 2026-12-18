@@ -46,6 +46,14 @@ export const FLAPPY = {
   retryMs: 650, // how long a crashed bird lies there before a tap restarts
 };
 
+export const TREX = {
+  countdownMs: 3500,
+  durationSeconds: 60, // crash and retry as often as you like, the longest run counts
+  unitsPerPoint: 150, // one point for every full 150 on the counter in your longest run
+  winnerBonus: 0, // extra for the longest run (everyone tied for first gets it)
+  retryMs: 650, // how long a crashed dino stands there before a tap restarts
+};
+
 export const CLICKER = {
   countdownMs: 3500,
   trackMeters: 100, // about 20 seconds at 7 clicks a second

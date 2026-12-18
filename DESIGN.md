@@ -69,6 +69,7 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 | Flappy Bird | `flappy` | `#c3a6ff` (assumed) | same, plus the curtains |
 | Clicker Race | `clicker` | `#bfe06a` (assumed) | same, plus the big button |
 | Taboo Trap | `taboo` | `#ff9fce` (assumed) | same |
+| T-Rex Runner | `trex` | `#5fd4e6` (assumed) | same, plus the cacti |
 
 **Flappy Bird scene:** *a bird got into the living room at night.* Drawn on canvas in the avatars' style: navy pen outline, flat palette fills, edges slightly uneven like a hand would draw them.
 - **Bird:** amber (amber means "you"), cream belly and wing, coral beak, dot eye. The wing lifts, sweeps down and settles on every flap; the body tips up when flapping and nose-down (about 40° at most) when diving.
@@ -88,12 +89,19 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - **Chat:** clues are big cream bubbles on the left, guesses small dark ones on the right. Reveal card: amber for a right guess, red for a trap, cream for time up.
 - **Layout:** card and button above the chat on phones, beside it on wide screens. When the keyboard is up, everything shrinks so card, button, chat and input stay in view together.
 
+**T-Rex Runner scene:** *a toy dinosaur loose on the windowsill at night.* Canvas, same pen as Flappy Bird.
+- **Dino:** amber (amber means "you"), cream belly, coral spikes, tiny arm. Legs step with the distance run; it squashes a little on landing and gets crossed-out eyes on a crash.
+- **Cacti:** in the cyan tint, in terracotta pots, some with a coral flower. Same sizes and groups as Chrome's. The strongest color on screen besides the dino.
+- **Background:** stars, moon and two rows of rooftops outside, dim window posts sliding past. The near roofs have no lit windows, because the action is right in front of them. Nothing on the sill looks like a hurdle.
+- **View:** every screen shows equally far ahead of the dino; extra width goes behind it, extra height becomes sky.
+- **Reduced motion:** the town and window stand still. The sill and cacti still move.
+
 **Shared parts:** the settings button and background stay constant on every screen.
 
 ## 4. Assets and content
 - **Images:** none. All illustration is inline SVG drawn for this project.
 - **Avatars:** 8 household objects with faces (lamp, mug, cushion, remote, houseplant, toaster, teapot, sock). Navy outline, flat fills from the palette, two-dot eyes, each with its own expression.
-- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race), snapping jaws (Taboo Trap).
+- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race), snapping jaws (Taboo Trap), the dinosaur (T-Rex Runner).
 - **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the preview mode's bot players and their names are invented. All copy lives in `src/core/copy.ts`.
 
 ## 5. Assumptions
@@ -110,3 +118,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — added Clicker Race with a lime tint `#bfe06a` (assumed), eight car paints and its own floor-level scene (section 3).
 - 2026-12-18 — added Taboo Trap with a pink tint `#ff9fce` (assumed) and a true red `--c-buzzer` `#d92f3f` (assumed) for its button (section 3).
 - 2026-12-18 — Connect The Words: turn changes are much louder. A banner above the input slides to the next player (avatar, name, "you're next" warning), the typer's seat is solid mint, and on your own turn banner, seat and card border go amber, the card hops and an amber frame surrounds the screen until you answer. The letter beside the input is gray unless it's your turn.
+- 2026-12-18 — added T-Rex Runner with a cyan tint `#5fd4e6` (assumed) and its own windowsill scene (section 3).

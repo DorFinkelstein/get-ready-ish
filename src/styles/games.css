@@ -454,6 +454,18 @@
 .flappy-point { left: 0; right: 0; top: 100px; font-size: var(--fs-xl); color: var(--c-highlight); animation: point-up 1100ms var(--ease-standard) forwards; }
 @keyframes point-up { from { transform: scale(0.5); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 70% { transform: none; opacity: 1; } to { transform: translateY(-24px); opacity: 0; } }
 
+/* ================================================================ T-Rex Runner */
+/* Frame, counter and notes are shared with Flappy Bird; the scene is drawn in trexArt.ts. */
+.trex-arena { height: clamp(210px, 36dvh, 400px); }
+@media (min-width: 900px) { .trex-arena { height: clamp(210px, 46dvh, 440px); } }
+.trex-arena .flappy-run { top: 22px; font-size: 3rem; }
+.trex-arena .flappy-note { top: 34%; }
+.trex-arena .flappy-point { top: 78px; }
+@media (max-height: 500px) {
+  .trex-arena .flappy-run { top: 10px; font-size: 2rem; }
+  .trex-arena .flappy-point { top: 44px; }
+}
+
 /* ================================================================ Clicker Race */
 /* Art in clickerArt.ts; clicker.ts sets --band, --lane-h and --car-w from the arena's size. */
 .ck { display: grid; gap: var(--space-3); }
