@@ -11,6 +11,9 @@ import {
   type RejectReason, type ToGuest, type ToHost,
 } from "./protocol";
 
+/** A timer this late means the device was asleep or the tab was frozen. */
+const ASLEEP_MS = PING_EVERY_MS * 2.5;
+
 const PEER_OPTS = { debug: 1 } as const;
 const CONN_OPTS = { reliable: true, serialization: "json" } as const;
 
@@ -60,8 +63,12 @@ export class HostNet {
   private constructor(private peer: Peer, private cb: HostCallbacks) {
     keepBrokerAlive(peer);
     peer.on("connection", (conn) => this.accept(conn));
+    let lastCheck = Date.now();
     this.watchdog = window.setInterval(() => {
       const now = Date.now();
+      // We were the one asleep (phone locked, other app): give everyone a moment to be heard again.
+      if (now - lastCheck > ASLEEP_MS) for (const g of this.guests.values()) g.lastSeen = now;
+      lastCheck = now;
       for (const [pid, g] of this.guests) if (now - g.lastSeen > DROP_AFTER_MS) this.drop(pid);
     }, PING_EVERY_MS);
   }
@@ -89,8 +96,10 @@ export class HostNet {
         }
         pid = msg.pid;
         // Same player reconnecting (new tab connection): replace the stale channel quietly.
-        this.guests.get(pid)?.conn.close();
+        // Set first: closing it fires onGone, which must not mistake this for the player leaving.
+        const stale = this.guests.get(pid)?.conn;
         this.guests.set(pid, { conn, lastSeen: Date.now() });
+        stale?.close();
         return;
       }
       const g = this.guests.get(pid);
@@ -159,7 +168,11 @@ export class GuestNet {
     conn.on("close", lost);
     conn.on("error", lost);
     conn.on("iceStateChanged", (s) => (s === "failed" || s === "closed") && lost());
+    let lastCheck = Date.now();
     this.pinger = window.setInterval(() => {
+      const now = Date.now();
+      if (now - lastCheck > ASLEEP_MS) this.lastPong = now - DROP_AFTER_MS + 2 * PING_EVERY_MS; // just woke up: find out soon
+      lastCheck = now;
       if (Date.now() - this.lastPong > DROP_AFTER_MS) return this.lost();
       this.send({ t: "ping" });
     }, PING_EVERY_MS);

@@ -10,6 +10,7 @@ import { h, motionReduced } from "./core/dom";
 import { copy } from "./core/copy";
 import { applyMotion, prefs } from "./core/prefs";
 import { normalizeCode, session, setInviteCode, type Phase } from "./core/session";
+import { keepScreenOn } from "./core/wakeLock";
 import { GAMES } from "./games/registry";
 import { mountBackground } from "./ui/background";
 import { toast } from "./ui/controls";
@@ -19,6 +20,7 @@ import { jumpTo } from "./preview/bots";
 
 import { homeScreen } from "./screens/home";
 import { lobbyScreen } from "./screens/lobby";
+import { waitingScreen } from "./screens/waiting";
 import { introScreen } from "./screens/intro";
 import { stageScreen } from "./screens/stage";
 import { resultsScreen } from "./screens/results";
@@ -28,6 +30,7 @@ import type { Screen } from "./screens/types";
 const SCREENS: Record<Phase, Screen> = {
   home: homeScreen,
   lobby: lobbyScreen,
+  waiting: waitingScreen,
   intro: introScreen,
   playing: stageScreen,
   results: resultsScreen,
@@ -36,6 +39,7 @@ const SCREENS: Record<Phase, Screen> = {
 
 applyMotion(prefs.get().motion);
 mountBackground();
+keepScreenOn();
 mountSettingsButton();
 if (import.meta.env.DEV) mountPreviewToolbar();
 

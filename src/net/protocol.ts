@@ -3,7 +3,7 @@ import type { AvatarId } from "../ui/avatars";
 import type { SharedState } from "../core/session";
 import type { Envelope } from "../games/bus";
 
-export type RejectReason = "full" | "in-progress";
+export type RejectReason = "full";
 
 /** Guest -> host */
 export type ToHost =

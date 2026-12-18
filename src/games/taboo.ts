@@ -7,7 +7,8 @@ import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
 import { GAMES } from "./registry";
 import { TABOO as CFG } from "./config";
-import { DECK, type Card } from "./tabooDeck";
+import { deck } from "../core/deck";
+import { DECK } from "./tabooDeck";
 import { givesAway, isRight, says } from "./tabooMatch";
 import type { GameModule } from "./runtime";
 import { pick, pointsList, resultsFooter, shuffle, timerBar, verdict } from "./ui";
@@ -22,12 +23,7 @@ interface Round {
   slip: { word: string; clue: number } | null; // the first banned word the clue giver used
 }
 
-// Cards this host hasn't dealt yet, so words don't repeat until the deck runs out.
-let pile: Card[] = [];
-const draw = () => {
-  if (!pile.length) pile = shuffle(DECK);
-  return pile.pop()!;
-};
+const dealCards = deck("taboo", DECK, (c) => c.word);
 
 const tidy = (text: unknown, max: number) => String(text ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -74,7 +70,7 @@ const taboo: GameModule<null, null> = {
         const giver = queue.shift();
         if (!giver || here.length < 2) return void ctx.broadcast({ k: "result", points, rounds });
         n++;
-        const card = draw();
+        const card = dealCards(1)[0];
         now = { giver, word: card.word, banned: shuffle(card.banned), how: "time", by: null, slip: null, live: false, clues: 0 };
         for (const id of here) jammed[id] = 0;
         const startsAt = Date.now() + CFG.readMs;

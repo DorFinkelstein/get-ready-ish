@@ -122,3 +122,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — added T-Rex Runner with a cyan tint `#5fd4e6` (assumed) and its own windowsill scene (section 3).
 - 2026-12-18 — T-Rex Runner: one life each, with spectating. Dinos of other players use the car paints.
 - 2026-12-18 — added the Idle Games window to the lobby: three picks with a border and hard shadow in each game's tint, then the game inside the same sheet, which grows to 48rem. "Your best" is amber. On a phone held sideways the sheet's header, back button and best share one slim bar.
+- 2026-12-19 — added the waiting screen for people who (re)join during a mini-game: one card with the game being played in its tint, and Idle Games as the main button. The lost screen reconnects by itself and shows that on its button.

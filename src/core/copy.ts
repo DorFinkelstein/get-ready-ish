@@ -308,6 +308,17 @@ export const copy = {
     closedBody: "They closed the lobby. Bold move. Start your own?",
     rejoin: "Try to rejoin",
     home: "Back to home",
+    rejoining: "Getting you back in…",
+  },
+
+  waiting: {
+    title: "You're in next",
+    body: "They're in the middle of a mini-game. You join as soon as it ends.",
+    bodyLast: "They're on the last game of the round. You join right after it.",
+    now: "Playing now",
+    idle: "Nothing to do? Warm up with an idle game.",
+    points: (n: number) => `Your ${n} point${n === 1 ? " is" : "s are"} safe.`,
+    leave: "Leave",
   },
 
   settings: {

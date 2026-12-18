@@ -5,62 +5,14 @@ import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
 import { icon } from "../ui/icons";
+import { deck } from "../core/deck";
+import { QUESTIONS } from "./dumbgptQuestions";
 import { GAMES } from "./registry";
 import { DUMBGPT as CFG } from "./config";
 import type { GameModule } from "./runtime";
 import { pick, pointsList, resultsFooter, shuffle, tally, timerBar, verdict } from "./ui";
 
-const QUESTIONS = [
-  "How do I turn on the microwave?",
-  "What's 7 x 8?",
-  "Why is the sky blue?",
-  "How do I make my ex stop texting me?",
-  "How many licks does it take to get to the center of a tootsie pop?",
-  "Explain quantum physics to a golden retriever.",
-  "How do I convince my cat that I am, in fact, the boss?",
-  "What happens if you microwave a phone?",
-  "How do I fold a fitted sheet?",
-  "What's the meaning of life?",
-  "How do I get gum out of my hair?",
-  "Write a haiku about printer ink.",
-  "How do I win an argument with a toddler?",
-  "What's the square root of 144?",
-  "How do I fake being busy at work?",
-  "Why do my socks always disappear in the laundry?",
-  "How do I become a wizard?",
-  "What's a 15% tip on a $42 bill?",
-  "How do I stop procrastinating right now?",
-  "Explain the internet to a caveman.",
-  "How do I get my own WiFi password back from my own router?",
-  "What's a good excuse for being late to a meeting?",
-  "How do I train a fish to do tricks?",
-  "What's the airspeed velocity of an unladen swallow?",
-  "How do I un-send an email I already regret?",
-  "Why does my code work on my machine but not in production?",
-  "How do I convince people I'm a morning person?",
-  "What's 9 squared?",
-  "How do I open a jar that won't open?",
-  "How do I pretend I read the terms and conditions?",
-  "What's the best way to fold a burrito?",
-  "How do I convince my plants to stop dying?",
-  "Why is my printer always out of ink exactly when I need it?",
-  "How do I become the main character of my own life?",
-  "What's 100 divided by 4?",
-  "How do I politely leave a group chat?",
-  "How do I make small talk in an elevator?",
-  "What's the deal with airline food?",
-  "How do I convince my dog that the vacuum isn't evil?",
-  "How do I remember where I parked?",
-  "What's the freezing point of water in Fahrenheit?",
-  "How do I un-invite myself from a party I already said yes to?",
-  "How do I fix a printer jam without losing my mind?",
-  "What's 12 x 12?",
-  "How do I convince my boss I need a raise?",
-  "How do I stop my houseplants from judging me?",
-  "What's the best comeback for 'no offense but...'?",
-  "What do I do if I shit my pants?",
-  "How to get Chicks?",
-];
+const dealQuestions = deck("dumbgpt", QUESTIONS, (q) => q);
 
 const BOT_ANSWERS = [
   "Great question! Have you tried turning it off and on again?",
@@ -87,7 +39,7 @@ const dumbgpt: GameModule<My, Record<string, string>> = {
   info: GAMES.dumbgpt,
 
   setup(ids) {
-    const qs = shuffle(QUESTIONS);
+    const qs = dealQuestions(ids.length);
     const perPlayer: Record<string, My> = {};
     const secret: Record<string, string> = {};
     ids.forEach((id, i) => {

@@ -4,24 +4,14 @@ import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
+import { deck } from "../core/deck";
+import { WORDS } from "./imposterWords";
 import { GAMES } from "./registry";
 import { IMPOSTER as CFG } from "./config";
 import type { GameModule } from "./runtime";
 import { pick, pointsList, resultsFooter, shuffle, tally, timerBar, verdict } from "./ui";
 
-const WORDS = [
-  "banana", "quicksand", "wifi password", "haunted toaster", "expired yogurt",
-  "group project", "gym socks", "in-laws", "capitalism", "Monday",
-  "flat earth", "chicken nugget", "tax return", "houseplant", "landlord",
-  "group chat", "static electricity", "cursed mirror", "printer", "seagull",
-  "moon landing", "escape room", "used car salesman",
-  "conspiracy theory", "vending machine", "roommate", "dial-up internet",
-  "self-checkout", "traffic jam", "spam email", "reality TV", "packing peanuts",
-  "public restroom", "airplane food", "group hug", "wet socks", "elevator music",
-  "fortune cookie", "karaoke", "office chair", "microwave beep", "cult",
-  "garden gnome", "expired coupon", "loading screen", "bureaucracy", "junk drawer",
-  "clown", "seance",
-];
+const dealWord = deck("imposter", WORDS, (w) => w);
 
 const BOT_HINTS = ["hmm", "yellow-ish", "my uncle has one", "smelly", "classic", "loud", "not again", "sticky", "it's complicated", "weekend vibes"];
 
@@ -46,7 +36,7 @@ const imposter: GameModule<My, Secret> = {
   info: GAMES.imposter,
 
   setup(ids) {
-    const word = pick(WORDS);
+    const [word] = dealWord(1);
     const imposterId = pick(ids);
     const order = shuffle(ids);
     const perPlayer: Record<string, My> = {};

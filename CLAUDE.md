@@ -33,8 +33,14 @@ Pushing in the middle of someone's game is safe, but players with different vers
 - **Single page on purpose.** A page navigation would drop the P2P connections.
 - **Screens** (`src/screens/`) are functions that fill a root element and return a cleanup.
 - **Times** in messages are on the host's clock. Convert them with `ctx.toLocal` / `hostToLocal`.
-- Nobody can join mid-round. Each game appears at most once per round, and games that lose too many
-  players are dropped from it (`skipUnplayable`).
+- Whoever (re)joins during a mini-game goes into `waiting` (screen `waiting.ts`, which offers Idle Games) and
+  becomes a player when that game ends. In the lobby, intro and results they're in right away. Returning
+  players keep their points, matched by tab id, or else by name and avatar.
+- Each game appears at most once per round. Games that lose too many players are dropped from it
+  (`skipUnplayable`) and come back if the players do (`restoreSkipped`).
+- A guest who loses the host retries for a minute by itself (`rejoin`). `wakeLock.ts` keeps screens on while connected.
+- Prompts (words, questions, cards) are dealt with `deck()` (`core/deck.ts`): no repeats until all are used,
+  remembered on the host's device.
 
 ### Mini-games (`src/games/`)
 

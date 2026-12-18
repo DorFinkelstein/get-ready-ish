@@ -14,7 +14,8 @@ import { GuestNet, HostNet, type JoinError } from "../net/peer";
 import { MAX_PLAYERS, type ToGuest, type ToHost } from "../net/protocol";
 import { post, type Envelope } from "../games/bus";
 
-export type Phase = "home" | "lobby" | "intro" | "playing" | "results" | "lost";
+/** "waiting" is only ever local: connected, but the others are in the middle of a game. */
+export type Phase = "home" | "lobby" | "waiting" | "intro" | "playing" | "results" | "lost";
 export type SharedPhase = Extract<Phase, "lobby" | "intro" | "playing" | "results">;
 
 export interface Player {
@@ -36,6 +37,7 @@ export interface HostSettings {
 export interface RoundState {
   id: string; // unique per round, so game keys never collide across rounds
   gameIds: GameId[];
+  skipped: GameId[]; // dropped for lack of players; they return if the players do
   index: number; // 0-based game within the round
   introEndsAt: number; // in the LOCAL clock (guests convert from the host clock)
   scoresAtStart: Record<string, number>;
@@ -52,6 +54,7 @@ export interface SharedState {
   phase: SharedPhase;
   code: string;
   players: Player[];
+  waiting: Player[]; // (re)joined during a mini-game; they play from the next one
   settings: HostSettings;
   round: RoundState | null;
   event: LobbyEvent | null;
@@ -68,6 +71,7 @@ export interface SessionState extends Omit<SharedState, "phase"> {
   busy: Busy; // a host/join attempt is in flight
   error: string | null; // last host/join failure, shown on home
   lostReason: LostReason | null;
+  rejoining: boolean; // lost the host, and trying to get back in
 }
 
 export const SETTINGS_LIMITS = { gamesPerRound: [1, GAME_IDS.length], readySeconds: [10, 60] } as const;
@@ -103,6 +107,7 @@ export const session = new Store<SessionState>({
   selfId: "",
   isHost: false,
   players: [],
+  waiting: [],
   settings: defaultSettings(),
   round: null,
   event: null,
@@ -110,6 +115,7 @@ export const session = new Store<SessionState>({
   busy: null,
   error: null,
   lostReason: null,
+  rejoining: false,
 });
 
 const patch = (p: Partial<SessionState>) => session.update((s) => ({ ...s, ...p }));
@@ -143,14 +149,30 @@ export const setBotHooks = (b: BotHooks) => (botHooks = b);
 
 let host: HostNet | null = null;
 let guest: GuestNet | null = null;
-/** Scores of players who dropped, so a reconnect gets their points back. */
-const departed = new Map<string, number>();
+/** Players who dropped, so a reconnect gets their points back. */
+const departed = new Map<string, Player>();
+
+/** Takes a returning player's points out of `departed`, or starts a new player at zero. */
+function welcome(pid: string, msg: Extract<ToHost, { t: "hello" }>): Player {
+  const name = msg.name.slice(0, 16) || "???";
+  // A reloaded tab keeps its id. Someone who closed it and used the link again doesn't, so go by name and avatar.
+  const before = departed.get(pid) ?? [...departed.values()].find((p) => p.name === name && p.avatar === msg.avatar);
+  if (before) departed.delete(before.id);
+  const score = before?.score ?? 0;
+  const { round } = session.get();
+  if (round && !(pid in round.scoresAtStart)) {
+    const start = before ? round.scoresAtStart[before.id] ?? score : score;
+    patch({ round: { ...round, scoresAtStart: { ...round.scoresAtStart, [pid]: start } } });
+  }
+  return { id: pid, name, avatar: msg.avatar, isHost: false, ready: false, score };
+}
 
 function shared(s: SessionState): SharedState {
   return {
     phase: s.phase as SharedPhase,
     code: s.code,
     players: s.players,
+    waiting: s.waiting,
     settings: s.settings,
     round: s.round,
     event: s.event,
@@ -174,32 +196,30 @@ session.subscribe((s) => s.isHost && queueBroadcast());
 const hostCallbacks = {
   onHello(pid: string, msg: Extract<ToHost, { t: "hello" }>) {
     const s = session.get();
-    const existing = s.players.find((p) => p.id === pid);
-    if (existing) {
-      session.update((st) => ({
-        ...st,
-        players: st.players.map((p) => (p.id === pid ? { ...p, name: msg.name, avatar: msg.avatar } : p)),
-      }));
-      queueBroadcast();
+    // Back before we noticed they were gone. Their screen started over, so a running game goes on without them.
+    if (s.phase === "playing" && s.players.some((p) => p.id === pid)) hostCallbacks.onDrop(pid);
+    const { players, waiting, phase } = session.get();
+    if ([...players, ...waiting].some((p) => p.id === pid)) {
+      queueBroadcast(); // they need a fresh snapshot
       return null;
     }
-    if (s.phase !== "lobby") return "in-progress" as const;
-    if (s.players.length >= MAX_PLAYERS) return "full" as const;
-    addPlayer({
-      id: pid, name: msg.name.slice(0, 16) || "???", avatar: msg.avatar,
-      isHost: false, ready: false, score: departed.get(pid) ?? 0,
-    });
-    departed.delete(pid);
+    if (players.length + waiting.length >= MAX_PLAYERS) return "full" as const;
+    const player = welcome(pid, msg);
+    if (phase === "playing") patch({ waiting: [...waiting, player] });
+    else addPlayer(player);
+    restoreSkipped();
     return null;
   },
   onMessage(pid: string, msg: ToHost) {
     if (msg.t === "ready") setReady(pid, msg.ready);
+    else if (!session.get().players.some((p) => p.id === pid)) return; // only waiting: no say in the game
     // Never trust the sender field from the wire: stamp it with the real connection's id.
     else if (msg.t === "game") post({ ...msg.data, from: pid, to: "host" });
   },
   onDrop(pid: string) {
-    const p = session.get().players.find((x) => x.id === pid);
-    if (p) departed.set(pid, p.score);
+    const { players, waiting } = session.get();
+    const p = [...players, ...waiting].find((x) => x.id === pid);
+    if (p) departed.set(pid, p);
     removePlayer(pid);
   },
 };
@@ -217,7 +237,8 @@ function applySnapshot(msg: Extract<ToGuest, { t: "state" }>) {
   clockOffset = offset;
   const { state } = msg;
   const round = state.round ? { ...state.round, introEndsAt: state.round.introEndsAt - offset } : null;
-  patch({ ...state, round, isHost: false });
+  const waiting = state.waiting.some((p) => p.id === session.get().selfId);
+  patch({ ...state, round, isHost: false, phase: waiting ? "waiting" : state.phase });
 }
 
 const guestCallbacks = {
@@ -228,6 +249,7 @@ const guestCallbacks = {
   },
   onLost() {
     goLost("dropped");
+    void rejoin();
   },
 };
 
@@ -254,7 +276,6 @@ const JOIN_ERRORS: Record<JoinError, string> = {
   timeout: "The host isn't answering. Try again in a sec.",
   network: "Couldn't reach the matchmaking server. Is your internet on?",
   full: "That lobby is full. Popular crowd.",
-  "in-progress": "They're mid-round. Try again when it's over.",
 };
 
 /**
@@ -284,7 +305,7 @@ function enterLobbyAsHost(code: string, offline = false) {
   const me = selfPlayer(true);
   departed.clear();
   patch({
-    phase: "lobby", code, selfId: me.id, isHost: true, players: [me], settings: defaultSettings(),
+    phase: "lobby", code, selfId: me.id, isHost: true, players: [me], waiting: [], settings: defaultSettings(),
     round: null, event: null, inviteCode: null, busy: null, error: null, lostReason: null,
   });
   if (!offline) sessionStorage.setItem("gri.lastLobby", JSON.stringify({ code, role: "host" }));
@@ -312,22 +333,26 @@ export function hostOffline() {
   enterLobbyAsHost(generateCode(), true);
 }
 
+let joinAttempt = 0; // so that going home cancels an attempt in flight
+
 export async function joinLobby(code: string) {
   if (session.get().busy) return;
+  const attempt = ++joinAttempt;
   patch({ busy: "join", error: null });
   const me = selfPlayer(false);
   try {
     const { net, first } = await GuestNet.connect(
       code, { t: "hello", pid: me.id, name: me.name, avatar: me.avatar }, guestCallbacks
     );
+    if (attempt !== joinAttempt) return net.leave();
     guest = net;
     sessionStorage.setItem("gri.lastLobby", JSON.stringify({ code, role: "guest" }));
-    patch({ selfId: me.id, inviteCode: null, busy: null, error: null, lostReason: null });
+    patch({ selfId: me.id, inviteCode: null, busy: null, error: null, lostReason: null, rejoining: false });
     applySnapshot(first);
   } catch (e) {
+    if (attempt !== joinAttempt) return;
     const err = (e as JoinError) in JOIN_ERRORS ? JOIN_ERRORS[e as JoinError] : JOIN_ERRORS.network;
-    if (session.get().phase === "lost") patch({ busy: null, phase: "home", inviteCode: code, error: err });
-    else patch({ busy: null, error: err });
+    patch({ busy: null, error: err });
   }
 }
 
@@ -338,7 +363,7 @@ export function leaveLobby() {
   guest?.leave();
   guest = null;
   sessionStorage.removeItem("gri.lastLobby");
-  patch({ phase: "home", code: "", players: [], round: null, event: null, isHost: false, busy: null });
+  patch({ phase: "home", code: "", players: [], waiting: [], round: null, event: null, isHost: false, busy: null });
 }
 
 /** Host-only: add a player (a guest who said hello, or a dev bot). */
@@ -348,27 +373,27 @@ export function addPlayer(player: Player) {
 
 export function removePlayer(id: string) {
   const s = session.get();
-  const gone = s.players.find((p) => p.id === id);
+  const gone = [...s.players, ...s.waiting].find((p) => p.id === id);
   if (!gone) return;
-  patch({ players: s.players.filter((p) => p.id !== id), event: { kind: "left", name: gone.name } });
+  const rest = (list: Player[]) => list.filter((p) => p.id !== id);
+  patch({ players: rest(s.players), waiting: rest(s.waiting), event: { kind: "left", name: gone.name } });
   if (s.phase === "intro" || s.phase === "playing") skipUnplayable(gone.name);
   if (s.phase === "intro") maybeLaunch();
 }
 
-/**
- * Someone left mid-round: drop the games still to come that need more players than we have.
- * Nobody can join mid-round, so a dropped game can't become playable again.
- */
+/** Someone left mid-round: drop the games still to come that need more players than we have. */
 function skipUnplayable(leaver: string) {
-  const { round, phase, players } = session.get();
+  const { round, phase, players, waiting } = session.get();
   if (!round) return;
   const from = phase === "intro" ? round.index : round.index + 1; // a game in progress plays on
   const ahead = round.gameIds.slice(from);
-  const keep = ahead.filter((id) => players.length >= GAMES[id].minPlayers);
+  const keep = ahead.filter((id) => players.length + waiting.length >= GAMES[id].minPlayers);
   if (keep.length === ahead.length) return;
 
   const event: LobbyEvent = { kind: "skipped", name: leaver, games: ahead.filter((id) => !keep.includes(id)) };
-  const nextRound = { ...round, gameIds: [...round.gameIds.slice(0, from), ...keep] };
+  const nextRound = {
+    ...round, gameIds: [...round.gameIds.slice(0, from), ...keep], skipped: [...round.skipped, ...event.games],
+  };
 
   if (phase === "intro" && !keep.length) {
     // Nothing left to play: show the results so far, or go back if no game was played.
@@ -379,6 +404,17 @@ function skipUnplayable(leaver: string) {
   patch({ event, round: nextRound });
   // The game being introduced is gone: introduce the next one.
   if (phase === "intro" && keep[0] !== ahead[0]) enterIntro();
+}
+
+/** Someone (re)joined mid-round: games dropped for lack of players go back to the end of the round. */
+function restoreSkipped() {
+  const { round, phase, players, waiting } = session.get();
+  if (!round || (phase !== "intro" && phase !== "playing")) return;
+  const back = round.skipped.filter((id) => players.length + waiting.length >= GAMES[id].minPlayers);
+  if (!back.length) return;
+  patch({
+    round: { ...round, gameIds: [...round.gameIds, ...back], skipped: round.skipped.filter((id) => !back.includes(id)) },
+  });
 }
 
 export function updateSettings(next: Partial<HostSettings>) {
@@ -398,7 +434,7 @@ export function startRound() {
   patch({
     round: {
       id: Math.random().toString(36).slice(2, 7),
-      gameIds: pickGames(s.settings.gamesPerRound), index: 0, introEndsAt: 0, scoresAtStart,
+      gameIds: pickGames(s.settings.gamesPerRound), skipped: [], index: 0, introEndsAt: 0, scoresAtStart,
     },
     event: null,
   });
@@ -462,13 +498,14 @@ function launchGame() {
 export function finishGame(deltas: Record<string, number>) {
   const s = session.get();
   if (!s.isHost || s.phase !== "playing" || !s.round) return;
-  const players = s.players.map((p) => ({ ...p, score: p.score + (deltas[p.id] ?? 0) }));
+  // Whoever was waiting is in from here on.
+  const players = [...s.players.map((p) => ({ ...p, score: p.score + (deltas[p.id] ?? 0) })), ...s.waiting];
   const next = s.round.index + 1;
   if (next < s.round.gameIds.length) {
-    patch({ players, round: { ...s.round, index: next } });
+    patch({ players, waiting: [], round: { ...s.round, index: next } });
     enterIntro();
   } else {
-    patch({ players, phase: "results" });
+    patch({ players, waiting: [], phase: "results" });
   }
 }
 
@@ -478,14 +515,28 @@ export function backToLobby() {
   patch({ phase: "lobby", round: null, event: { kind: "roundDone" } });
 }
 
-export function rejoin() {
-  const { code } = session.get();
-  if (code) joinLobby(code);
-  else goHome();
+const REJOIN_FOR_MS = 60_000;
+const REJOIN_PAUSE_MS = 2500;
+
+/** Keeps trying for a minute. The host may be the one who's away, sending someone the code for example. */
+export async function rejoin() {
+  const { code, rejoining } = session.get();
+  if (rejoining) return;
+  if (!code) return goHome();
+  patch({ rejoining: true, error: null });
+  const giveUpAt = Date.now() + REJOIN_FOR_MS;
+  while (session.get().rejoining) {
+    await joinLobby(code);
+    if (!session.get().rejoining) return; // back in, or went home
+    if (session.get().error === JOIN_ERRORS.full || Date.now() > giveUpAt) break;
+    await new Promise((r) => window.setTimeout(r, REJOIN_PAUSE_MS));
+  }
+  patch({ rejoining: false });
 }
 
 export function goHome() {
-  patch({ phase: "home", players: [], round: null, event: null, error: null });
+  joinAttempt++;
+  patch({ phase: "home", busy: null, rejoining: false, waiting: [], players: [], round: null, event: null, error: null });
 }
 
 export function setInviteCode(code: string | null) {
@@ -497,7 +548,7 @@ export function simulateLost() {
   goLost("dropped");
 }
 
-// Mid-round, ask before closing or reloading: nobody can rejoin until the round ends, and the
+// Mid-round, ask before closing or reloading: you only get back in at the next mini-game, and the
 // host leaving ends it for everyone. Browsers show their own text, and only after a click/tap.
 window.addEventListener("beforeunload", (e) => {
   const { phase } = session.get();
