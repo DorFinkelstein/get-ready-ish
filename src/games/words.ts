@@ -1,5 +1,5 @@
 // Connect The Words: take turns writing a word that starts with the last letter of the one before.
-// A point per word. Run out of time and you lose a heart; lose all three and you only watch.
+// A point per 3 words, plus one for the longest word. Run out of time and you lose a heart; lose all three and you only watch.
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -35,7 +35,7 @@ const words: GameModule<My, null> = {
     // ---------------------------------------------------------------- host logic
     if (ctx.isHost) {
       const hearts: Record<string, number> = Object.fromEntries(order.map((id) => [id, CFG.hearts]));
-      const score: Record<string, number> = Object.fromEntries(order.map((id) => [id, 0]));
+      const wrote: Record<string, number> = Object.fromEntries(order.map((id) => [id, 0]));
       const used = new Set<string>();
       let dictionary: Set<string> | null = null;
       let letter = ""; // what the next word must start with; empty for the very first word
@@ -97,9 +97,9 @@ const words: GameModule<My, null> = {
         clearTimeout(turnTimer);
         used.add(word);
         letter = lastLetter(word);
-        score[from] += CFG.pointsPerWord;
+        wrote[from]++;
         if (!longest || word.length > longest.word.length) longest = { word, pid: from };
-        ctx.broadcast({ k: "word", pid: from, word, score: score[from] });
+        ctx.broadcast({ k: "word", pid: from, word, wrote: wrote[from] });
         nextTurn();
       });
 
@@ -114,7 +114,11 @@ const words: GameModule<My, null> = {
 
       const end = (survivors: string[]) => {
         done = true;
-        ctx.broadcast({ k: "result", survivors, points: score, hearts, count: used.size, longest });
+        const points: Record<string, number> = {};
+        for (const id of order) {
+          points[id] = Math.floor(wrote[id] / CFG.wordsPerPoint) + (longest?.pid === id ? CFG.longestBonus : 0);
+        }
+        ctx.broadcast({ k: "result", survivors, points, wrote, hearts, count: used.size, longest });
       };
 
       const ready = Promise.race([loadDictionary(), new Promise<null>((r) => window.setTimeout(() => r(null), 8000))]);
@@ -242,7 +246,7 @@ const words: GameModule<My, null> = {
       by.textContent = c.by(ctx.player(pid)?.name ?? "???");
       const s = seats.get(pid);
       if (s) {
-        s.score.textContent = String(p.score);
+        s.score.textContent = String(p.wrote);
         replay(s.score, "bump");
       }
       log.prepend(
@@ -277,11 +281,12 @@ const words: GameModule<My, null> = {
       bar?.stop();
       const survivors = p.survivors as string[];
       const points = p.points as Record<string, number>;
+      const wrote = p.wrote as Record<string, number>;
       const hearts = p.hearts as Record<string, number>;
       const longest = p.longest as { word: string; pid: string } | null;
       const name = (id: string) => ctx.player(id)?.name ?? "???";
       const title = survivors.length === 1 ? c.winner(name(survivors[0])) : survivors.length ? c.timeUp : c.nobody;
-      const rows = [...order].sort((a, b) => points[b] - points[a]);
+      const rows = [...order].sort((a, b) => wrote[b] - wrote[a]);
       play("results.winner");
       clear(root);
       root.append(
@@ -289,7 +294,7 @@ const words: GameModule<My, null> = {
           verdict(title, h("p", { class: "muted" }, c.chainLength(p.count as number)), survivors.length ? "good" : "neutral"),
           longest
             ? h("section", { class: "card chain-best pop-in" },
-                h("span", { class: "label" }, c.longest),
+                h("span", { class: "label" }, c.longest(CFG.longestBonus)),
                 h("span", { class: "chain-best-word" }, longest.word),
                 h("span", { class: "muted" }, c.by(name(longest.pid))))
             : null,
@@ -302,7 +307,7 @@ const words: GameModule<My, null> = {
                 h("span", { class: "who-name" }, name(id)),
                 h("span", { class: "hearts", "aria-label": c.hearts(left) },
                   Array.from({ length: CFG.hearts }, (_, i) => icon("heart", `heart${i >= left ? " is-lost" : ""}`))),
-                h("span", { class: "vote-count" }, c.words(points[id] / CFG.pointsPerWord))
+                h("span", { class: "vote-count" }, c.words(wrote[id]))
               );
             })
           ),

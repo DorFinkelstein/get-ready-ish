@@ -47,7 +47,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 2,
     blurb: "Every word starts where the last one ended.",
     rules:
-      "Take turns writing a word that starts with the last letter of the word before it. Real words, no repeats, and the clock keeps getting faster. Every word is a point. Run out of time and you lose a heart. Lose all 3 and you're stuck watching.",
+      "Take turns writing a word that starts with the last letter of the word before it. Real words, no repeats, and the clock keeps getting faster. Every 3 words you write is a point, and the longest word of the game gets 1 extra. Run out of time and you lose a heart. Lose all 3 and you're stuck watching.",
   },
   flappy: {
     id: "flappy",

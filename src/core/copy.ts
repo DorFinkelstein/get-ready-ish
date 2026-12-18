@@ -161,7 +161,7 @@ export const copy = {
     timeUp: "Time's up. Nobody would crack.",
     nobody: "Nobody survived. Impressive, really.",
     chainLength: (n: number) => `The chain got ${n} word${n === 1 ? "" : "s"} long.`,
-    longest: "Longest word",
+    longest: (bonus: number) => `Longest word, +${bonus}`,
     words: (n: number) => `${n} word${n === 1 ? "" : "s"}`,
   },
 

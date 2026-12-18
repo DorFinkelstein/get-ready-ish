@@ -34,7 +34,8 @@ export const WORDS = {
   missPauseMs: 1500,
   maxMinutes: 4, // whoever still has hearts by then survives
   maxLength: 30,
-  pointsPerWord: 1,
+  wordsPerPoint: 3, // one point for every full 3 words a player wrote
+  longestBonus: 1, // extra for the longest word of the game (first to write it, if there's a tie)
 };
 
 export const FLAPPY = {

@@ -61,7 +61,8 @@ its id in `defaultSettings` (`session.ts`).
   player who didn't vote for them. A hint can't be repeated during the game, by anyone.
 - **DumbGPT:** 1 point per vote, plus 2 for the top answer.
 - **Aim:** 1 point per full 10 hits, plus 2 for the most hits.
-- **Connect The Words:** 1 point per word, no winner bonus. Running out of time costs a heart (3 each);
+- **Connect The Words:** 1 point per full 3 words a player wrote, plus 1 for the longest word of the
+  game (first to write it, on a tie). Running out of time costs a heart (3 each);
   wrong words can be retried. Turns get shorter as the chain grows, and it ends with one player left
   or after 4 minutes. Words are checked on the host against `an-array-of-english-words`, a 3 MB file
   (750 KB gzipped) only the host downloads. Missing words go in `EXTRA` in `dictionary.ts`.
