@@ -61,14 +61,14 @@ its id in `defaultSettings` (`session.ts`).
   player who didn't vote for them. A hint can't be repeated during the game, by anyone.
 - **DumbGPT:** 1 point per vote, plus 2 for the top answer.
 - **Aim:** 1 point per full 10 hits, plus 2 for the most hits.
-- **Connect The Words:** 1 point per full 3 words a player wrote, plus 1 for the longest word of the
+- **Connect The Words:** 1 point per full 4 words a player wrote, plus 1 for the longest word of the
   game (first to write it, on a tie). Running out of time costs a heart (3 each);
   wrong words can be retried. Turns get shorter as the chain grows, and it ends with one player left
   or after 4 minutes. Words are checked on the host against `an-array-of-english-words`, a 3 MB file
   (750 KB gzipped) only the host downloads. Missing words go in `EXTRA` in `dictionary.ts`.
 - **Flappy Bird:** 60 seconds, crash and retry freely, only your best run counts. 1 point per full 5
   gaps, plus 2 for the best run. The host refuses scores higher than the clock allows.
-- **Clicker Race:** 3, 2 and 1 points for the first three. Two players: 3 and 2, nobody gets the 1. Each
+- **Clicker Race:** 4, 3 and 2 points for the first three, 1 for everyone else who moved. Two players: 3 and 2. Each
   device drives its own car and reports it; the host caps the speed and orders finishes by the racer's
   own time. Anyone not over the line 20 seconds after the winner is placed by distance.
 - **Taboo Trap:** everyone gives clues once, 30 seconds each. Right guess: 2 points for the guesser and the

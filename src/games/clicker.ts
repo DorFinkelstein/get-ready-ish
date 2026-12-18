@@ -67,6 +67,7 @@ const clicker: GameModule<My, null> = {
       const cars: Record<string, Car> = Object.fromEntries(ids.map((id) => [id, { d: 0, v: 0 }]));
       const finished: { id: string; ms: number }[] = [];
       const scoringPlaces = Math.min(CFG.placePoints.length, ids.length);
+      const placePoints = ids.length === 2 ? CFG.placePointsForTwo : CFG.placePoints;
       let endsAt = startsAt + CFG.maxSeconds * 1000;
       let done = false;
 
@@ -101,7 +102,7 @@ const clicker: GameModule<My, null> = {
         const places: Place[] = [...finished.map((f) => ({ ...f, d: FINISH })), ...rest];
         const points: Record<string, number> = {};
         // Whoever never moved gets nothing, whatever place that is.
-        places.forEach((p, i) => (points[p.id] = p.d > 0 ? CFG.placePoints[i] ?? 0 : 0));
+        places.forEach((p, i) => (points[p.id] = p.d > 0 ? placePoints[i] ?? CFG.otherPoints : 0));
         ctx.broadcast({ k: "result", places, points });
       };
 

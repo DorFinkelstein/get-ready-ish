@@ -34,7 +34,7 @@ export const WORDS = {
   missPauseMs: 1500,
   maxMinutes: 4, // whoever still has hearts by then survives
   maxLength: 30,
-  wordsPerPoint: 3, // one point for every full 3 words a player wrote
+  wordsPerPoint: 4, // one point for every full 4 words a player wrote
   longestBonus: 1, // extra for the longest word of the game (first to write it, if there's a tie)
 };
 
@@ -53,7 +53,9 @@ export const CLICKER = {
   drag: 0.45, // ...and how quickly the car loses it again
   airDrag: 0.02, // extra drag at high speed, so a fast clicker wins without vanishing
   maxClicksPerSecond: 20, // more than this isn't a finger
-  placePoints: [3, 2, 1], // first, second, third
+  placePoints: [4, 3, 2], // first, second, third
+  placePointsForTwo: [3, 2], // when only two people play
+  otherPoints: 1, // everyone else, as long as they moved
   celebrateMs: 3500, // pause once every scoring place is taken
   stragglerSeconds: 20, // time everyone else gets after the winner
   maxSeconds: 90,

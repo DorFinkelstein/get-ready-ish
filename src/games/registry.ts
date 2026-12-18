@@ -47,7 +47,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 2,
     blurb: "Every word starts where the last one ended.",
     rules:
-      "Take turns writing a word that starts with the last letter of the word before it. Real words, no repeats, and the clock keeps getting faster. Every 3 words you write is a point, and the longest word of the game gets 1 extra. Run out of time and you lose a heart. Lose all 3 and you're stuck watching.",
+      "Take turns writing a word that starts with the last letter of the word before it. Real words, no repeats, and the clock keeps getting faster. Every 4 words you write is a point, and the longest word of the game gets 1 extra. Run out of time and you lose a heart. Lose all 3 and you're stuck watching.",
   },
   flappy: {
     id: "flappy",
@@ -65,7 +65,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 2,
     blurb: "Wind-up cars. Whoever clicks fastest drives fastest.",
     rules:
-      "You're driving a wind-up toy car. Every click winds it, so click faster to go faster. Stop and it runs down. First over the line gets 3 points, second gets 2, third gets 1. With just two of you, there is no third.",
+      "You're driving a wind-up toy car. Every click winds it, so click faster to go faster. Stop and it runs down. First over the line gets 4 points, second gets 3, third gets 2, and everyone else who moved gets 1. With just two of you, it's 3 and 2.",
   },
   taboo: {
     id: "taboo",

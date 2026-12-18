@@ -1,5 +1,5 @@
 // Connect The Words: take turns writing a word that starts with the last letter of the one before.
-// A point per 3 words, plus one for the longest word. Run out of time and you lose a heart; lose all three and you only watch.
+// A point per 4 words, plus one for the longest word. Run out of time and you lose a heart; lose all three and you only watch.
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
