@@ -20,6 +20,7 @@ export function palette(el: Element, c: Ctx) {
     amber: rgb("--c-highlight"), coral: rgb("--c-danger"), tint: rgb("--c-game"),
   };
   const solid = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, str(v)])) as Record<keyof typeof raw, string>;
+  const paints = new Map<string, Rgb>();
   const wall = mix(raw.surface, raw.raised, 0.35);
   return {
     ...solid,
@@ -31,6 +32,12 @@ export function palette(el: Element, c: Ctx) {
     wallInk: str(mix(wall, raw.ink, 0.75)),
     wood: str(mix(raw.ink, raw.raised, 0.45)),
     woodDark: str(mix(raw.ink, raw.raised, 0.2)),
+    /** Any other token, with a darker shade of it. */
+    paint(token: string) {
+      const color = paints.get(token) ?? rgb(token);
+      paints.set(token, color);
+      return [str(color), str(mix(color, raw.ink, 0.3))] as const;
+    },
     /** A color pushed back into the wall, for things you can't bump into. */
     far: (k: keyof typeof raw, t = 0.68) => str(mix(raw[k], wall, t)),
   };

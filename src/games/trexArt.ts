@@ -19,6 +19,7 @@ export interface DinoPose {
   dead: boolean;
   blink: boolean;
   squash: number; // 0 to 1, just after landing
+  paint: number; // 0 is amber, which is always you; 1 to 8 are the others' colors
 }
 
 // ---------------------------------------------------------------- outside (drawn once, as tiles)
@@ -152,6 +153,7 @@ function drawLeg(c: Ctx, k: Palette, hip: number, fill: string, foot: [number, n
 
 /** (x, 0) is the dino's left edge at ground level. */
 function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
+  const [skin, shade] = pose.paint ? k.paint(`--c-car-${pose.paint}`) : [k.amber, k.amberDark];
   const air = pose.height > 0;
   c.save();
   c.translate(x, -pose.height - RUN.dinoHeight);
@@ -168,11 +170,11 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
     return [Math.cos(phase + turn) * 5.5, 42.7 - Math.max(0, -Math.sin(phase + turn)) * 6.5];
   };
   const bob = pose.running && !air ? Math.abs(Math.sin(turn)) * 1.2 : 0;
-  drawLeg(c, k, 20.5, k.amberDark, foot(Math.PI));
+  drawLeg(c, k, 20.5, shade, foot(Math.PI));
   c.translate(0, -bob);
   // Spikes down the back, tucked behind the body.
-  shape(c, "M22.5 5l-5.5 2 4.5 4zM21 12l-6 1.5 4 4.5zM14.5 18l-5-1.5 1 5.5z", k.coral, k.ink, 2.2);
-  shape(c, BODY, k.amber);
+  shape(c, "M22.5 5l-5.5 2 4.5 4zM21 12l-6 1.5 4 4.5zM14.5 18l-5-1.5 1 5.5z", pose.paint === 2 ? k.cream : k.coral, k.ink, 2.2);
+  shape(c, BODY, skin);
   c.save();
   c.clip(new Path2D(BODY));
   shape(c, "M36 15Q26 18 25.5 26 25 33 15 39L36 40z", k.cream);
@@ -182,7 +184,7 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
   const reach = air ? -2.5 : bob;
   const arm = `M28 23.5q4-1 6.8 ${1 + reach}`;
   shape(c, arm, null, k.ink, 6);
-  shape(c, arm, null, k.amber, 2);
+  shape(c, arm, null, skin, 2);
   // Face.
   if (pose.dead) {
     shape(c, "M29.5 4l5 5M34.5 4l-5 5", null, k.ink, 2.2);
@@ -212,9 +214,9 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
   c.fill();
   c.globalAlpha = 1;
   c.translate(0, bob);
-  drawLeg(c, k, 13.5, k.amber, foot(0));
+  drawLeg(c, k, 13.5, skin, foot(0));
   // Hide the top of the near leg's outline, so it grows out of the body.
-  c.fillStyle = k.amber;
+  c.fillStyle = skin;
   c.beginPath();
   c.ellipse(14.5, 31 - bob, 5, 3.6, 0, 0, 7);
   c.fill();
@@ -226,7 +228,7 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
 export interface SceneFrame {
   world: TrexWorld;
   distance: number; // smoothed between steps
-  scenery: number; // distance across all runs, so the view doesn't jump on a retry
+  scenery: number; // how far the view outside has scrolled
   dino: DinoPose;
 }
 

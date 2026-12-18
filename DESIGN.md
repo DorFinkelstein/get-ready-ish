@@ -91,6 +91,7 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 
 **T-Rex Runner scene:** *a toy dinosaur loose on the windowsill at night.* Canvas, same pen as Flappy Bird.
 - **Dino:** amber (amber means "you"), cream belly, coral spikes, tiny arm. Legs step with the distance run; it squashes a little on landing and gets crossed-out eyes on a crash.
+- **Watching others:** after a crash you see someone else's dino in their own color (`--c-car-1` to `-8`, never amber), with a bar under the scene saying who it is. On the live board, crashed players are grayed and struck through, and the one you're watching has a cyan outline.
 - **Cacti:** in the cyan tint, in terracotta pots, some with a coral flower. Same sizes and groups as Chrome's. The strongest color on screen besides the dino.
 - **Background:** stars, moon and two rows of rooftops outside, dim window posts sliding past. The near roofs have no lit windows, because the action is right in front of them. Nothing on the sill looks like a hurdle.
 - **View:** every screen shows equally far ahead of the dino; extra width goes behind it, extra height becomes sky.
@@ -119,3 +120,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — added Taboo Trap with a pink tint `#ff9fce` (assumed) and a true red `--c-buzzer` `#d92f3f` (assumed) for its button (section 3).
 - 2026-12-18 — Connect The Words: turn changes are much louder. A banner above the input slides to the next player (avatar, name, "you're next" warning), the typer's seat is solid mint, and on your own turn banner, seat and card border go amber, the card hops and an amber frame surrounds the screen until you answer. The letter beside the input is gray unless it's your turn.
 - 2026-12-18 — added T-Rex Runner with a cyan tint `#5fd4e6` (assumed) and its own windowsill scene (section 3).
+- 2026-12-18 — T-Rex Runner: one life each, with spectating. Dinos of other players use the car paints.

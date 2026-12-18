@@ -70,9 +70,11 @@ its id in `defaultSettings` (`session.ts`).
   (750 KB gzipped) only the host downloads. Missing words go in `EXTRA` in `dictionary.ts`.
 - **Flappy Bird:** 60 seconds, crash and retry freely, only your best run counts. 1 point per full 6
   gaps, plus 2 for the best run. The host refuses scores higher than the clock allows.
-- **T-Rex Runner:** same deal as Flappy Bird: 60 seconds, longest run counts. 1 point per full 150 on the counter,
-  no bonus for the longest run. Speed, jump, cacti and counter follow Chrome's game (`trexWorld.ts`), so a perfect
-  minute is 702. Every screen shows equally far ahead of the dino; keep it that way, it's what makes it fair.
+- **T-Rex Runner:** everyone starts at once on the same course, one life each. Crash and you watch the others; it ends
+  2 seconds after the last crash, or after 90 seconds. 1 point per full 150 on the counter, plus 2 for the longest run.
+  Speed, jump, cacti and counter follow Chrome's game (`trexWorld.ts`), so surviving all 90 seconds is 1175. Players only
+  send button presses; the host replays them for the score and passes them on for spectating (`Playback`), so the
+  physics must stay deterministic. Every screen shows equally far ahead of the dino, which keeps it fair.
 - **Clicker Race:** 4, 3 and 2 points for the first three, 1 for everyone else who moved. Two players: 3 and 2. Each
   device drives its own car and reports it; the host caps the speed and orders finishes by the racer's
   own time. Anyone not over the line 20 seconds after the winner is placed by distance.
@@ -82,7 +84,7 @@ its id in `defaultSettings` (`session.ts`).
   and so are guesses with a banned word, because the clue giver would read them. The clue giver never sees
   the banned words before the reveal, not even after using one. Cards are in `tabooDeck.ts`: the three banned
   words must not give the secret away together. `tabooMatch.ts` decides what counts as the same word.
-- Players tied for first in DumbGPT, Aim or Flappy Bird each get the full bonus.
+- Players tied for first in DumbGPT, Aim, Flappy Bird or T-Rex Runner each get the full bonus.
 
 ## Conventions
 

@@ -1,5 +1,5 @@
 // Shared by the "everyone plays alone against the same clock, highest number wins" games
-// (Aim, Flappy Bird): host tally, countdown and clock, live board, results.
+// (Aim, Flappy Bird, T-Rex Runner): host tally, countdown and clock, live board, results.
 import { clear, h, replay } from "../core/dom";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -28,6 +28,9 @@ interface HostOptions {
   winnerBonus: number;
   /** The highest number anyone could have by now; anything above is refused. */
   maxAt?(msSinceStart: number): number;
+  /** Scores come from the host's own calculations through `report`, not from the players. */
+  countedByHost?: boolean;
+  beforeResults?(): void;
 }
 
 /** Host only: collects {k:"score", n}, shares the standings, then sends the results. */
@@ -37,20 +40,26 @@ export function raceHost(ctx: GameCtx<RaceMy, null>, opts: HostOptions) {
   const scores: Record<string, number> = Object.fromEntries(ids.map((id) => [id, 0]));
   let dirty = false;
   let done = false;
+  const report = (id: string, n: number) => {
+    if (done || n <= scores[id]) return;
+    scores[id] = n;
+    dirty = true;
+  };
   ctx.on("score", (p, from) => {
-    if (done || !ids.includes(from)) return;
+    if (opts.countedByHost || done || !ids.includes(from)) return;
     const n = Number(p.n);
     if (!Number.isInteger(n) || n <= scores[from]) return;
     if (opts.maxAt && n > opts.maxAt(Date.now() - startsAt)) return;
-    scores[from] = n;
-    dirty = true;
+    report(from, n);
   });
   ctx.every(250, () => {
     if (!dirty || done) return;
     dirty = false;
     ctx.broadcast({ k: "scores", s: scores });
   });
-  ctx.later(startsAt + durationMs + GRACE_MS - Date.now(), () => {
+  const finish = () => {
+    if (done) return;
+    opts.beforeResults?.();
     done = true;
     const rows: Row[] = ids.map((id) => ({ id, n: scores[id] })).sort((a, b) => b.n - a.n);
     const max = rows[0]?.n ?? 0;
@@ -60,7 +69,9 @@ export function raceHost(ctx: GameCtx<RaceMy, null>, opts: HostOptions) {
       points[id] = Math.floor(n / opts.perPoint) + (winners.includes(id) ? opts.winnerBonus : 0);
     }
     ctx.broadcast({ k: "result", rows, winners, points });
-  });
+  };
+  ctx.later(startsAt + durationMs + GRACE_MS - Date.now(), finish);
+  return { report, finish };
 }
 
 /** "Get ready, 3, 2, 1" over the play area, then out of the way. */
@@ -131,6 +142,8 @@ interface ViewOptions {
   label: string; // next to the big number
   hint: string;
   amount(n: number): string; // "12 hits"
+  countedByHost?: boolean; // as in HostOptions: setScore only updates my own screen
+  rowClass?(id: string): string; // extra class for someone's row on the live board
   onStart(): void;
   onEnd(): void;
 }
@@ -167,7 +180,7 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
     board.replaceChildren(
       ...rows.map((r) => {
         const p = ctx.player(r.id);
-        return h("li", { class: `race-row${r.id === ctx.selfId ? " is-me" : ""}` },
+        return h("li", { class: `race-row${r.id === ctx.selfId ? " is-me" : ""} ${opts.rowClass?.(r.id) ?? ""}` },
           p ? avatarBadge(p, "sm") : null,
           h("span", { class: "race-row-main" },
             h("span", { class: "race-row-name" }, p?.name ?? "???"),
@@ -189,7 +202,7 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
     counts[ctx.selfId] = n;
     scoreNum.textContent = String(n);
     replay(scoreNum, "bump");
-    ctx.toHost({ k: "score", n });
+    if (!opts.countedByHost) ctx.toHost({ k: "score", n });
     renderBoard();
   };
 
@@ -217,7 +230,7 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
     opts.onEnd();
     timeFill.style.transform = "scaleX(0)";
     timeNum.textContent = "0";
-    ctx.toHost({ k: "score", n: counts[ctx.selfId] });
+    if (!opts.countedByHost) ctx.toHost({ k: "score", n: counts[ctx.selfId] });
     countdown.overlay.replaceChildren(
       h("span", { class: "race-count is-done" }, c.timeUp),
       h("span", { class: "race-overlay-label" }, c.tallying)
@@ -250,5 +263,5 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
     );
   });
 
-  return { setScore };
+  return { setScore, refresh: renderBoard };
 }

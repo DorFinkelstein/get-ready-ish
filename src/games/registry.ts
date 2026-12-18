@@ -83,7 +83,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 2,
     blurb: "The Wi-Fi is fine. You're doing this on purpose.",
     rules:
-      "Your dinosaur runs, you jump. Clear every cactus on the windowsill, and it keeps getting faster. Crash and you start over, as often as you like, for 60 seconds. Only your longest run counts, and every 150 on the counter is a point.",
+      "Your dinosaur runs, you jump. Clear every cactus on the windowsill, and it keeps getting faster. You only get one life. Crash and you watch the others until everyone's down or 90 seconds are up. Every 150 on the counter is a point, and the longest run gets 2 extra.",
   },
 };
 

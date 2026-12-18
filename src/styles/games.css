@@ -460,11 +460,23 @@
 @media (min-width: 900px) { .trex-arena { height: clamp(210px, 46dvh, 440px); } }
 .trex-arena .flappy-run { top: 22px; font-size: 3rem; }
 .trex-arena .flappy-note { top: 34%; }
+.trex-arena .race-overlay-label { font-size: var(--fs-lg); text-align: center; }
 .trex-arena .flappy-point { top: 78px; }
 @media (max-height: 500px) {
   .trex-arena .flappy-run { top: 10px; font-size: 2rem; }
   .trex-arena .flappy-point { top: 44px; }
 }
+
+/* Who you're watching once you've crashed. Sits under the scene, so it never covers a cactus. */
+.trex-watch { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); margin-top: 6px; border-radius: var(--radius-md); background: var(--c-surface-raised); animation: pop-in var(--dur-base) var(--ease-pop); }
+.trex-watch.is-hidden { display: none; }
+.trex-watch:not(.is-hidden) + .hint { display: none; }
+.trex-watch-text { min-width: 0; display: grid; }
+.trex-watch-name { font-family: var(--font-display); font-size: var(--fs-lg); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trex-watch-hint { font-size: var(--fs-sm); font-weight: 700; color: var(--c-text-muted); }
+.race-row.is-out .avatar, .race-row.is-out .race-row-bar { opacity: 0.4; filter: grayscale(0.8); }
+.race-row.is-out .race-row-name { color: var(--c-text-muted); text-decoration: line-through; }
+.race-row.is-watched { box-shadow: inset 0 0 0 2px var(--c-game); }
 
 /* ================================================================ Clicker Race */
 /* Art in clickerArt.ts; clicker.ts sets --band, --lane-h and --car-w from the arena's size. */

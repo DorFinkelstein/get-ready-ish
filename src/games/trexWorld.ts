@@ -1,6 +1,6 @@
 // T-Rex Runner's rules, with no drawing. Speeds, jump, cacti, gaps and scoring are the numbers from
 // Chrome's offline game, per 1/60s step. Left out: birds, ducking, night mode. Kinder than the original:
-// the first cactus comes a little sooner after a retry, and a jump pressed just before landing still counts.
+// the first cactus comes a little sooner, and a jump pressed just before landing still counts.
 import { seeded } from "./flappyWorld";
 
 export const RUN = {
@@ -61,6 +61,37 @@ export function unitsAfter(ms: number) {
   const { startSpeed: v, acceleration: a, maxSpeed: top } = RUN;
   const rising = Math.min(t, (top - v) / a);
   return toUnits(v * rising + (a * rising * rising) / 2 + (t - rising) * top);
+}
+
+/** A jump button going down (1) or up (0), and after how many steps of the run. */
+export type Press = [step: number, down: 0 | 1];
+
+/**
+ * Plays a run back from its button presses. The cacti and the physics are the same everywhere, so this
+ * is all it takes to watch someone, and for the host to check how far they really got.
+ */
+export class Playback {
+  readonly world: TrexWorld;
+  steps = 0;
+  private readonly presses: readonly Press[]; // may keep growing
+  private next = 0;
+
+  constructor(seed: number, presses: readonly Press[]) {
+    this.presses = presses;
+    this.world = new TrexWorld(seed);
+  }
+
+  advance(to: number, beforeStep?: () => void) {
+    while (this.steps < to && !this.world.crashed) {
+      for (; this.next < this.presses.length && this.presses[this.next][0] <= this.steps; this.next++) {
+        if (this.presses[this.next][1]) this.world.press();
+        else this.world.release();
+      }
+      beforeStep?.();
+      this.world.step();
+      this.steps++;
+    }
+  }
 }
 
 export class TrexWorld {
