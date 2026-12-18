@@ -44,6 +44,7 @@ export interface RoundState {
 export type LobbyEvent =
   | { kind: "joined"; name: string }
   | { kind: "left"; name: string }
+  | { kind: "skipped"; name: string; games: GameId[] } // name left, so these no longer have enough players
   | { kind: "roundDone" };
 
 /** The part the host owns and sends to guests. */
@@ -350,7 +351,34 @@ export function removePlayer(id: string) {
   const gone = s.players.find((p) => p.id === id);
   if (!gone) return;
   patch({ players: s.players.filter((p) => p.id !== id), event: { kind: "left", name: gone.name } });
+  if (s.phase === "intro" || s.phase === "playing") skipUnplayable(gone.name);
   if (s.phase === "intro") maybeLaunch();
+}
+
+/**
+ * Someone left mid-round: drop the games still to come that need more players than we have.
+ * Nobody can join mid-round, so a dropped game can't become playable again.
+ */
+function skipUnplayable(leaver: string) {
+  const { round, phase, players } = session.get();
+  if (!round) return;
+  const from = phase === "intro" ? round.index : round.index + 1; // a game in progress plays on
+  const ahead = round.gameIds.slice(from);
+  const keep = ahead.filter((id) => players.length >= GAMES[id].minPlayers);
+  if (keep.length === ahead.length) return;
+
+  const event: LobbyEvent = { kind: "skipped", name: leaver, games: ahead.filter((id) => !keep.includes(id)) };
+  const nextRound = { ...round, gameIds: [...round.gameIds.slice(0, from), ...keep] };
+
+  if (phase === "intro" && !keep.length) {
+    // Nothing left to play: show the results so far, or go back if no game was played.
+    stopIntroTimer();
+    patch(round.index > 0 ? { event, phase: "results", round: nextRound } : { event, phase: "lobby", round: null });
+    return;
+  }
+  patch({ event, round: nextRound });
+  // The game being introduced is gone: introduce the next one.
+  if (phase === "intro" && keep[0] !== ahead[0]) enterIntro();
 }
 
 export function updateSettings(next: Partial<HostSettings>) {
@@ -468,6 +496,13 @@ export function setInviteCode(code: string | null) {
 export function simulateLost() {
   goLost("dropped");
 }
+
+// Mid-round, ask before closing or reloading: nobody can rejoin until the round ends, and the
+// host leaving ends it for everyone. Browsers show their own text, and only after a click/tap.
+window.addEventListener("beforeunload", (e) => {
+  const { phase } = session.get();
+  if (phase === "intro" || phase === "playing") e.preventDefault();
+});
 
 // Closing the tab: tell the other side right away instead of waiting for a timeout.
 window.addEventListener("pagehide", () => {

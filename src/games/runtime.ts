@@ -66,7 +66,6 @@ export function mountGame(container: HTMLElement, game: GameModule, key: string)
   const players = s.players.map((p) => ({ ...p }));
   const selfId = s.selfId;
   const isHost = s.isHost;
-  const round = s.round!;
   const cleanups: (() => void)[] = [];
   const timers: number[] = [];
   const intervals: number[] = [];
@@ -112,7 +111,11 @@ export function mountGame(container: HTMLElement, game: GameModule, key: string)
     const ctx: GameCtx = {
       key, players, player, selfId, isHost, container, secret,
       my: p.my,
-      isLastGame: round.index === round.gameIds.length - 1,
+      // Read live: later games can be dropped while this one is running.
+      get isLastGame() {
+        const r = session.get().round;
+        return !r || r.index >= r.gameIds.length - 1;
+      },
       alive: () => {
         const now = session.get().players.map((x) => x.id);
         return players.map((x) => x.id).filter((id) => now.includes(id));

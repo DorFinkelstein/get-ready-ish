@@ -1,0 +1,66 @@
+# Get Ready-ish
+
+Serverless P2P party game for friends and family on the same sofa, each on their own device.
+Remake of the owner's older game, [Broken Reception](https://github.com/DorFinkelstein/broken-reception).
+Players include middle-aged people who rarely play games, so keep everything obvious and forgiving.
+
+TypeScript + Vite, no UI framework, static hosting. PeerJS for networking.
+
+## Commands
+
+- `npm run dev`: dev server on http://localhost:5173
+- `npm run typecheck`, `npm run build` (typechecks too). There is no test suite.
+- `npm run contrast`: run after changing colors in `tokens.css`
+
+## Trying things out
+
+- Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
+- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`) plays one game
+  against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
+  hash doesn't reload the page, so change the `?x` part too.
+- Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
+  so Aim and count-ups freeze there; that isn't a bug.
+
+## How it works
+
+- **The host is the authority.** `src/core/session.ts` runs the state machine
+  (home → lobby → intro → playing → results) on the host and broadcasts a full snapshot after every
+  change. Guests only send requests. Never let a guest decide scores or game state.
+- **Single page on purpose.** A page navigation would drop the P2P connections.
+- **Screens** (`src/screens/`) are functions that fill a root element and return a cleanup.
+- **Times** in messages are on the host's clock. Convert them with `ctx.toLocal` / `hostToLocal`.
+- Nobody can join mid-round. Each game appears at most once per round, and games that lose too many
+  players are dropped from it (`skipUnplayable`).
+
+### Mini-games (`src/games/`)
+
+Each game is a `GameModule` (`runtime.ts`):
+- `setup()` runs on the host and deals each player private data, plus a `secret` only the host gets.
+- `run(ctx)` runs on every device. Host logic sits inside `if (ctx.isHost)`; the rest is the view.
+  Players talk to the host with `ctx.toHost`, the host answers with `ctx.broadcast` / `ctx.sendTo`.
+- `bot()` plays for dev bots, on the host.
+- Validate every guest message on the host: sender, phase and content.
+- Don't broadcast secrets, such as who the imposter is or who wrote an answer, before the results.
+
+To add a game: metadata in `registry.ts`, the module in `modules.ts`, numbers in `config.ts`, text in
+`copy.ts`, styles in `games.css`, a `data-game` tint in `tokens.css`, an icon in `ui/icons.ts`, and
+its id in `defaultSettings` (`session.ts`) and `jumpTo` (`preview/bots.ts`).
+
+### Scoring (numbers in `config.ts`)
+
+- **Imposter:** 1 point for voting for the imposter, whoever wins. If the imposter alone has the most
+  votes, every other player gets 3 more. Otherwise, ties included, the imposter gets 1 point per
+  player who didn't vote for them. A hint can't be repeated during the game, by anyone.
+- **DumbGPT:** 1 point per vote, plus 2 for the top answer.
+- **Aim:** 1 point per full 10 hits, plus 2 for the most hits.
+- Players tied for first in DumbGPT or Aim each get the full bonus.
+
+## Conventions
+
+- `DESIGN.md` is the source of truth for looks. Update it and its changelog first, then `tokens.css`.
+  Components use tokens, never hard-coded colors.
+- All player-facing text goes in `src/core/copy.ts`: English, short, snarky but friendly.
+- The owner makes all music and sounds. Don't add or generate audio; `play("…")` calls are silent
+  hooks in `src/core/audio.ts` until the real files arrive.
+- Must work on phones (about 375px wide) and desktop, and respect reduced motion.
+- Everything runs on free public services (PeerJS broker and TURN). Don't add a backend.

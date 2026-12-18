@@ -160,8 +160,10 @@ const dumbgpt: GameModule<My, Record<string, string>> = {
         const result: ResultCard[] = cards
           .map((card) => ({ ...card, author: authorOf[card.id], votes: counts[card.id] ?? 0 }))
           .sort((a, b) => b.votes - a.votes);
-        const points: Record<string, number> = Object.fromEntries(ids.map((id) => [id, 0]));
-        for (const cardId of top) points[authorOf[cardId]] += CFG.pointsForBestAnswer;
+        const points: Record<string, number> = {};
+        for (const card of result) {
+          points[card.author] = card.votes * CFG.pointsPerVote + (top.includes(card.id) ? CFG.winnerBonus : 0);
+        }
         ctx.broadcast({ k: "result", cards: result, winners: top, points });
       };
     }

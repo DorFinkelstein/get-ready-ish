@@ -7,9 +7,12 @@ import "./styles/screens.css";
 import "./styles/games.css";
 
 import { h, motionReduced } from "./core/dom";
+import { copy } from "./core/copy";
 import { applyMotion, prefs } from "./core/prefs";
 import { normalizeCode, session, setInviteCode, type Phase } from "./core/session";
+import { GAMES } from "./games/registry";
 import { mountBackground } from "./ui/background";
+import { toast } from "./ui/controls";
 import { mountSettingsButton } from "./ui/settingsPanel";
 import { mountPreviewToolbar } from "./preview/toolbar";
 import { jumpTo } from "./preview/bots";
@@ -59,12 +62,12 @@ if (jump) {
 
 const app = document.getElementById("app")!;
 let current: { el: HTMLElement; cleanup?: void | (() => void) } | null = null;
-// Intro screens are keyed by game index, so the next game's intro remounts.
+// Intro screens are keyed by game, so the next game's intro remounts (also when one gets skipped).
 let currentKey = "";
 
 function show(phase: Phase) {
   const s = session.get();
-  const key = phase === "intro" ? `intro-${s.round?.index}` : phase;
+  const key = phase === "intro" ? `intro-${s.round?.index}-${s.round?.gameIds[s.round.index]}` : phase;
   if (key === currentKey) return;
   currentKey = key;
 
@@ -84,3 +87,15 @@ function show(phase: Phase) {
 
 show(session.get().phase);
 session.subscribe((s) => show(s.phase));
+
+// Games skipped because someone left: say why the line-up changed. Guests get a fresh copy of the
+// event with every snapshot, so compare contents. (The lobby shows it in its own status line.)
+let lastSkip = "";
+session.subscribe(({ event, phase }) => {
+  const key = event?.kind === "skipped" ? JSON.stringify(event) : "";
+  if (key === lastSkip) return;
+  lastSkip = key;
+  if (event?.kind === "skipped" && phase !== "lobby") {
+    toast(copy.lobby.status.skipped(event.name, event.games.map((id) => GAMES[id].name)));
+  }
+});

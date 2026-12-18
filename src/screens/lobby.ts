@@ -42,16 +42,7 @@ export const lobbyScreen: Screen = (root) => {
   });
   const shareBtn = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, icon("share"), h("span", null, c.shareLink));
   shareBtn.addEventListener("click", async () => {
-    const url = inviteLink(session.get().code);
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: copy.appName, text: copy.tagline, url });
-        return;
-      } catch {
-        /* cancelled: fall back to copying */
-      }
-    }
-    toast((await copyText(url)) ? c.linkCopied : c.copyFailed);
+    toast((await copyText(inviteLink(session.get().code))) ? c.linkCopied : c.copyFailed);
   });
 
   // --- host controls / guest note ---
@@ -112,6 +103,7 @@ export const lobbyScreen: Screen = (root) => {
     statusLine.textContent =
       e?.kind === "joined" ? c.status.joined(e.name)
       : e?.kind === "left" ? c.status.left(e.name)
+      : e?.kind === "skipped" ? c.status.skipped(e.name, e.games.map((id) => GAMES[id].name))
       : e?.kind === "roundDone" ? c.status.roundDone
       : s.isHost ? c.status.hostEmpty : "";
 

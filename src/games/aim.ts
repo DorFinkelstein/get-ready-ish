@@ -65,7 +65,10 @@ const aim: GameModule<My, null> = {
         const rows: Row[] = ids.map((id) => ({ id, n: scores[id] })).sort((a, b) => b.n - a.n);
         const max = rows[0]?.n ?? 0;
         const winners = max > 0 ? rows.filter((r) => r.n === max).map((r) => r.id) : [];
-        const points: Record<string, number> = Object.fromEntries(ids.map((id) => [id, winners.includes(id) ? CFG.pointsForWinner : 0]));
+        const points: Record<string, number> = {};
+        for (const { id, n } of rows) {
+          points[id] = Math.floor(n / CFG.hitsPerPoint) + (winners.includes(id) ? CFG.winnerBonus : 0);
+        }
         ctx.broadcast({ k: "result", rows, winners, points });
       });
     }

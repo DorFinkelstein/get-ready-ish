@@ -1,6 +1,6 @@
 // Imposter: everyone shares a secret word except one player. Hints go round in turns,
 // then everyone votes on who was bluffing. (Ported from Broken Reception.)
-import { clear, h } from "../core/dom";
+import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -24,6 +24,12 @@ const WORDS = [
 ];
 
 const BOT_HINTS = ["hmm", "yellow-ish", "my uncle has one", "smelly", "classic", "loud", "not again", "sticky", "it's complicated", "weekend vibes"];
+
+/** Two hints count as the same if they only differ in case, spacing or punctuation. */
+const hintKey = (text: string) => {
+  const t = text.normalize("NFKC").toLowerCase();
+  return t.replace(/[^\p{L}\p{N}]/gu, "") || t.trim(); // emoji-only hints compare as they are
+};
 
 interface My {
   isImposter: boolean;
@@ -59,6 +65,7 @@ const imposter: GameModule<My, Secret> = {
       let turn = 0;
       let turnTimer = 0;
       let phase: "hints" | "vote" | "done" = "hints";
+      const used = new Set<string>(); // every hint said this game, by anyone
       const votes: Record<string, string | null> = {};
       let voteTimer = 0;
       ctx.onCleanup(() => {
@@ -89,7 +96,11 @@ const imposter: GameModule<My, Secret> = {
       ctx.on("hint-submit", (p, from) => {
         if (phase !== "hints" || from !== current()) return;
         const text = String(p.text ?? "").trim().slice(0, 60);
-        if (text) submitHint(text);
+        if (!text) return;
+        const key = hintKey(text);
+        if (used.has(key)) return ctx.sendTo(from, { k: "hint-repeated", text });
+        used.add(key);
+        submitHint(text);
       });
 
       const startVote = () => {
@@ -114,17 +125,19 @@ const imposter: GameModule<My, Secret> = {
         const { imposterId, word: secretWord } = ctx.secret!;
         const { counts, top } = tally(votes);
         // caught: the imposter alone has the most votes.
-        // tie: the imposter is tied for most votes with someone innocent — too murky to reward.
+        // tie: the imposter is tied for most votes with someone innocent, so they get away too.
         // escaped: everything else (including nobody voting).
         const outcome: Outcome =
           top.length === 1 && top[0] === imposterId ? "caught" : top.includes(imposterId) ? "tie" : "escaped";
         const points: Record<string, number> = {};
+        const caught = outcome === "caught";
         for (const id of order) {
-          points[id] =
-            outcome === "tie" ? 0
-            : id === imposterId ? (outcome === "escaped" ? CFG.pointsIfEscaped : 0)
-            : outcome === "caught" ? CFG.pointsIfCaught : 0;
+          if (id === imposterId) continue;
+          points[id] = (votes[id] === imposterId ? CFG.pointsForRightVote : 0) + (caught ? CFG.pointsIfCaught : 0);
         }
+        // Not voting at all counts as fooled; players who left don't count.
+        const fooled = ctx.alive().filter((id) => id !== imposterId && votes[id] !== imposterId).length;
+        points[imposterId] = caught ? 0 : fooled * CFG.pointsPerFooled;
         ctx.broadcast({ k: "result", imposterId, word: secretWord, outcome, counts, points });
       };
 
@@ -155,16 +168,30 @@ const imposter: GameModule<My, Secret> = {
     const form = h("form", { class: "composer" }, input, sendBtn);
     const turnLine = h("p", { class: "turn-line" });
     const timerSlot = h("div", { class: "timer-slot" });
+    const hintError = h("p", { class: "form-error", role: "alert" });
+    let myTurn = false;
     let turnTimerBar: { stop(): void } | null = null;
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const text = input.value.trim();
       if (!text || input.disabled) return;
+      hintError.textContent = "";
       ctx.toHost({ k: "hint-submit", text });
       input.value = "";
       input.disabled = sendBtn.disabled = true;
       play("ui.click");
+    });
+
+    // The host says someone already used that hint: hand it back to edit.
+    ctx.on("hint-repeated", (p) => {
+      if (!myTurn) return;
+      hintError.textContent = c.repeated;
+      input.disabled = sendBtn.disabled = false;
+      input.value = p.text as string;
+      input.select();
+      replay(form, "shake");
+      play("ui.error");
     });
 
     let hintsShown = false;
@@ -178,7 +205,7 @@ const imposter: GameModule<My, Secret> = {
           h("section", { class: "card imp-main pop-in" },
             h("div", { class: "card-head" }, h("h2", { class: "card-title" }, "Hints"), roundPill),
             log,
-            h("div", { class: "turn-box" }, turnLine, timerSlot, form)
+            h("div", { class: "turn-box" }, turnLine, timerSlot, form, hintError)
           )
         )
       );
@@ -191,6 +218,8 @@ const imposter: GameModule<My, Secret> = {
       const round = Math.floor(i / order.length) + 1;
       roundPill.textContent = c.round(round, CFG.hintRounds);
       const mine = p.pid === ctx.selfId;
+      myTurn = mine;
+      hintError.textContent = "";
       const name = ctx.player(p.pid as string)?.name ?? "???";
       turnLine.textContent = mine ? c.yourTurn : c.waitingFor(name);
       turnLine.classList.toggle("is-mine", mine);
@@ -230,6 +259,7 @@ const imposter: GameModule<My, Secret> = {
     ctx.on("vote-start", (p) => {
       showHints();
       turnTimerBar?.stop();
+      myTurn = false;
       let myVote: string | null = null;
       const progress = h("span", { class: "pill" }, copy.game.voted(0, ctx.alive().length));
       const grid = h("div", { class: "suspect-grid", role: "radiogroup", "aria-label": c.voteTitle });
@@ -291,7 +321,7 @@ const imposter: GameModule<My, Secret> = {
       clear(root);
       root.append(
         h("div", { class: "game-results" },
-          verdict(title, null, outcome === "tie" ? "neutral" : (outcome === "escaped") === isImposter ? "good" : "bad"),
+          verdict(title, null, (outcome !== "caught") === isImposter ? "good" : "bad"),
           h("section", { class: "card unmask pop-in", style: "--delay:150ms" },
             h("div", { class: "unmask-who" }, imp ? avatarBadge(imp, "lg") : null),
             h("p", { class: "unmask-line" }, c.wasImposter(imp?.name ?? "Someone")),
@@ -306,8 +336,14 @@ const imposter: GameModule<My, Secret> = {
   },
 
   bot(b) {
+    const used = new Set<string>();
+    b.on("hint", (p) => p.text && used.add(hintKey(p.text as string)));
     b.on("turn", (p) => {
-      if (p.pid === b.id) b.later(1200 + Math.random() * 2000, () => b.toHost({ k: "hint-submit", text: pick(BOT_HINTS) }));
+      if (p.pid !== b.id) return;
+      b.later(1200 + Math.random() * 2000, () => {
+        const fresh = BOT_HINTS.filter((t) => !used.has(hintKey(t)));
+        b.toHost({ k: "hint-submit", text: fresh.length ? pick(fresh) : `hint no. ${(p.i as number) + 1}` });
+      });
     });
     b.on("vote-start", () => {
       const others = b.my.order.filter((id) => id !== b.id);

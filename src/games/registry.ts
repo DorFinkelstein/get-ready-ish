@@ -1,5 +1,4 @@
-// Game metadata only. Gameplay modules from Broken Reception get ported in the next build;
-// each will add hostSetup()/run() to its entry here.
+// Game metadata only. The playable modules are mapped in modules.ts.
 import type { IconId } from "../ui/icons";
 
 export type GameId = "imposter" | "dumbgpt" | "aim";
@@ -21,7 +20,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 3,
     blurb: "One of you has no idea what the secret word is.",
     rules:
-      "Everyone gets the same secret word, except the imposter, who gets nothing but nerve. Drop hints for 3 rounds, then vote out whoever seems clueless. Guess wrong and the imposter walks away with the points.",
+      "Everyone gets the same secret word, except the imposter, who gets nothing but nerve. Drop hints for 3 rounds, then vote out whoever seems clueless. No repeating a hint. Spot the imposter for a point, catch them together for 3 more. Miss, and they score for everyone they fooled.",
   },
   dumbgpt: {
     id: "dumbgpt",
@@ -30,7 +29,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 3,
     blurb: "Be the world's worst AI. Get voted best.",
     rules:
-      "Everyone gets a different question, some easy, some unhinged. Answer like the world's worst AI, then vote for the best response: funniest, most accurate, or most confidently wrong.",
+      "Everyone gets a different question, some easy, some unhinged. Answer like the world's worst AI, then vote for the best response: funniest, most accurate, or most confidently wrong. Every vote is a point, and the winner gets 2 extra.",
   },
   aim: {
     id: "aim",
@@ -39,7 +38,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 2,
     blurb: "Smash targets faster than everyone else.",
     rules:
-      "A target pops up somewhere on the board. Smash it before the next one shows up. Whoever destroys the most targets in 15 seconds takes the point. Ties split the win.",
+      "A target pops up somewhere on the board. Smash it before the next one shows up. You have 15 seconds. Every 10 hits is a point, and the most hits gets 2 extra.",
   },
 };
 

@@ -22,6 +22,7 @@ export const introScreen: Screen = (root) => {
   const secs = h("span", { class: "cd-secs" });
   ring.append(secs);
 
+  const gameOf = h("span", { class: "pill" });
   const chips = h("ul", { class: "ready-chips" });
   const readyCount = h("span", { class: "ready-count" });
   const readyBtn = h("button", { class: "btn btn-primary btn-lg btn-block", type: "button" });
@@ -33,7 +34,7 @@ export const introScreen: Screen = (root) => {
   root.append(
     h("div", { class: "intro", dataset: { game: game.id } },
       h("section", { class: "card intro-card pop-in" },
-        h("span", { class: "pill" }, c.gameOf(round.index + 1, round.gameIds.length)),
+        gameOf,
         h("div", { class: "game-badge" }, icon(game.icon, "icon-game")),
         h("h1", { class: "game-title" }, game.name),
         h("p", { class: "rules" }, game.rules),
@@ -48,6 +49,7 @@ export const introScreen: Screen = (root) => {
 
   const readyState = new Map<string, boolean>();
   function render(s: SessionState) {
+    if (s.round) gameOf.textContent = c.gameOf(s.round.index + 1, s.round.gameIds.length);
     clear(chips);
     s.players.forEach((p) => {
       const chip = h("li", { class: `ready-chip${p.ready ? " is-ready" : ""}`, title: p.name },
