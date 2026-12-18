@@ -1,7 +1,7 @@
 // Game metadata only. The playable modules are mapped in modules.ts.
 import type { IconId } from "../ui/icons";
 
-export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy" | "clicker";
+export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy" | "clicker" | "taboo";
 
 export interface GameInfo {
   id: GameId;
@@ -66,6 +66,15 @@ export const GAMES: Record<GameId, GameInfo> = {
     blurb: "Wind-up cars. Whoever clicks fastest drives fastest.",
     rules:
       "You're driving a wind-up toy car. Every click winds it, so click faster to go faster. Stop and it runs down. First over the line gets 3 points, second gets 2, third gets 1. With just two of you, there is no third.",
+  },
+  taboo: {
+    id: "taboo",
+    name: "Taboo Trap",
+    icon: "taboo",
+    minPlayers: 3,
+    blurb: "Describe the word. Three words are a trap, and nobody tells you which.",
+    rules:
+      "Take turns giving clues. The clue giver sees a secret word and has 30 seconds to type clues for it. Everyone else sees 3 banned words. Guess the secret word and you both get 2 points. If the clue giver uses a banned word, the first to hit the big red button gets 1 point instead. False alarms jam your button.",
   },
 };
 

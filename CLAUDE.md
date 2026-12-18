@@ -15,7 +15,7 @@ TypeScript + Vite, no UI framework, static hosting. PeerJS for networking.
 ## Trying things out
 
 - Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
-- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`) plays one game
+- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
 - Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
@@ -71,6 +71,12 @@ its id in `defaultSettings` (`session.ts`).
 - **Clicker Race:** 3, 2 and 1 points for the first three. Two players: 3 and 2, nobody gets the 1. Each
   device drives its own car and reports it; the host caps the speed and orders finishes by the racer's
   own time. Anyone not over the line 20 seconds after the winner is placed by distance.
+- **Taboo Trap:** everyone gives clues once, 30 seconds each. Right guess: 2 points for the guesser and the
+  clue giver. First to buzz a used banned word: 1 point. Either one ends the round. Buzzing when nothing
+  banned was said jams your button for 5 seconds. Clues with the secret word (or half of it) are refused,
+  and so are guesses with a banned word, because the clue giver would read them. The clue giver never sees
+  the banned words before the reveal, not even after using one. Cards are in `tabooDeck.ts`: the three banned
+  words must not give the secret away together. `tabooMatch.ts` decides what counts as the same word.
 - Players tied for first in DumbGPT, Aim or Flappy Bird each get the full bonus.
 
 ## Conventions

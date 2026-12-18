@@ -29,6 +29,7 @@
 | `--c-depth-btn` | `#072f73` | 7, 47, 115 | **(assumed)** Hard shadow under primary buttons (darker, so it reads under a `#0c51c0` fill) | — |
 | `--c-highlight` | `#ffc145` | 255, 193, 69 | **(assumed hue)** Winner, "your turn", podium #1, the "-ish", host crown, selected avatar | navy text on it |
 | `--c-danger` | `#ff7a6b` | 255, 122, 107 | **(assumed hue)** Errors, lost hearts, wrong answers | 4.9:1 on surface |
+| `--c-buzzer` | `#d92f3f` | 217, 47, 63 | **(assumed)** The big red button, crosses and sprung trap in Taboo Trap | cream on it 4.5:1 |
 
 Note: `#0c51c0` is only ~2.4:1 against the background, so it is never used as a visible outline. It fills buttons and draws shadows; `#6fa3f6` draws outlines.
 
@@ -67,6 +68,7 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 | Connect The Words | `words` | `#6fd6b0` (assumed) | same |
 | Flappy Bird | `flappy` | `#c3a6ff` (assumed) | same, plus the curtains |
 | Clicker Race | `clicker` | `#bfe06a` (assumed) | same, plus the big button |
+| Taboo Trap | `taboo` | `#ff9fce` (assumed) | same |
 
 **Flappy Bird scene:** *a bird got into the living room at night.* Drawn on canvas in the avatars' style: navy pen outline, flat palette fills, edges slightly uneven like a hand would draw them.
 - **Bird:** amber (amber means "you"), cream belly and wing, coral beak, dot eye. The wing lifts, sweeps down and settles on every flap; the body tips up when flapping and nose-down (about 40° at most) when diving.
@@ -80,12 +82,18 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - **Camera:** follows your car; the strip on top shows everyone between start and finish.
 - **Button:** one big lime button. It sits under the track, or beside it on a phone held sideways, so fingers never cover the race.
 
+**Taboo Trap:** *a game-show buzzer on the coffee table.*
+- **Card:** the cream card shows the secret word to the clue giver, or three banned words with red hand-drawn crosses to everyone else.
+- **Buzzer:** `--c-buzzer` `#d92f3f` (assumed), a real red and not the coral, used only for this button, the crosses and a sprung trap. The dome sinks on press, and turns grey and stays down while jammed.
+- **Chat:** clues are big cream bubbles on the left, guesses small dark ones on the right. Reveal card: amber for a right guess, red for a trap, cream for time up.
+- **Layout:** card and button above the chat on phones, beside it on wide screens. When the keyboard is up, everything shrinks so card, button, chat and input stay in view together.
+
 **Shared parts:** the settings button and background stay constant on every screen.
 
 ## 4. Assets and content
 - **Images:** none. All illustration is inline SVG drawn for this project.
 - **Avatars:** 8 household objects with faces (lamp, mug, cushion, remote, houseplant, toaster, teapot, sock). Navy outline, flat fills from the palette, two-dot eyes, each with its own expression.
-- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race).
+- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race), snapping jaws (Taboo Trap).
 - **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the preview mode's bot players and their names are invented. All copy lives in `src/core/copy.ts`.
 
 ## 5. Assumptions
@@ -100,3 +108,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — added Connect The Words with a mint tint `#6fd6b0` (assumed; the other three tints were taken). The last word shows as dark letter tiles with the last letter in mint, the same mint letter leads the input, and players sit in a row with coral hearts that turn into dark outlines when lost.
 - 2026-12-18 — added Flappy Bird with a lilac tint `#c3a6ff` (assumed) and its own living-room scene (section 3). Aim's score counter, clock, live board and results became shared `race-*` styles used by both games.
 - 2026-12-18 — added Clicker Race with a lime tint `#bfe06a` (assumed), eight car paints and its own floor-level scene (section 3).
+- 2026-12-18 — added Taboo Trap with a pink tint `#ff9fce` (assumed) and a true red `--c-buzzer` `#d92f3f` (assumed) for its button (section 3).

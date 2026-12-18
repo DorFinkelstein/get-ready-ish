@@ -20,6 +20,7 @@
   --c-highlight: #ffc145;     /* (assumed) winner, your turn, "-ish", host crown */
   --c-on-highlight: #1a1b41;  /* text on amber */
   --c-danger: #ff7a6b;        /* (assumed) errors, lost hearts, wrong answers */
+  --c-buzzer: #d92f3f;        /* (assumed) the big red button in Taboo Trap */
   --c-glow-a: #0c51c0;        /* background light pools */
   --c-glow-b: #6fa3f6;
 
@@ -85,6 +86,7 @@
 [data-game="words"]    { --c-game: #6fd6b0; } /* (assumed) */
 [data-game="flappy"]   { --c-game: #c3a6ff; } /* (assumed) */
 [data-game="clicker"]  { --c-game: #bfe06a; } /* (assumed) */
+[data-game="taboo"]    { --c-game: #ff9fce; } /* (assumed) */
 
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) {

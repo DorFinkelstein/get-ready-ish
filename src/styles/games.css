@@ -541,3 +541,116 @@
   .ck-arena { height: clamp(190px, 64dvh, 320px); }
   .ck-go-label { font-size: 1.75rem; }
 }
+
+/* ================================================================ Taboo Trap */
+/* On phones the card and the button sit above the chat, so both stay in view over the keyboard. */
+.tb { width: min(100%, 60rem); margin-inline: auto; display: grid; gap: var(--space-3); }
+.tb > * { min-width: 0; }
+.tb-head { display: flex; align-items: center; gap: var(--space-2); }
+.tb-giver { flex: 1; min-width: 0; font-family: var(--font-display); font-size: var(--fs-base); line-height: 1.15; overflow-wrap: anywhere; }
+.tb-top { display: grid; grid-template-columns: 1fr minmax(8.25rem, 42%); gap: var(--space-3); align-items: center; }
+.is-giving .tb-top, .is-over .tb-top { grid-template-columns: 1fr; }
+
+.tb-card { align-content: center; gap: var(--space-1); }
+.tb-card.is-banned { padding-inline: var(--space-3); }
+.tb-card-note { font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; }
+.tb-banned { display: grid; gap: 2px; font-family: var(--font-display); font-size: var(--fs-lg); line-height: 1.15; overflow-wrap: anywhere; }
+.tb-banned li { display: flex; align-items: center; gap: 6px; }
+.tb-banned li::before { /* a small hand-drawn cross */
+  content: ""; flex: none; width: 0.8em; height: 0.8em; background: var(--c-buzzer);
+  -webkit-mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 6q12 9 22 21M27 4Q14 14 5 28' fill='none' stroke='black' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 6q12 9 22 21M27 4Q14 14 5 28' fill='none' stroke='black' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.tb-buzz {
+  padding: 0; border: 0; border-radius: var(--radius-lg); background: none; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.tb-buzz-art { display: block; width: 100%; max-width: 17rem; margin-inline: auto; overflow: visible; }
+.tb-base { fill: var(--c-text); }
+.tb-base-shade { fill: var(--c-bg); opacity: 0.14; }
+.tb-well { fill: var(--c-bg-deep); }
+.tb-red { fill: var(--c-buzzer); }
+.tb-red-dark { fill: color-mix(in srgb, var(--c-buzzer) 65%, var(--c-bg)); }
+.tb-shine { fill: none; stroke: var(--c-text); stroke-width: 6; stroke-linecap: round; opacity: 0.75; }
+.tb-buzz-text { font-family: var(--font-display); font-size: 38px; fill: var(--c-text); }
+.tb-dome { transition: transform var(--dur-fast) var(--ease-standard); }
+.tb-buzz:hover:not(:disabled) .tb-dome { transform: translateY(-3px); }
+.tb-buzz:active:not(:disabled) .tb-dome, .tb-buzz.is-jammed .tb-dome { transform: translateY(16px); }
+.tb-buzz.is-pressed .tb-dome { animation: tb-press 260ms var(--ease-standard); }
+@keyframes tb-press { 0%, 50% { transform: translateY(16px); } }
+.tb-buzz:disabled { cursor: default; }
+.tb-buzz:disabled .tb-dome { transform: translateY(8px); }
+.tb-buzz:disabled .tb-red, .tb-buzz.is-jammed .tb-red { fill: var(--c-disabled); }
+.tb-buzz:disabled .tb-red-dark, .tb-buzz.is-jammed .tb-red-dark { fill: var(--c-bg-deep); }
+.tb-buzz.is-jammed { cursor: not-allowed; }
+.tb-buzz.is-jammed .tb-buzz-text { font-size: 26px; }
+.tb-buzz:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 3px; }
+
+.card.tb-main { display: grid; gap: var(--space-3); padding: var(--space-3); border-color: var(--c-game); }
+.tb-main > * { min-width: 0; }
+.tb-clock { display: flex; align-items: center; gap: var(--space-3); min-height: 1.75rem; }
+.tb-clock .timer-slot { flex: 1; }
+.tb-clock .turn-line { white-space: nowrap; line-height: 1.1; }
+.tb-log { display: flex; flex-direction: column; gap: 6px; height: clamp(8rem, 100dvh - 37rem, 22rem); overflow: hidden auto; scrollbar-width: thin; }
+.tb-log > :first-child { margin-top: auto; } /* new lines land right above the input */
+.tb-empty, .tb-note { font-size: var(--fs-sm); font-weight: 600; color: var(--c-text-muted); text-align: center; }
+.tb-note { color: var(--c-game); }
+.tb-row { display: flex; align-items: center; gap: var(--space-2); animation: hint-in var(--dur-slow) var(--ease-pop) both; }
+.tb-bubble { padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); background: var(--c-bg-deep); font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.tb-who { margin-right: 7px; font-size: var(--fs-sm); color: var(--c-text-muted); }
+.tb-row .avatar { width: 30px; height: 30px; padding: 3px; }
+.tb-row.is-clue .tb-bubble { padding-block: var(--space-2); background: var(--c-text); color: var(--c-bg); font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; border-bottom-left-radius: 4px; }
+.tb-row.is-guess { flex-direction: row-reverse; justify-content: flex-start; }
+.tb-row.is-guess .tb-bubble { border-bottom-right-radius: 4px; }
+.tb-row.is-guess.is-me .tb-who { color: var(--c-highlight); }
+.tb-row.is-right .tb-bubble { background: var(--c-highlight); color: var(--c-on-highlight); }
+.tb-row.is-right .tb-who, .tb-row.is-right.is-me .tb-who { color: inherit; }
+.tb-row.is-clue.is-slip .tb-bubble { background: var(--c-buzzer); color: var(--c-text); }
+.tb-error:empty { display: none; }
+
+.tb.is-over .tb-log { height: auto; max-height: 14rem; }
+.tb-reveal { justify-items: center; text-align: center; gap: var(--space-2); padding: var(--space-4); animation: flip-in 500ms var(--ease-pop) both; }
+.tb-reveal.is-guessed { background: var(--c-highlight); border-color: var(--c-highlight); }
+.tb-reveal.is-buzzed { background: var(--c-buzzer); border-color: var(--c-buzzer); color: var(--c-text); }
+.tb-reveal-title { font-family: var(--font-display); font-size: var(--fs-xl); line-height: var(--lh-tight); }
+.tb-answer { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-5); }
+.tb-answer > div { display: grid; justify-items: center; align-content: start; }
+.tb-answer .tb-banned { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: var(--fs-base); }
+.tb-answer .tb-banned li::before { display: none; }
+.tb-answer .tb-banned .is-slip { padding-inline: 8px; border-radius: 6px; background: var(--c-text); color: var(--c-bg); }
+.tb-answer .tb-banned li:not(.is-slip) { opacity: 0.85; }
+.tb-reveal .secret-label { opacity: 0.9; }
+.tb-gains { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.tb-gains:empty { display: none; }
+.tb-gain { display: flex; align-items: center; gap: var(--space-2); padding: 4px 12px 4px 4px; border-radius: var(--radius-pill); background: var(--c-bg); color: var(--c-text); min-width: 0; }
+.tb-gain b { font-family: var(--font-display); font-weight: 400; color: var(--c-highlight); }
+
+.tb-recap { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.tb-recap-list { display: grid; gap: var(--space-2); }
+.tb-recap-row { display: flex; align-items: center; gap: var(--space-2); }
+.tb-recap-main { display: grid; line-height: 1.3; min-width: 0; font-size: var(--fs-sm); }
+.tb-recap-main b { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-base); }
+
+@media (min-width: 800px) {
+  .tb { grid-template-columns: 1fr 19rem; align-items: start; }
+  .tb-head { grid-column: 1 / -1; }
+  .tb-giver { font-size: var(--fs-lg); }
+  .tb-top { grid-column: 2; grid-row: 2; grid-template-columns: 1fr; gap: var(--space-4); }
+  .tb-main { grid-column: 1; grid-row: 2; }
+  .tb:not(.is-over) .tb-log { height: clamp(10rem, 100dvh - 24rem, 26rem); }
+  .tb-card.is-banned { padding: var(--space-4); }
+  .tb-banned { font-size: 1.6rem; }
+  .tb.is-over { grid-template-columns: 1fr; width: min(100%, 40rem); }
+  .is-over .tb-top, .is-over .tb-main { grid-column: 1; grid-row: auto; }
+}
+/* Little room left, as when a phone's keyboard is up: keep the card, button, chat and input together.
+   taboo.ts sets this from the visual viewport, because the keyboard doesn't change dvh. */
+.tb.is-tight { gap: var(--space-2); }
+.tb.is-tight:not(.is-over) .tb-head, .tb.is-tight .tb-card-note { display: none; }
+.tb.is-tight .tb-card { padding-block: var(--space-2); }
+.tb.is-tight .tb-top { gap: var(--space-2); }
+.tb.is-tight .tb-buzz-art { max-height: 7rem; }
+.tb.is-tight .tb-main { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.tb.is-tight:not(.is-over) .tb-log { height: clamp(4rem, var(--room) - 16.5rem, 12rem); }
+@media (min-width: 800px) { .tb.is-tight:not(.is-over) .tb-log { height: clamp(4rem, var(--room) - 9rem, 16rem); } }

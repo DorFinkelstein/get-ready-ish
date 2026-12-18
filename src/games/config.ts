@@ -59,5 +59,16 @@ export const CLICKER = {
   maxSeconds: 90,
 };
 
+export const TABOO = {
+  readMs: 4500, // everyone reads their card before the clock starts
+  clueSeconds: 30,
+  revealMs: 6500, // the word, the banned words and who scored, between rounds
+  guessedPoints: 2, // for the guesser who gets it, and for the clue giver
+  buzzPoints: 1, // for the first to buzz a banned word
+  jamMs: 5000, // a false alarm jams your buzzer this long
+  maxClue: 40,
+  maxGuess: 24,
+};
+
 /** Host auto-advances from a game's results screen if nobody presses Next. */
 export const RESULTS_AUTO_ADVANCE_MS = 25000;

@@ -39,6 +39,11 @@ export const ICONS = {
     <circle class="f-ink" cx="36" cy="23" r="2.4"/><circle class="f-ink" cx="43" cy="23" r="2.4"/>
     <circle class="ln f-cream" cx="26" cy="48" r="7"/><circle class="ln f-cream" cx="49" cy="48" r="7"/>
     <circle class="f-ink" cx="26" cy="48" r="2"/><circle class="f-ink" cx="49" cy="48" r="2"/>`),
+  taboo: wrap(`
+    <path class="ln f-cream" d="M10 25Q11 8 32 7q21 1 22 18z"/>
+    <path class="ln f-cream" d="M10 25q1 1 5 8 5-2 6-8 1 3 6 9 5-4 5-9 1 4 6 9 5-4 5-9 2 5 6 8 4-4 5-8z"/>
+    <path class="ln f-game" d="M6 37q8-1 10 6 5-1 5 5 5-3 11 2 6-5 11-2 0-6 5-5 2-7 10-6 1 20-26 21Q5 57 6 37z"/>
+    <circle class="f-ink" cx="24" cy="17" r="2.8"/><circle class="f-ink" cx="40" cy="17" r="2.8"/>`),
 
   // Interface
   heart: wrap(`<path class="ln f-coral" d="M32 55C8 39 6 27 8 20c3-11 18-13 24-1 6-12 21-10 24 1 2 7 0 19-24 35z"/>`),

@@ -7,5 +7,6 @@ import aim from "./aim";
 import words from "./words";
 import flappy from "./flappy";
 import clicker from "./clicker";
+import taboo from "./taboo";
 
-export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words, flappy, clicker };
+export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words, flappy, clicker, taboo };
