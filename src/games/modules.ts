@@ -5,5 +5,6 @@ import imposter from "./imposter";
 import dumbgpt from "./dumbgpt";
 import aim from "./aim";
 import words from "./words";
+import flappy from "./flappy";
 
-export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words };
+export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words, flappy };

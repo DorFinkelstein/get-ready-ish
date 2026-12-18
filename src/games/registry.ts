@@ -1,7 +1,7 @@
 // Game metadata only. The playable modules are mapped in modules.ts.
 import type { IconId } from "../ui/icons";
 
-export type GameId = "imposter" | "dumbgpt" | "aim" | "words";
+export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy";
 
 export interface GameInfo {
   id: GameId;
@@ -48,6 +48,15 @@ export const GAMES: Record<GameId, GameInfo> = {
     blurb: "Every word starts where the last one ended.",
     rules:
       "Take turns writing a word that starts with the last letter of the word before it. Real words, no repeats, and the clock keeps getting faster. Every word is a point. Run out of time and you lose a heart. Lose all 3 and you're stuck watching.",
+  },
+  flappy: {
+    id: "flappy",
+    name: "Flappy Bird",
+    icon: "flappy",
+    minPlayers: 2,
+    blurb: "A bird got into the living room. It's your problem now.",
+    rules:
+      "Tap to flap and squeeze between the books and the curtains. Crash and you start over, as often as you like, for 60 seconds. Only your best run counts. Every 5 gaps is a point, and the best run gets 2 extra.",
   },
 };
 

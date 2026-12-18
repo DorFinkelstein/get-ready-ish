@@ -37,5 +37,13 @@ export const WORDS = {
   pointsPerWord: 1,
 };
 
+export const FLAPPY = {
+  countdownMs: 3500,
+  durationSeconds: 60, // crash and retry as often as you like, the best run counts
+  gapsPerPoint: 5, // one point for every full 5 gaps in your best run
+  winnerBonus: 2, // extra for the best run (everyone tied for first gets it)
+  retryMs: 650, // how long a crashed bird lies there before a tap restarts
+};
+
 /** Host auto-advances from a game's results screen if nobody presses Next. */
 export const RESULTS_AUTO_ADVANCE_MS = 25000;

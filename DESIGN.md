@@ -65,13 +65,20 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 | DumbGPT | `dumbgpt` | `#ffc145` | same |
 | Aim | `aim` | `#6fa3f6` | same |
 | Connect The Words | `words` | `#6fd6b0` (assumed) | same |
+| Flappy Bird | `flappy` | `#c3a6ff` (assumed) | same, plus the curtains |
+
+**Flappy Bird scene:** *a bird got into the living room at night.* Drawn on canvas in the avatars' style: navy pen outline, flat palette fills, edges slightly uneven like a hand would draw them.
+- **Bird:** amber (amber means "you"), cream belly and wing, coral beak, dot eye. The wing lifts, sweeps down and settles on every flap; the body tips up when flapping and nose-down (about 40° at most) when diving.
+- **Obstacles:** stacks of books from the floor, lilac curtains with an amber fringe hanging from a ceiling rail. They carry the strongest color; they're what you must see.
+- **Room:** window with moon, a framed teapot, clock, shelf, sofa, lamp. Mixed most of the way into the wall color so it never competes with the obstacles. Two parallax layers plus the floor.
+- **Reduced motion:** no curtain sway, feathers or room parallax. The game itself still moves.
 
 **Shared parts:** the settings button and background stay constant on every screen.
 
 ## 4. Assets and content
 - **Images:** none. All illustration is inline SVG drawn for this project.
 - **Avatars:** 8 household objects with faces (lamp, mug, cushion, remote, houseplant, toaster, teapot, sock). Navy outline, flat fills from the palette, two-dot eyes, each with its own expression.
-- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words).
+- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird).
 - **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the preview mode's bot players and their names are invented. All copy lives in `src/core/copy.ts`.
 
 ## 5. Assumptions
@@ -84,3 +91,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — after visual review: line-only art parts (mug handle, lamp stem, teapot handle, plug cords, target ticks) drawn as outlined "tubes" so they read on dark wells; home goes two-column at ≥960px with a bobbing avatar "lineup" shelf under the tagline; lobby controls sit below the players on phones; podium heights follow place (ties share height); settings button scrolls with the page instead of floating.
 - 2026-12-18 — mini-games ported. Each game screen uses its tint (`--c-game`) for borders, timer bars and key accents; amber stays "you / winner"; coral stays "danger / imposter". Imposter: cream secret card (coral when you're the imposter), chat-style hint log, avatar suspect tiles. DumbGPT: chat UI (cream user bubble, tinted AI bubble), anonymous answer cards with amber check, results ranked with crown. Aim redesigned: dark dotted arena with tint border, cream/blue/cream/coral targets with an amber lifetime ring, 3-2-1 overlay, particle burst + "+1" on hit, coral ripple on miss, big amber hit counter, live bar leaderboard.
 - 2026-12-18 — added Connect The Words with a mint tint `#6fd6b0` (assumed; the other three tints were taken). The last word shows as dark letter tiles with the last letter in mint, the same mint letter leads the input, and players sit in a row with coral hearts that turn into dark outlines when lost.
+- 2026-12-18 — added Flappy Bird with a lilac tint `#c3a6ff` (assumed) and its own living-room scene (section 3). Aim's score counter, clock, live board and results became shared `race-*` styles used by both games.

@@ -24,6 +24,13 @@ export const ICONS = {
   words: wrap(`
     <path class="tube-o tube-fat" d="M27 22h-9a10 10 0 0 0 0 20h9a10 10 0 0 0 10-10"/><path class="tube t-cream tube-fat" d="M27 22h-9a10 10 0 0 0 0 20h9a10 10 0 0 0 10-10"/>
     <path class="tube-o tube-fat" d="M37 42h9a10 10 0 0 0 0-20h-9a10 10 0 0 0-10 10"/><path class="tube t-game tube-fat" d="M37 42h9a10 10 0 0 0 0-20h-9a10 10 0 0 0-10 10"/>`),
+  flappy: wrap(`
+    <path class="ln f-amber" d="M17 33L5 24q-2 7 3 11-4 3-3 8 8 2 14-3z"/>
+    <path class="ln f-coral" d="M48 26l13 6q-5 7-14 6z"/>
+    <path class="ln f-amber" d="M14 36C13 21 24 12 35 13c12 1 18 10 17 20-1 12-10 19-21 18-10 0-16-6-17-15z"/>
+    <path class="ln f-game" d="M33 33C25 29 17 30 10 37q1 5 6 5 0 5 6 5 1 4 6 3 8-5 5-17z"/>
+    <circle class="f-ink" cx="41" cy="26" r="3"/>
+    <path class="ln-thin" d="M33 13q-1-5-5-6M36 13q1-4 0-7"/>`),
 
   // Interface
   heart: wrap(`<path class="ln f-coral" d="M32 55C8 39 6 27 8 20c3-11 18-13 24-1 6-12 21-10 24 1 2 7 0 19-24 35z"/>`),

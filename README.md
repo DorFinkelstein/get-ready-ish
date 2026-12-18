@@ -13,7 +13,7 @@ npm run contrast   # check tokens.css colour contrast
 
 ## Status
 
-Design, screens, real P2P multiplayer and four mini-games (Imposter, DumbGPT, Aim, Connect The Words) are in.
+Design, screens, real P2P multiplayer and five mini-games (Imposter, DumbGPT, Aim, Connect The Words, Flappy Bird) are in.
 Sounds are hooks only (`src/core/audio.ts`) until the real ones are composed. Game timings and
 points live in `src/games/config.ts`.
 
@@ -30,7 +30,7 @@ points live in `src/games/config.ts`.
 
 **Dev tools** (dev server only): the bottom-left panel adds bots on the host, and
 `http://localhost:5173/?x#preview=lobby` (or `intro`, `playing`, `results`, `lost`) jumps to a
-screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
+screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
 
 ## Layout
 
@@ -43,4 +43,6 @@ screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-w
   - `registry.ts` (names, rules), `modules.ts` (id → game), `config.ts` (timings, points).
   - `runtime.ts` + `bus.ts`: how a game runs. The host deals private setup to each player, runs
     the logic and broadcasts; everyone renders. Bots play on the host via each game's `bot()`.
+  - `race.ts`: countdown, clock, live board and results shared by Aim and Flappy Bird.
+  - `flappy.ts` (game), `flappyWorld.ts` (physics, no drawing), `flappyArt.ts` (canvas art).
   - `ui.ts`: shared timer bar, points list, results footer. Styles are in `src/styles/games.css`.

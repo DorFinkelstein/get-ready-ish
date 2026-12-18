@@ -165,6 +165,24 @@ export const copy = {
     words: (n: number) => `${n} word${n === 1 ? "" : "s"}`,
   },
 
+  flappy: {
+    getReady: "Get ready",
+    go: "Flap!",
+    best: "best",
+    timeUp: "Time's up!",
+    tallying: "Picking up feathers…",
+    hint: "Tap, click or press space to flap.",
+    tapToStart: "Tap to flap",
+    crashed: ["Bonk.", "Nailed the landing.", "Feathers everywhere.", "Graceful.", "Ow."],
+    again: "Tap to go again",
+    point: "+1 point",
+    board: "Flappy Bird game",
+    winner: (name: string) => `${name} basically is a bird.`,
+    tie: "Tied for first. Birds of a feather.",
+    nobody: "Zero gaps. The bird would like a word.",
+    gaps: (n: number) => `${n} gap${n === 1 ? "" : "s"}`,
+  },
+
   results: {
     title: "Round results",
     pts: (n: number) => `${n} pt${n === 1 ? "" : "s"}`,

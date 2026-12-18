@@ -15,11 +15,11 @@ TypeScript + Vite, no UI framework, static hosting. PeerJS for networking.
 ## Trying things out
 
 - Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
-- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`) plays one game
+- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
 - Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
-  so Aim and count-ups freeze there; that isn't a bug.
+  so Aim, Flappy Bird and count-ups freeze there; that isn't a bug.
 
 ## How it works
 
@@ -42,6 +42,14 @@ Each game is a `GameModule` (`runtime.ts`):
 - Validate every guest message on the host: sender, phase and content.
 - Don't broadcast secrets, such as who the imposter is or who wrote an answer, before the results.
 
+Games where everyone plays alone against one clock and the highest number wins (Aim, Flappy Bird) share
+`race.ts`: host tally, countdown, live board and results. Flappy Bird is split into `flappyWorld.ts`
+(physics, seeded so everyone gets the same gaps) and `flappyArt.ts` (canvas, colors read from tokens).
+
+`run()` can start before its container is on the page (it does on guests), so don't measure elements or
+read computed styles there. Wait for a `ResizeObserver` or the first frame. Bots don't show this; test
+with a real second tab.
+
 To add a game: metadata in `registry.ts`, the module in `modules.ts`, numbers in `config.ts`, text in
 `copy.ts`, styles in `games.css`, a `data-game` tint in `tokens.css`, an icon in `ui/icons.ts`, and
 its id in `defaultSettings` (`session.ts`).
@@ -57,7 +65,9 @@ its id in `defaultSettings` (`session.ts`).
   wrong words can be retried. Turns get shorter as the chain grows, and it ends with one player left
   or after 4 minutes. Words are checked on the host against `an-array-of-english-words`, a 3 MB file
   (750 KB gzipped) only the host downloads. Missing words go in `EXTRA` in `dictionary.ts`.
-- Players tied for first in DumbGPT or Aim each get the full bonus.
+- **Flappy Bird:** 60 seconds, crash and retry freely, only your best run counts. 1 point per full 5
+  gaps, plus 2 for the best run. The host refuses scores higher than the clock allows.
+- Players tied for first in DumbGPT, Aim or Flappy Bird each get the full bonus.
 
 ## Conventions
 
