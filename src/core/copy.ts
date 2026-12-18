@@ -38,6 +38,7 @@ export const copy = {
     needMoreFor: (games: string[], n: number) => `${games.join(" and ")} ${games.length === 1 ? "needs" : "need"} ${n} more ${n === 1 ? "person" : "people"}.`,
     noGames: "Turn on at least one game, genius.",
     waitingHost: "Waiting for the host to stop fiddling with settings…",
+    idleGames: "Idle Games",
     leave: "Leave",
     status: {
       hostEmpty: "Lobby's open. Send the code to someone who likes you.",
@@ -46,6 +47,26 @@ export const copy = {
       skipped: (name: string, games: string[]) => `${name} left. Not enough people for ${games.join(" or ")} now.`,
       roundDone: "Round over. Again? Obviously again.",
     },
+  },
+
+  idle: {
+    title: "Idle Games",
+    intro: "Something to poke at until the round starts. No points, no glory.",
+    blurbs: {
+      trex: "Run until a cactus says no.",
+      flappy: "One bird, unlimited furniture.",
+      clicker: "You, a toy car and a stopwatch.",
+    },
+    best: "Your best",
+    noBest: "none yet",
+    back: "All games",
+    newBest: "New best! Tap to go again",
+    crashedAgain: "Tap to go again",
+    clickToStart: "Starts when you do",
+    seconds: "seconds",
+    raceAgain: "Race again",
+    finished: (time: string) => `${time}. Not bad.`,
+    finishedBest: (time: string) => `${time}. New best!`,
   },
 
   hostSettings: {
@@ -169,6 +190,7 @@ export const copy = {
 
   trex: {
     getReady: "Tap to jump over the cacti",
+    tapToStart: "Tap to run",
     go: "Run!",
     mine: "your run",
     timeUp: "Time's up!",

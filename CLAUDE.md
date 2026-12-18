@@ -48,6 +48,13 @@ Games where everyone plays alone against one clock and the highest number wins (
 (physics, seeded so everyone gets the same gaps) and `flappyArt.ts` (canvas, colors read from tokens).
 T-Rex Runner is split the same way, and `canvasPen.ts` holds the drawing helpers both use.
 
+The canvas play area (input, loop, notes) both use is in `arcade.ts`.
+
+**Idle Games** is a window in the lobby with T-Rex Runner, Flappy Bird and Clicker Race to play alone: no host,
+points or time limit, only a personal best on that device (`core/bests.ts`). `solo.ts` reuses the play areas
+of the real games (`flappyFlight`, `trexSolo`, `toyTrack`), so a change to physics or art shows up in both.
+These take a `Life` (timers and cleanup) instead of a `GameCtx`. The window closes itself when a round starts.
+
 `run()` can start before its container is on the page (it does on guests), so don't measure elements or
 read computed styles there. Wait for a `ResizeObserver` or the first frame. Bots don't show this; test
 with a real second tab.

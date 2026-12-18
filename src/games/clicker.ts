@@ -7,10 +7,12 @@ import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
 import { GAMES } from "./registry";
 import { CLICKER as CFG } from "./config";
+import { keysBusy } from "./arcade";
 import { countdownOverlay, rankedList } from "./race";
 import { carArt, FLOOR, SKIRTING, trackArt } from "./clickerArt";
 import { pointsList, resultsFooter, verdict } from "./ui";
-import type { GameModule } from "./runtime";
+import type { GameModule, Life } from "./runtime";
+import type { Player } from "../core/session";
 
 interface My {
   startsAt: number; // host clock
@@ -46,6 +48,188 @@ function roll(car: Car, seconds: number) {
     car.v -= (CFG.drag * car.v + CFG.airDrag * car.v * car.v) * dt;
     car.d += car.v * dt;
   }
+}
+
+interface TrackOptions {
+  players: Pick<Player, "id" | "name" | "avatar">[];
+  selfId: string;
+  hud: HTMLElement; // next to the little map of who is where
+  /** My car crossed the line. */
+  onFinish(ms: number): void;
+  /** A click before the start. */
+  onEarlyClick?(): void;
+}
+
+/** The floor, the cars and the big button. Nothing moves before `start`. Also used by Idle Games. */
+export function toyTrack(life: Life, o: TrackOptions) {
+  const c = copy.clicker;
+  const { players, selfId } = o;
+  const calm = motionReduced();
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+
+  const strip = h("div", { class: "ck-strip", "aria-hidden": "true" }, h("span", { class: "ck-strip-line" }), h("span", { class: "ck-strip-flag" }));
+  const skirting = h("div", { class: "ck-tiles ck-tiles-wall" });
+  const floor = h("div", { class: "ck-tiles ck-tiles-floor" });
+  for (let i = 0; i < 4; i++) {
+    skirting.append(svg(SKIRTING));
+    floor.append(svg(FLOOR));
+  }
+  const ground = h("div", { class: "ck-ground" });
+  const note = h("div", { class: "flappy-note ck-note is-hidden" });
+  const arena = h("div", { class: "ck-arena", role: "img", "aria-label": c.board, style: `--lanes:${players.length}` }, floor, skirting, ground, note);
+
+  const cps = h("span", { class: "ck-go-cps" }, c.cps(0));
+  const goLabel = h("span", { class: "ck-go-label" }, touch ? c.tap : c.click);
+  const go = h("button", { class: "ck-go", type: "button" }, goLabel, cps);
+  const hint = h("p", { class: "hint center" }, touch ? c.hintTouch : c.hint);
+  const el = h("div", { class: "ck pop-in" }, h("div", { class: "race-hud" }, o.hud, strip), arena, go, hint);
+
+  const racers = players.map((p, i) => {
+    const art = carArt(p.avatar, i);
+    const badge = h("span", { class: "ck-badge is-hidden" });
+    const car = h("div", { class: `ck-car${p.id === selfId ? " is-me" : ""}`, style: `--lane:${i};--paint:var(--c-car-${(i % 8) + 1})` },
+      h("span", { class: "ck-tag" }, p.name), art.el, badge);
+    const pip = h("span", { class: `ck-pip${p.id === selfId ? " is-me" : ""}` }, avatarBadge(p, "sm"));
+    ground.append(car);
+    strip.append(pip);
+    return { id: p.id, art, el: car, pip, badge, d: 0, v: 0, seenAt: 0, shown: 0, wind: 0 };
+  });
+  const mine = racers.find((r) => r.id === selfId)!;
+
+  // ---- sizes: the arena decides, everything else follows
+  const view = { width: 0, meter: 40, carW: 100, front: 100, wallTile: 600 };
+  let track: SVGSVGElement | null = null;
+  const measure = () => {
+    const width = arena.clientWidth;
+    if (!width) return;
+    const band = skirting.offsetHeight;
+    const laneH = (arena.clientHeight - band) / players.length;
+    const carH = Math.min(laneH * 1.22, 112, width * 0.18);
+    view.width = width;
+    view.carW = (carH * 140) / 90;
+    view.meter = Math.max(24, width / 15);
+    view.front = Math.min(width * 0.5, Math.max(width * 0.32, view.carW + 64));
+    view.wallTile = band * 9;
+    arena.style.setProperty("--band", `${band}px`);
+    arena.style.setProperty("--lane-h", `${laneH}px`);
+    arena.style.setProperty("--car-w", `${view.carW}px`);
+    const next = trackArt({ length: FINISH * view.meter, lanes: players.length, laneH, band });
+    track?.remove();
+    ground.prepend((track = next));
+    el.scrollIntoView({ block: "nearest" });
+  };
+  const resizer = new ResizeObserver(measure);
+  resizer.observe(arena);
+
+  // ---- clicking
+  let racing = false;
+  let startedAt = 0;
+  let clicks: number[] = []; // times within the last second
+  const start = (at: number) => {
+    startedAt = at;
+    racing = true;
+    go.classList.add("is-live");
+  };
+  const press = () => {
+    if (!racing && mine.d === 0) o.onEarlyClick?.();
+    if (!racing) return;
+    const now = performance.now();
+    clicks = clicks.filter((t) => now - t < 1000);
+    if (clicks.length >= CFG.maxClicksPerSecond) return;
+    clicks.push(now);
+    mine.v += CFG.push;
+    mine.wind += 0.22;
+    play("clicker.click");
+    if (!calm) replay(mine.el, "is-wound");
+    replay(go, "is-pressed");
+  };
+  for (const target of [go, arena] as HTMLElement[]) {
+    target.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (e.button === 0) press();
+    });
+    target.addEventListener("contextmenu", (e) => e.preventDefault()); // long presses on phones
+  }
+  const onKey = (e: KeyboardEvent) => {
+    if ((e.code !== "Space" && e.code !== "ArrowRight") || keysBusy(e, arena, go)) return;
+    e.preventDefault(); // don't scroll the page
+    if (!e.repeat) press();
+  };
+  window.addEventListener("keydown", onKey);
+  life.onCleanup(() => window.removeEventListener("keydown", onKey));
+  life.every(REPORT_MS, () => {
+    const now = performance.now();
+    clicks = clicks.filter((t) => now - t < 1000);
+    if (mine.d < FINISH) cps.textContent = c.cps(clicks.length);
+  });
+
+  const say = (text: string, ms = 0) => {
+    note.replaceChildren(h("span", { class: "flappy-note-title" }, text));
+    note.classList.remove("is-hidden");
+    if (ms) life.later(ms, () => note.textContent === text && note.classList.add("is-hidden"));
+  };
+  const confetti = () => {
+    const fx = h("span", { class: "aim-burst ck-burst" }, ...Array.from({ length: 14 }, (_, i) => h("i", { style: `--a:${i * 26 + Math.random() * 14}deg` })));
+    mine.el.append(fx);
+    life.later(700, () => fx.remove());
+  };
+
+  // ---- every frame: drive my car, glide the others towards their last report, move the room
+  let last = performance.now();
+  let raf = 0;
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(1000, Math.max(0, now - last)) / 1000;
+    last = now;
+    if (racing) {
+      roll(mine, dt);
+      if (mine.d >= FINISH) {
+        racing = false;
+        go.classList.remove("is-live");
+        goLabel.textContent = c.parked;
+        cps.textContent = c.phew;
+        // Take off the bit driven past the line this frame, so frame rate doesn't decide close races.
+        const ms = Math.round(Date.now() - startedAt - ((mine.d - FINISH) / mine.v) * 1000);
+        mine.d = FINISH;
+        o.onFinish(ms);
+        if (!calm) confetti();
+      }
+    }
+    if (!view.width) return;
+    // Parked cars stand clear of the towel.
+    const parked = FINISH + (view.carW * 0.95) / view.meter;
+    for (const r of racers) {
+      const before = r.shown;
+      if (r.d >= FINISH) r.shown += (parked - r.shown) * Math.min(1, dt * 2.5);
+      else if (r === mine) r.shown = r.d;
+      else {
+        const guess = Math.min(FINISH, r.d + r.v * Math.min(0.5, (now - r.seenAt) / 1000));
+        r.shown = Math.max(r.shown, r.shown + r.v * dt * 0.5 + (guess - r.shown) * Math.min(1, dt * 8));
+      }
+      const moved = r.shown - before;
+      if (r !== mine) r.wind += moved * 0.25;
+      r.art.turn((r.shown * view.meter) / view.carW, r.wind);
+      r.el.style.transform = `translate3d(${(r.shown * view.meter - view.carW * 0.93).toFixed(1)}px,0,0)`;
+      r.el.classList.toggle("is-rolling", moved > dt * 0.4);
+      r.pip.style.left = `${Math.min(1, r.shown / FINISH) * 100}%`;
+    }
+    const end = FINISH * view.meter - view.width * 0.6;
+    const camera = Math.min(mine.shown * view.meter - view.front, Math.max(end, -view.front));
+    ground.style.transform = `translate3d(${(-camera).toFixed(1)}px,0,0)`;
+    const wrap = (x: number, size: number) => ((x % size) + size) % size;
+    floor.style.transform = `translate3d(${(-wrap(camera, 600)).toFixed(1)}px,0,0)`;
+    skirting.style.transform = `translate3d(${(-wrap(camera * 0.6, view.wallTile)).toFixed(1)}px,0,0)`;
+  };
+  raf = requestAnimationFrame(frame);
+
+  const stop = () => {
+    racing = false;
+    cancelAnimationFrame(raf);
+    resizer.disconnect();
+  };
+  life.onCleanup(stop);
+
+  return { el, arena, go, hint, racers, mine, say, start, stop, racing: () => racing };
 }
 
 const clicker: GameModule<My, null> = {
@@ -120,105 +304,20 @@ const clicker: GameModule<My, null> = {
     }
 
     // ---------------------------------------------------------------- view
-    const calm = motionReduced();
     const localStart = ctx.toLocal(startsAt);
-    const touch = window.matchMedia("(pointer: coarse)").matches;
-
     const placeNum = h("span", { class: "race-score-n" }, "–");
-    const strip = h("div", { class: "ck-strip", "aria-hidden": "true" }, h("span", { class: "ck-strip-line" }), h("span", { class: "ck-strip-flag" }));
-    const hud = h("div", { class: "race-hud" },
-      h("div", { class: "race-score" }, placeNum, h("span", { class: "race-score-label" }, c.place)), strip);
-
-    const skirting = h("div", { class: "ck-tiles ck-tiles-wall" });
-    const floor = h("div", { class: "ck-tiles ck-tiles-floor" });
-    for (let i = 0; i < 4; i++) {
-      skirting.append(svg(SKIRTING));
-      floor.append(svg(FLOOR));
-    }
-    const ground = h("div", { class: "ck-ground" });
-    const note = h("div", { class: "flappy-note ck-note is-hidden" });
-    const arena = h("div", { class: "ck-arena", role: "img", "aria-label": c.board, style: `--lanes:${ids.length}` }, floor, skirting, ground, note);
-
-    const cps = h("span", { class: "ck-go-cps" }, c.cps(0));
-    const goLabel = h("span", { class: "ck-go-label" }, touch ? c.tap : c.click);
-    const go = h("button", { class: "ck-go", type: "button" }, goLabel, cps);
-    const playArea = h("div", { class: "ck pop-in" }, hud, arena, go, h("p", { class: "hint center" }, touch ? c.hintTouch : c.hint));
-    root.append(playArea);
-
-    const racers = ctx.players.map((p, i) => {
-      const art = carArt(p.avatar, i);
-      const badge = h("span", { class: "ck-badge is-hidden" });
-      const el = h("div", { class: `ck-car${p.id === ctx.selfId ? " is-me" : ""}`, style: `--lane:${i};--paint:var(--c-car-${(i % 8) + 1})` },
-        h("span", { class: "ck-tag" }, p.name), art.el, badge);
-      const pip = h("span", { class: `ck-pip${p.id === ctx.selfId ? " is-me" : ""}` }, avatarBadge(p, "sm"));
-      ground.append(el);
-      strip.append(pip);
-      return { id: p.id, art, el, pip, badge, d: 0, v: 0, seenAt: 0, shown: 0, wind: 0 };
+    const floor = toyTrack(ctx, {
+      players: ctx.players, selfId: ctx.selfId,
+      hud: h("div", { class: "race-score" }, placeNum, h("span", { class: "race-score-label" }, c.place)),
+      onFinish: (ms) => ctx.toHost({ k: "finish", ms }),
     });
-    const mine = racers.find((r) => r.id === ctx.selfId)!;
+    const { racers, mine, say } = floor;
+    root.append(floor.el);
     let places: string[] = [];
 
-    // ---- sizes: the arena decides, everything else follows
-    const view = { width: 0, meter: 40, carW: 100, front: 100, wallTile: 600 };
-    let track: SVGSVGElement | null = null;
-    const measure = () => {
-      const width = arena.clientWidth;
-      if (!width) return;
-      const band = skirting.offsetHeight;
-      const laneH = (arena.clientHeight - band) / ids.length;
-      const carH = Math.min(laneH * 1.22, 112, width * 0.18);
-      view.width = width;
-      view.carW = (carH * 140) / 90;
-      view.meter = Math.max(24, width / 15);
-      view.front = Math.min(width * 0.5, Math.max(width * 0.32, view.carW + 64));
-      view.wallTile = band * 9;
-      arena.style.setProperty("--band", `${band}px`);
-      arena.style.setProperty("--lane-h", `${laneH}px`);
-      arena.style.setProperty("--car-w", `${view.carW}px`);
-      const next = trackArt({ length: FINISH * view.meter, lanes: ids.length, laneH, band });
-      track?.remove();
-      ground.prepend((track = next));
-      playArea.scrollIntoView({ block: "nearest" });
-    };
-    const resizer = new ResizeObserver(measure);
-    resizer.observe(arena);
-
-    // ---- clicking
-    let racing = false;
-    let clicks: number[] = []; // times within the last second
-    const press = () => {
-      if (!racing) return;
-      const now = performance.now();
-      clicks = clicks.filter((t) => now - t < 1000);
-      if (clicks.length >= CFG.maxClicksPerSecond) return;
-      clicks.push(now);
-      mine.v += CFG.push;
-      mine.wind += 0.22;
-      play("clicker.click");
-      if (!calm) replay(mine.el, "is-wound");
-      replay(go, "is-pressed");
-    };
-    for (const el of [go, arena] as HTMLElement[]) {
-      el.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (e.button === 0) press();
-      });
-      el.addEventListener("contextmenu", (e) => e.preventDefault()); // long presses on phones
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Space" && e.code !== "ArrowRight") return;
-      const other = (e.target as Element).closest?.("button, input, a");
-      if (document.querySelector("dialog[open]") || (other && other !== go)) return;
-      e.preventDefault(); // don't scroll the page
-      if (!e.repeat) press();
-    };
-    window.addEventListener("keydown", onKey);
-    ctx.onCleanup(() => window.removeEventListener("keydown", onKey));
-
-    const start = countdownOverlay(ctx, { arena, localStart, getReady: c.getReady, go: c.go, onGo: () => {
-      racing = true;
-      go.classList.add("is-live");
-    } });
+    const start = countdownOverlay(ctx, {
+      arena: floor.arena, localStart, getReady: c.getReady, go: c.go, onGo: () => floor.start(localStart),
+    });
 
     // ---- news from the host
     ctx.on("cars", (p) => {
@@ -244,17 +343,9 @@ const clicker: GameModule<My, null> = {
       if (at >= 0) say(c.finished(at + 1));
       else if (before === 0) ctx.later(1200, () => !places.includes(ctx.selfId) && say(c.keepGoing, 1600));
     });
-    const say = (text: string, ms = 0) => {
-      note.replaceChildren(h("span", { class: "flappy-note-title" }, text));
-      note.classList.remove("is-hidden");
-      if (ms) ctx.later(ms, () => note.textContent === text && note.classList.add("is-hidden"));
-    };
 
     ctx.every(REPORT_MS, () => {
-      if (racing) ctx.toHost({ k: "car", d: mine.d, v: mine.v });
-      const now = performance.now();
-      clicks = clicks.filter((t) => now - t < 1000);
-      if (mine.d < FINISH) cps.textContent = c.cps(clicks.length);
+      if (floor.racing()) ctx.toHost({ k: "car", d: mine.d, v: mine.v });
       // Standing: finished first (in order), then by distance.
       if (!mine.shown) return;
       const at = places.indexOf(ctx.selfId);
@@ -262,71 +353,14 @@ const clicker: GameModule<My, null> = {
       placeNum.textContent = c.ordinal(rank);
     });
 
-    // ---- every frame: drive my car, glide the others towards their last report, move the room
-    let last = performance.now();
-    let raf = 0;
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(1000, Math.max(0, now - last)) / 1000;
-      last = now;
-      if (racing) {
-        roll(mine, dt);
-        if (mine.d >= FINISH) {
-          racing = false;
-          go.classList.remove("is-live");
-          goLabel.textContent = c.parked;
-          cps.textContent = c.phew;
-          // Take off the bit driven past the line this frame, so frame rate doesn't decide close races.
-          const ms = Math.round(Date.now() - localStart - ((mine.d - FINISH) / mine.v) * 1000);
-          mine.d = FINISH;
-          ctx.toHost({ k: "finish", ms });
-          if (!calm) confetti();
-        }
-      }
-      if (!view.width) return;
-      // Parked cars stand clear of the towel.
-      const parked = FINISH + (view.carW * 0.95) / view.meter;
-      for (const r of racers) {
-        const before = r.shown;
-        if (r.d >= FINISH) r.shown += (parked - r.shown) * Math.min(1, dt * 2.5);
-        else if (r === mine) r.shown = r.d;
-        else {
-          const guess = Math.min(FINISH, r.d + r.v * Math.min(0.5, (now - r.seenAt) / 1000));
-          r.shown = Math.max(r.shown, r.shown + r.v * dt * 0.5 + (guess - r.shown) * Math.min(1, dt * 8));
-        }
-        const moved = r.shown - before;
-        if (r !== mine) r.wind += moved * 0.25;
-        r.art.turn((r.shown * view.meter) / view.carW, r.wind);
-        r.el.style.transform = `translate3d(${(r.shown * view.meter - view.carW * 0.93).toFixed(1)}px,0,0)`;
-        r.el.classList.toggle("is-rolling", moved > dt * 0.4);
-        r.pip.style.left = `${Math.min(1, r.shown / FINISH) * 100}%`;
-      }
-      const end = FINISH * view.meter - view.width * 0.6;
-      const camera = Math.min(mine.shown * view.meter - view.front, Math.max(end, -view.front));
-      ground.style.transform = `translate3d(${(-camera).toFixed(1)}px,0,0)`;
-      const wrap = (x: number, size: number) => ((x % size) + size) % size;
-      floor.style.transform = `translate3d(${(-wrap(camera, 600)).toFixed(1)}px,0,0)`;
-      skirting.style.transform = `translate3d(${(-wrap(camera * 0.6, view.wallTile)).toFixed(1)}px,0,0)`;
-    };
-    raf = requestAnimationFrame(frame);
-
-    const confetti = () => {
-      const fx = h("span", { class: "aim-burst ck-burst" }, ...Array.from({ length: 14 }, (_, i) => h("i", { style: `--a:${i * 26 + Math.random() * 14}deg` })));
-      mine.el.append(fx);
-      ctx.later(700, () => fx.remove());
-    };
-
     const stop = () => {
-      cancelAnimationFrame(raf);
-      resizer.disconnect();
+      floor.stop();
       start.stop();
     };
-    ctx.onCleanup(stop);
 
     // ---------------------------------------------------------------- results
     ctx.on("result", (p) => {
       stop();
-      racing = false;
       const order = p.places as Place[];
       const points = p.points as Record<string, number>;
       const first = order[0];

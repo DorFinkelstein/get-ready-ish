@@ -4,12 +4,13 @@ import { icon } from "./icons";
 import { copy } from "../core/copy";
 
 /** A modal sheet built on <dialog>: focus trapping, Esc and backdrop-close for free. */
-export function openSheet(title: string, body: Node, onClose?: () => void) {
+export function openSheet(title: string, body: Node, opts: { className?: string; onClose?: () => void } = {}) {
   const closeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": copy.settings.close }, icon("close"));
+  const heading = h("h2", { class: "sheet-title" }, title);
   const dialog = h(
     "dialog",
-    { class: "sheet", "aria-label": title },
-    h("div", { class: "sheet-head" }, h("h2", { class: "sheet-title" }, title), closeBtn),
+    { class: `sheet ${opts.className ?? ""}`, "aria-label": title },
+    h("div", { class: "sheet-head" }, heading, closeBtn),
     h("div", { class: "sheet-body" }, body)
   );
   const close = () => {
@@ -17,16 +18,25 @@ export function openSheet(title: string, body: Node, onClose?: () => void) {
     window.setTimeout(() => dialog.close(), 160);
   };
   closeBtn.addEventListener("click", close);
+  // Only a press that starts on the backdrop closes it, not one that slips off a button or a game.
+  let pressed: EventTarget | null = null;
+  dialog.addEventListener("pointerdown", (e) => (pressed = e.target));
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) close();
+    if (e.target === dialog && pressed === dialog) close();
   });
   dialog.addEventListener("close", () => {
     dialog.remove();
-    onClose?.();
+    opts.onClose?.();
   });
   document.body.append(dialog);
   dialog.showModal();
-  return { close, dialog };
+  return {
+    close, dialog,
+    setTitle(text: string) {
+      heading.textContent = text;
+      dialog.setAttribute("aria-label", text);
+    },
+  };
 }
 
 export function toggle(label: string, checked: boolean, onChange: (v: boolean) => void, hint?: string) {

@@ -13,6 +13,29 @@ import type { GameInfo } from "./registry";
 
 type Handler = (p: Payload, from: string) => void;
 
+/** Timers and cleanup that end together with the game. */
+export interface Life {
+  later(ms: number, fn: () => void): void;
+  every(ms: number, fn: () => void): void;
+  onCleanup(fn: () => void): void;
+}
+
+export function newLife(): Life & { end(): void } {
+  const timers: number[] = [];
+  const intervals: number[] = [];
+  const cleanups: (() => void)[] = [];
+  return {
+    later: (ms, fn) => void timers.push(window.setTimeout(fn, ms)),
+    every: (ms, fn) => void intervals.push(window.setInterval(fn, ms)),
+    onCleanup: (fn) => void cleanups.push(fn),
+    end() {
+      timers.forEach(clearTimeout);
+      intervals.forEach(clearInterval);
+      cleanups.forEach((fn) => fn());
+    },
+  };
+}
+
 interface BaseCtx {
   key: string;
   players: Player[]; // everyone who started this game (snapshot)
@@ -23,7 +46,7 @@ interface BaseCtx {
   later(ms: number, fn: () => void): void;
 }
 
-export interface GameCtx<My = unknown, Secret = unknown> extends BaseCtx {
+export interface GameCtx<My = unknown, Secret = unknown> extends BaseCtx, Life {
   selfId: string;
   isHost: boolean;
   my: My;
@@ -39,8 +62,6 @@ export interface GameCtx<My = unknown, Secret = unknown> extends BaseCtx {
   /** Host clock helpers: deadlines are sent in host time, shown in local time. */
   hostNow(): number;
   toLocal(hostTs: number): number;
-  every(ms: number, fn: () => void): void;
-  onCleanup(fn: () => void): void;
 }
 
 export interface BotCtx<My = unknown> extends BaseCtx {
@@ -66,17 +87,14 @@ export function mountGame(container: HTMLElement, game: GameModule, key: string)
   const players = s.players.map((p) => ({ ...p }));
   const selfId = s.selfId;
   const isHost = s.isHost;
-  const cleanups: (() => void)[] = [];
-  const timers: number[] = [];
-  const intervals: number[] = [];
+  const { later, every, onCleanup, end } = newLife();
   let finished = false;
 
-  const later = (ms: number, fn: () => void) => void timers.push(window.setTimeout(fn, ms));
   const player = (id: string) => players.find((p) => p.id === id);
 
   function makeOn(me: string, asHost: boolean) {
     return (k: string, fn: Handler) => {
-      cleanups.push(listen((e) => forMe(e, key, me, asHost) && e.p.k === k && fn(e.p, e.from)));
+      onCleanup(listen((e) => forMe(e, key, me, asHost) && e.p.k === k && fn(e.p, e.from)));
     };
   }
 
@@ -95,7 +113,7 @@ export function mountGame(container: HTMLElement, game: GameModule, key: string)
         key, id: bot.id, players, player, my: dealt.perPlayer[bot.id],
         on: makeOn(bot.id, false),
         toHost: (p) => gameSend({ g: key, to: "host", p }, bot.id),
-        later: (ms, fn) => later(ms, fn),
+        later,
         hostNow: () => Date.now(),
       });
     }
@@ -132,15 +150,11 @@ export function mountGame(container: HTMLElement, game: GameModule, key: string)
       hostNow,
       toLocal: hostToLocal,
       later,
-      every: (ms, fn) => void intervals.push(window.setInterval(fn, ms)),
-      onCleanup: (fn) => void cleanups.push(fn),
+      every,
+      onCleanup,
     };
     game.run(ctx);
   });
 
-  return () => {
-    timers.forEach(clearTimeout);
-    intervals.forEach(clearInterval);
-    cleanups.forEach((fn) => fn());
-  };
+  return end;
 }

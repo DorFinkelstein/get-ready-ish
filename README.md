@@ -48,4 +48,6 @@ screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-w
   - `trex.ts` (game), `trexWorld.ts` (physics), `trexArt.ts` (canvas art); `canvasPen.ts` has the shared drawing helpers.
   - `clicker.ts` (game), `clickerArt.ts` (SVG cars and track).
   - `taboo.ts` (game), `tabooDeck.ts` (secret and banned words), `tabooMatch.ts` (spots a word and its relatives).
+  - `solo.ts`: T-Rex Runner, Flappy Bird and Clicker Race for one, in the lobby's Idle Games window
+    (`screens/idleGames.ts`). `arcade.ts`: the canvas play area the first two share.
   - `ui.ts`: shared timer bar, points list, results footer. Styles are in `src/styles/games.css`.

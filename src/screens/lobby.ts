@@ -9,6 +9,7 @@ import { GAME_IDS, GAMES } from "../games/registry";
 import { emptySeat, playerTile, wordmark } from "../ui/parts";
 import { toast } from "../ui/controls";
 import { openHostSettings } from "./hostSettings";
+import { openIdleGames } from "./idleGames";
 import type { Screen } from "./types";
 
 const MAX_PLAYERS = 8;
@@ -48,6 +49,9 @@ export const lobbyScreen: Screen = (root) => {
   // --- host controls / guest note ---
   const settingsBtn = h("button", { class: "btn btn-secondary btn-block", type: "button" }, c.settings);
   settingsBtn.addEventListener("click", openHostSettings);
+  let closeIdle: (() => void) | undefined;
+  const idleBtn = h("button", { class: "btn btn-secondary btn-block", type: "button" }, c.idleGames);
+  idleBtn.addEventListener("click", () => (closeIdle = openIdleGames()));
   const startBtn = h("button", { class: "btn btn-primary btn-lg btn-block", type: "button" }, c.start);
   startBtn.addEventListener("click", startRound);
   const startNote = h("p", { class: "hint center" });
@@ -120,13 +124,17 @@ export const lobbyScreen: Screen = (root) => {
         : !playable ? c.needMore(need - s.players.length)
         : locked.length ? c.needMoreFor(locked.map((g) => g.name), Math.max(...locked.map((g) => g.minPlayers)) - s.players.length)
         : "";
-      controls.append(startBtn, startNote, settingsBtn);
+      controls.append(startBtn, startNote, settingsBtn, idleBtn);
     } else {
-      controls.append(h("p", { class: "waiting-note" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), c.waitingHost));
+      controls.append(h("p", { class: "waiting-note" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), c.waitingHost), idleBtn);
     }
     first = false;
   }
 
   render(s0);
-  return session.subscribe((s) => s.phase === "lobby" && render(s));
+  const unsub = session.subscribe((s) => s.phase === "lobby" && render(s));
+  return () => {
+    unsub();
+    closeIdle?.(); // the round is starting
+  };
 };

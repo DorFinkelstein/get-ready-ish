@@ -3,17 +3,18 @@
 //
 // Players only send their button presses. The host replays them to get the score, and passes them on so
 // that anyone can be watched.
-import { h, motionReduced, replay } from "../core/dom";
+import { h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
 import { GAMES } from "./registry";
 import { TREX as CFG } from "./config";
+import { arcade, STEP_MS } from "./arcade";
 import { dealRace, raceHost, raceView, type RaceMy } from "./race";
 import { createScene } from "./trexArt";
 import { Playback, TrexWorld, unitsAfter, type Press } from "./trexWorld";
 import { pick } from "./ui";
-import type { GameCtx, GameModule } from "./runtime";
+import type { GameCtx, GameModule, Life } from "./runtime";
 
 interface My extends RaceMy {
   seed: number;
@@ -27,7 +28,6 @@ interface Run {
 /** A piece of someone's run, as the host passes it on. */
 type Piece = [to: number, presses: Press[], out: boolean];
 
-const STEP_MS = 1000 / 60;
 const SEND_MS = 200;
 /** A guest's idea of the start can be a little earlier than the host's. */
 const SLACK_STEPS = 90;
@@ -104,6 +104,116 @@ function runHost(ctx: GameCtx<My, null>) {
   });
 }
 
+const bonk = (arena: HTMLElement, calm: boolean) => {
+  if (!calm) replay(arena, "is-bonked");
+  play("trex.crash");
+};
+
+interface Moment {
+  world: TrexWorld;
+  before: { height: number; distance: number }; // one step earlier
+  part: number; // how far we are between that step and this one, 0 to 1
+  now: number;
+  landedAt: number;
+  running: boolean;
+  calm: boolean;
+  paint: number; // 0 is amber, for you
+  scenery: number; // how far the view scrolled in earlier runs
+}
+
+function drawRun(scene: ReturnType<typeof createScene>, m: Moment) {
+  const { world, before, part } = m;
+  const distance = before.distance + (world.distance - before.distance) * part;
+  scene.draw({
+    world, distance, scenery: m.scenery + distance,
+    dino: {
+      height: before.height + (world.height - before.height) * part,
+      stride: distance,
+      running: m.running && !world.crashed,
+      dead: world.crashed,
+      blink: m.now % 3400 < 130,
+      squash: m.calm ? 0 : Math.max(0, 1 - (m.now - m.landedAt) / 140),
+      paint: m.paint,
+    },
+  });
+}
+
+interface SoloRunOptions {
+  onCrash(units: number): void;
+  /** Small text under the crash message. */
+  again(): string;
+}
+
+/** For Idle Games: run until you crash, then tap to go again on a new course. No clock. */
+export function trexSolo(life: Life, o: SoloRunOptions) {
+  const c = copy.trex;
+  const newWorld = () => new TrexWorld(Math.floor(Math.random() * 1e9));
+  let phase: "ready" | "running" | "crashed" = "ready";
+  let world = newWorld();
+  let before = { height: 0, distance: 0 };
+  let scenery = 0;
+  let owed = 0;
+  let landedAt = -1e4;
+  let crashedAt = 0;
+
+  const { arena, counter, scene, calm, say, hush } = arcade(life, {
+    label: c.board, className: "trex-arena", createScene,
+    onPress() {
+      if (phase === "crashed") {
+        if (performance.now() - crashedAt < CFG.retryMs) return;
+        scenery += world.distance;
+        world = newWorld();
+        before = { height: 0, distance: 0 };
+        counter.textContent = "0";
+      }
+      if (phase !== "running") {
+        phase = "running"; // and the same tap is the first jump, like in Chrome
+        owed = 0;
+        hush();
+      }
+      if (!world.jumping) play("trex.jump");
+      world.press();
+    },
+    onRelease() {
+      if (phase === "running") world.release();
+    },
+    onFrame(dt, now) {
+      if (phase === "running") owed += dt;
+      while (phase === "running" && owed >= STEP_MS) {
+        owed -= STEP_MS;
+        before = { height: world.height, distance: world.distance };
+        const airborne = world.jumping;
+        const was = world.units;
+        world.step();
+        if (airborne && !world.jumping) landedAt = now;
+        if (world.units !== was) count(was);
+        if (world.crashed) crash(now);
+      }
+      drawRun(scene, {
+        world, before, now, landedAt, calm, scenery, paint: 0,
+        part: phase === "running" ? owed / STEP_MS : 1, running: phase === "running",
+      });
+    },
+  });
+  const count = (was: number) => {
+    counter.textContent = String(world.units);
+    if (Math.floor(world.units / 100) === Math.floor(was / 100)) return;
+    replay(counter, "bump");
+    play("trex.point");
+  };
+  const crash = (now: number) => {
+    phase = "crashed";
+    crashedAt = now;
+    bonk(arena, calm);
+    o.onCrash(world.units);
+    life.later(CFG.retryMs, () => {
+      if (phase === "crashed") say(pick(c.crashed), o.again());
+    });
+  };
+  say(c.tapToStart);
+  return arena;
+}
+
 const trex: GameModule<My, null> = {
   info: GAMES.trex,
 
@@ -119,14 +229,7 @@ const trex: GameModule<My, null> = {
     const lastStep = stepsIn(durationMs);
     if (ctx.isHost) runHost(ctx);
 
-    const calm = motionReduced();
-    const canvas = h("canvas", { class: "flappy-canvas" });
-    const runNum = h("span", { class: "flappy-run", "aria-hidden": "true" }, "0");
-    const title = h("span", { class: "flappy-note-title" });
-    const hint = h("span", { class: "flappy-note-hint" });
-    const note = h("div", { class: "flappy-note is-hidden" }, title, hint);
     const tag = h("div", { class: "trex-watch is-hidden", "aria-live": "polite" });
-    const arena = h("div", { class: "flappy-arena trex-arena", role: "img", "aria-label": c.board }, canvas, runNum, note);
 
     let phase: "waiting" | "running" | "crashed" | "watching" | "over" = "waiting";
     const world = new TrexWorld(seed);
@@ -148,13 +251,12 @@ const trex: GameModule<My, null> = {
     let landedAt = -1e4;
     const remember = () => (before = { height: shown.height, distance: shown.distance });
 
-    const say = (big: string, small = "") => {
-      title.textContent = big;
-      hint.textContent = small;
-      note.classList.remove("is-hidden");
-    };
-    const hush = () => note.classList.add("is-hidden");
-
+    const { arena, counter, scene, calm, stop, say, hush, pop } = arcade(ctx, {
+      label: c.board, className: "trex-arena", createScene,
+      onPress: () => press(),
+      onRelease: () => release(),
+      onFrame: (dt, now) => onFrame(dt, now),
+    });
     const race = raceView(ctx, {
       arena, copy: c, label: c.mine, hint: c.hint, amount: c.units, countedByHost: true,
       rowClass: (id) => `${runs.get(id)?.out ? "is-out" : ""} ${id === watched ? "is-watched" : ""}`,
@@ -188,19 +290,12 @@ const trex: GameModule<My, null> = {
     const count = () => {
       const was = mine;
       mine = world.units;
-      runNum.textContent = String(mine);
+      counter.textContent = String(mine);
       if (mine - shownMine >= REPORT_EVERY) showMine();
       if (Math.floor(mine / CFG.unitsPerPoint) === Math.floor(was / CFG.unitsPerPoint)) return;
-      replay(runNum, "bump");
+      replay(counter, "bump");
       play("trex.point");
-      const pop = h("span", { class: "flappy-point" }, c.point);
-      arena.append(pop);
-      window.setTimeout(() => pop.remove(), 1100);
-    };
-
-    const bonk = () => {
-      if (!calm) replay(arena, "is-bonked");
-      play("trex.crash");
+      pop(c.point);
     };
 
     const crash = () => {
@@ -209,7 +304,7 @@ const trex: GameModule<My, null> = {
       runs.get(ctx.selfId)!.out = true;
       showMine();
       race.refresh();
-      bonk();
+      bonk(arena, calm);
       say(pick(c.crashed), stillRunning().length ? c.othersStill : c.allOut);
       ctx.later(CFG.watchAfterMs, () => {
         if (phase === "crashed") watchNext();
@@ -278,8 +373,8 @@ const trex: GameModule<My, null> = {
       const wasFine = !shown.crashed;
       playback!.advance(Math.floor(watchedStep), remember);
       if (airborne && !shown.jumping) landedAt = now;
-      runNum.textContent = String(shown.units);
-      if (shown.crashed && wasFine) bonk();
+      counter.textContent = String(shown.units);
+      if (shown.crashed && wasFine) bonk(arena, calm);
       if (leaving || !run.out || (!shown.crashed && watchedStep < run.to)) return;
       leaving = true;
       const gone = watched;
@@ -301,46 +396,10 @@ const trex: GameModule<My, null> = {
       unsent.push([steps, 0]);
       world.release();
     };
-    arena.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      if (e.button === 0) press();
-    });
-    const isJumpKey = (e: KeyboardEvent) => e.code === "Space" || e.code === "ArrowUp";
-    const onKey = (e: KeyboardEvent) => {
-      if (!isJumpKey(e)) return;
-      if (document.querySelector("dialog[open]") || (e.target as Element).closest?.("button, input, a")) return;
-      e.preventDefault(); // don't scroll the page
-      if (!e.repeat) press();
-    };
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (isJumpKey(e)) release();
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("keyup", onKeyUp);
-    window.addEventListener("pointerup", release);
-    window.addEventListener("pointercancel", release);
-    ctx.onCleanup(() => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("pointerup", release);
-      window.removeEventListener("pointercancel", release);
-    });
 
-    // ---- loop: fixed 1/60s steps, drawn smoothly in between
-    const scene = createScene(canvas, calm);
-    const resizer = new ResizeObserver(() => {
-      scene.resize();
-      // On a phone held sideways it starts below the fold, and you can't scroll by dragging it.
-      arena.scrollIntoView({ block: "nearest" });
-    });
-    resizer.observe(canvas);
-    scene.resize();
-    let last = performance.now();
+    // ---- every frame: fixed 1/60s steps, drawn smoothly in between
     let owed = 0;
-    let raf = 0;
-    const frame = (now: number) => {
-      const dt = Math.min(100, Math.max(0, now - last));
-      last = now;
+    const onFrame = (dt: number, now: number) => {
       let part = 1; // draw a moment between the last two steps
       if (phase === "running") {
         owed += dt;
@@ -360,27 +419,12 @@ const trex: GameModule<My, null> = {
         if (!shown.crashed) part = watchedStep - Math.floor(watchedStep);
       }
 
-      const distance = before.distance + (shown.distance - before.distance) * part;
-      scene.draw({
-        world: shown, distance, scenery: distance,
-        dino: {
-          height: before.height + (shown.height - before.height) * part,
-          stride: distance,
-          running: !shown.crashed && (phase === "running" || phase === "watching"),
-          dead: shown.crashed,
-          blink: now % 3400 < 130,
-          squash: calm ? 0 : Math.max(0, 1 - (now - landedAt) / 140),
-          paint: shown === world ? 0 : ctx.players.findIndex((p) => p.id === watched) + 1,
-        },
+      drawRun(scene, {
+        world: shown, before, part, now, landedAt, calm, scenery: 0,
+        running: phase === "running" || phase === "watching",
+        paint: shown === world ? 0 : ctx.players.findIndex((p) => p.id === watched) + 1,
       });
-      raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      resizer.disconnect();
-    };
-    ctx.onCleanup(stop);
     ctx.on("result", stop);
   },
 

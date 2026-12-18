@@ -3,7 +3,7 @@
 import { clear, h, replay } from "../core/dom";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
-import type { GameCtx } from "./runtime";
+import type { GameCtx, Life } from "./runtime";
 import { pointsList, resultsFooter, verdict } from "./ui";
 
 export interface RaceMy {
@@ -76,7 +76,7 @@ export function raceHost(ctx: GameCtx<RaceMy, null>, opts: HostOptions) {
 
 /** "Get ready, 3, 2, 1" over the play area, then out of the way. */
 export function countdownOverlay(
-  ctx: GameCtx<any, any>,
+  life: Life,
   opts: { arena: HTMLElement; localStart: number; getReady: string; go: string; onGo(): void }
 ) {
   const countEl = h("span", { class: "race-count" }, "3");
@@ -103,7 +103,7 @@ export function countdownOverlay(
   };
   raf = requestAnimationFrame(frame);
   const stop = () => cancelAnimationFrame(raf);
-  ctx.onCleanup(stop);
+  life.onCleanup(stop);
   return { overlay, stop };
 }
 

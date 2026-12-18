@@ -713,3 +713,51 @@
 .tb.is-tight .tb-main { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
 .tb.is-tight:not(.is-over) .tb-log { height: clamp(4rem, var(--room) - 16.5rem, 12rem); }
 @media (min-width: 800px) { .tb.is-tight:not(.is-over) .tb-log { height: clamp(4rem, var(--room) - 9rem, 16rem); } }
+
+/* ================================================================ Idle Games (the lobby's solo window) */
+.sheet.idle { width: min(100% - 2 * var(--space-3), 32rem); }
+.sheet.idle.is-playing { width: min(100% - 2 * var(--space-3), 48rem); max-height: 92dvh; }
+.idle-picks { display: grid; gap: var(--space-3); }
+.idle-pick {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--c-game); border-radius: var(--radius-md);
+  background: var(--c-bg-deep); color: var(--c-text);
+  text-align: left; cursor: pointer;
+  box-shadow: 0 var(--press-depth) 0 color-mix(in srgb, var(--c-game) 45%, var(--c-bg));
+  transition: transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) linear;
+}
+.idle-pick:hover { background: var(--c-surface-raised); }
+.idle-pick:active { transform: translateY(var(--press-depth)); box-shadow: none; }
+.idle-pick .game-chip-icon { width: 60px; height: 60px; }
+.idle-pick .game-chip-icon svg { transition: transform var(--dur-base) var(--ease-pop); }
+.idle-pick:hover .game-chip-icon svg { transform: rotate(-6deg) scale(1.08); }
+.idle-pick-text { display: grid; gap: 2px; min-width: 0; }
+.idle-pick-name { font-family: var(--font-display); font-size: var(--fs-lg); line-height: 1.15; }
+.idle-pick-best { font-size: var(--fs-sm); font-weight: 700; }
+
+.idle-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+.idle-bar .btn { margin-left: calc(-1 * var(--space-3)); }
+.idle-best { color: var(--c-text-muted); font-weight: 700; text-align: right; }
+.idle-best strong { color: var(--c-highlight); }
+.idle-game { display: grid; gap: var(--space-3); outline: none; }
+.idle-game > *, .idle-game .ck > * { min-width: 0; }
+.idle-game .ck-arena { height: clamp(160px, 27dvh, 280px); }
+/* As tall as the "Race again" button that takes its place, so nothing jumps under a hammering finger. */
+.idle-game .ck > .hint { min-height: calc(var(--tap) + var(--press-depth)); }
+.ck > .btn { grid-column: 1 / -1; margin-bottom: var(--press-depth); }
+
+/* A phone held sideways: one slim bar on top and the game gets the rest, without scrolling. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet.idle.is-playing { max-height: 96dvh; }
+  .is-playing .sheet-head { padding: var(--space-2) var(--space-3); }
+  .is-playing .sheet-title { font-size: var(--fs-lg); }
+  .is-playing .sheet-body { padding: 0 var(--space-3) var(--space-3); }
+  .is-playing .idle-bar { position: absolute; z-index: 2; top: var(--space-2); left: 11.5rem; right: 4.5rem; height: 44px; margin: 0; }
+  .idle-game > .hint, .idle-game .ck > .hint { display: none; }
+  .idle-game .flappy-arena { height: calc(96dvh - 5.75rem); }
+  .idle-game .ck .race-hud { grid-column: 1; }
+  .idle-game .ck > .btn { grid-area: 1 / 2; margin: 0; padding-inline: var(--space-2); } /* away from the hammering finger */
+  .idle-game .ck-arena { grid-area: 2 / 1; height: calc(96dvh - 9.75rem); }
+  .idle-game .ck-go { grid-area: 2 / 2; }
+}
