@@ -14,7 +14,7 @@ npm run contrast   # check tokens.css colour contrast
 ## Status
 
 Design, screens, real P2P multiplayer and seven mini-games (Imposter, DumbGPT, Aim, Connect The Words, Flappy Bird, Clicker Race, Taboo Trap) are in.
-Sounds are hooks only (`src/core/audio.ts`) until the real ones are composed. Game timings and
+Sounds are added as they're composed: drop WAVs in `sounds/` and run `npm run sounds` (see `sounds/README.md`). Game timings and
 points live in `src/games/config.ts`.
 
 ## Multiplayer

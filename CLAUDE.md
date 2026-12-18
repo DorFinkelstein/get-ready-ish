@@ -10,6 +10,7 @@ TypeScript + Vite, no UI framework, static hosting. PeerJS for networking.
 
 - `npm run dev`: dev server on http://localhost:5173
 - `npm run typecheck`, `npm run build` (typechecks too). There is no test suite.
+- `npm run sounds`: converts the WAVs in `sounds/` (needs ffmpeg)
 - `npm run contrast`: run after changing colors in `tokens.css`
 
 ## Trying things out
@@ -84,7 +85,9 @@ its id in `defaultSettings` (`session.ts`).
 - `DESIGN.md` is the source of truth for looks. Update it and its changelog first, then `tokens.css`.
   Components use tokens, never hard-coded colors.
 - All player-facing text goes in `src/core/copy.ts`: English, short, snarky but friendly.
-- The owner makes all music and sounds. Don't add or generate audio; `play("…")` calls are silent
-  hooks in `src/core/audio.ts` until the real files arrive.
+- The owner makes all music and sounds. Don't add or generate audio. They drop WAVs in `sounds/` (not in
+  git); `npm run sounds` converts them to OGG in `src/assets/sounds/` (in git), matched by name to
+  `src/core/soundIds.ts`. `play("…")` is silent for a sound with no file. A new sound also needs a line in
+  `sounds/README.md`.
 - Must work on phones (about 375px wide) and desktop, and respect reduced motion.
 - Everything runs on free public services (PeerJS broker and TURN). Don't add a backend.

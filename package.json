@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "sounds": "node scripts/convert-sounds.mjs",
     "contrast": "node scripts/check-contrast.mjs src/styles/tokens.css"
   },
   "devDependencies": {

@@ -1,0 +1,32 @@
+# Sounds
+
+1. Drop your WAV files here, named exactly like the list below, such as `ui.click.wav`.
+2. Run `npm run sounds`. It makes small OGG copies in `src/assets/sounds/`, and the game uses them by name.
+
+Sounds without a file stay silent, so you can add them in any order. To replace one, drop in the new WAV
+and run the command again. To remove one, delete its OGG too.
+
+Git keeps the OGGs but not the WAVs (they're big), so **keep your originals backed up somewhere else**.
+
+| File | When it plays |
+|---|---|
+| `ui.click.wav` | Sending a word, hint, clue, guess or answer, voting, hitting a target in Aim |
+| `ui.error.wav` | Something was refused (bad code, repeated word), or a lost heart in Connect The Words |
+| `lobby.join.wav` | Someone joins the lobby |
+| `intro.ready.wav` | You press "I'm ready" |
+| `intro.tick.wav` | Each second of a countdown |
+| `intro.go.wav` | The countdown ends and the game starts; a Taboo Trap round starts |
+| `flappy.flap.wav` | Every flap (plays a lot, keep it short and soft) |
+| `flappy.point.wav` | Getting through a gap |
+| `flappy.crash.wav` | Crashing |
+| `clicker.click.wav` | Every click in Clicker Race (up to 20 a second, keep it very short) |
+| `clicker.finish.wav` | A car crosses the finish line |
+| `taboo.buzz.wav` | Hitting the red button |
+| `taboo.falseAlarm.wav` | You buzzed and nothing banned was said |
+| `taboo.guessed.wav` | Someone guessed the secret word |
+| `results.reveal.wav` | An answer is revealed; second and third place step onto the podium |
+| `results.winner.wav` | A game's results, and first place on the podium |
+
+Named but not used by the game yet: `ui.hover.wav`, `lobby.leave.wav`.
+
+New sounds need a name in `src/core/soundIds.ts` and a `play("…")` call where they should be heard.

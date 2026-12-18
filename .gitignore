@@ -4,3 +4,5 @@ dist
 .DS_Store
 .env*
 .claude/settings.local.json
+# Originals; the OGGs made from them are in src/assets/sounds
+/sounds/*.[wW][aA][vV]
