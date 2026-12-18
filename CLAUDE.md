@@ -13,6 +13,9 @@ TypeScript + Vite, no UI framework, static hosting. PeerJS for networking.
 - `npm run sounds`: converts the WAVs in `sounds/` (needs ffmpeg)
 - `npm run contrast`: run after changing colors in `tokens.css`
 
+Every push to `main` goes live at https://dorfinkelstein.github.io/get-ready-ish/ (`.github/workflows/pages.yml`).
+Pushing in the middle of someone's game is safe, but players with different versions may not work together until they reload.
+
 ## Trying things out
 
 - Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.

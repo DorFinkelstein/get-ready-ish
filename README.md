@@ -2,6 +2,8 @@
 
 Serverless P2P party games for the couch. Remake of [Broken Reception](https://github.com/DorFinkelstein/broken-reception).
 
+**Play: https://dorfinkelstein.github.io/get-ready-ish/**
+
 ## Run
 
 ```
