@@ -50,6 +50,10 @@ export const ICONS = {
     <path class="ln-thin" d="M50 18.500q5 .5 9-1.500M45 31q7-1 8 4"/>
     <circle class="f-ink" cx="43" cy="13" r="3"/>
     <path class="ln-thin" d="M13 34l3 3M19 35l3 3M25 31l3 3"/>`),
+  lines: wrap(`
+    <path class="ln f-cream" d="M8 12q21-3 42-1 2 22 0 43-21 3-42 1Q6 33 8 12z"/>
+    <path class="ln-thin" d="M15 43q3-17 10-10t8 8 8-4"/>
+    <path class="ln f-game" d="M39 37l4-12L54 6l8 5-11 19z"/><path class="f-ink" d="M39 38l1-6 5 3z"/>`),
 
   // Interface
   heart: wrap(`<path class="ln f-coral" d="M32 55C8 39 6 27 8 20c3-11 18-13 24-1 6-12 21-10 24 1 2 7 0 19-24 35z"/>`),

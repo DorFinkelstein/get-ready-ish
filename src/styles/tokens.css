@@ -88,6 +88,7 @@
 [data-game="clicker"]  { --c-game: #bfe06a; } /* (assumed) */
 [data-game="taboo"]    { --c-game: #ff9fce; } /* (assumed) */
 [data-game="trex"]     { --c-game: #5fd4e6; } /* (assumed) */
+[data-game="lines"]    { --c-game: #7edb7a; } /* (assumed) */
 
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) {

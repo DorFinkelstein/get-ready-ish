@@ -15,7 +15,7 @@ Git keeps the OGGs but not the WAVs (they're big), so **keep your originals back
 | `lobby.join.wav` | Someone joins the lobby |
 | `intro.ready.wav` | You press "I'm ready" |
 | `intro.tick.wav` | Each second of a countdown |
-| `intro.go.wav` | The countdown ends and the game starts; a Taboo Trap round starts |
+| `intro.go.wav` | The countdown ends and the game starts; a Taboo Trap round or a One Line Each drawing starts |
 | `flappy.flap.wav` | Every flap (plays a lot, keep it short and soft) |
 | `flappy.point.wav` | Getting through a gap |
 | `flappy.crash.wav` | Crashing |
@@ -27,6 +27,8 @@ Git keeps the OGGs but not the WAVs (they're big), so **keep your originals back
 | `trex.jump.wav` | Every jump in T-Rex Runner (plays a lot, keep it short and soft) |
 | `trex.point.wav` | Every 100 on the counter, when it's worth a point |
 | `trex.crash.wav` | Running into a cactus |
+| `lines.turn.wav` | It's your turn to draw in One Line Each |
+| `lines.guessed.wav` | Someone guessed the drawing |
 | `results.reveal.wav` | An answer is revealed; second and third place step onto the podium |
 | `results.winner.wav` | A game's results, and first place on the podium |
 

@@ -70,6 +70,7 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 | Clicker Race | `clicker` | `#bfe06a` (assumed) | same, plus the big button |
 | Taboo Trap | `taboo` | `#ff9fce` (assumed) | same |
 | T-Rex Runner | `trex` | `#5fd4e6` (assumed) | same, plus the cacti |
+| One Line Each | `lines` | `#7edb7a` (assumed) | same, plus the notepad's edge and the pencil |
 
 **Flappy Bird scene:** *a bird got into the living room at night.* Drawn on canvas in the avatars' style: navy pen outline, flat palette fills, edges slightly uneven like a hand would draw them.
 - **Bird:** amber (amber means "you"), cream belly and wing, coral beak, dot eye. The wing lifts, sweeps down and settles on every flap; the body tips up when flapping and nose-down (about 40° at most) when diving.
@@ -97,12 +98,17 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - **View:** every screen shows equally far ahead of the dino; extra width goes behind it, extra height becomes sky.
 - **Reduced motion:** the town and window stand still. The sill and cacti still move.
 
+**One Line Each:** *the notepad next to the phone.*
+- **Sheet:** cream paper with a green bound edge and punched holes. Finished lines are navy ink, the one being drawn is blue. It's as large as fits with the clock and the input in view, also with the keyboard up.
+- **Your turn:** the notepad gets an amber frame, and a green pencil with a coral eraser appears under it. It gets shorter as you draw, until the line ends by itself.
+- **Reveal and gallery:** the word card turns amber for a right guess, cream otherwise. The results show every drawing as a small notepad, with a gray edge if nobody got it.
+
 **Shared parts:** the settings button and background stay constant on every screen.
 
 ## 4. Assets and content
 - **Images:** none. All illustration is inline SVG drawn for this project.
 - **Avatars:** 8 household objects with faces (lamp, mug, cushion, remote, houseplant, toaster, teapot, sock). Navy outline, flat fills from the palette, two-dot eyes, each with its own expression.
-- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race), snapping jaws (Taboo Trap), the dinosaur (T-Rex Runner).
+- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race), snapping jaws (Taboo Trap), the dinosaur (T-Rex Runner), a squiggle on paper with a pencil (One Line Each).
 - **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the preview mode's bot players and their names are invented. All copy lives in `src/core/copy.ts`.
 
 ## 5. Assumptions
@@ -123,3 +129,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — T-Rex Runner: one life each, with spectating. Dinos of other players use the car paints.
 - 2026-12-18 — added the Idle Games window to the lobby: three picks with a border and hard shadow in each game's tint, then the game inside the same sheet, which grows to 48rem. "Your best" is amber. On a phone held sideways the sheet's header, back button and best share one slim bar.
 - 2026-12-19 — added the waiting screen for people who (re)join during a mini-game: one card with the game being played in its tint, and Idle Games as the main button. The lost screen reconnects by itself and shows that on its button.
+- 2026-12-19 — added One Line Each with a green tint `#7edb7a` (assumed), halfway between the lime and the mint, and its notepad (section 3).

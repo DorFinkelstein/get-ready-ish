@@ -30,6 +30,26 @@ export function timerBar(ctx: GameCtx<any, any>, endsAtLocal: number, totalMs: n
   return { el, stop };
 }
 
+/**
+ * A phone's keyboard covers half the screen and doesn't change dvh. Keeps --room (what's left, in px)
+ * and `is-tight` (under `tightBelow`) up to date on `wrap`, and brings the game into view. Returns a stop function.
+ */
+export function roomForKeyboard(root: HTMLElement, wrap: HTMLElement, tightBelow: number, scroll: () => boolean, onFit?: () => void) {
+  const vv = window.visualViewport;
+  const fit = () => {
+    const room = vv?.height ?? window.innerHeight;
+    const tight = room < tightBelow;
+    wrap.style.setProperty("--room", `${room}px`);
+    wrap.classList.toggle("is-tight", tight);
+    root.style.scrollMarginTop = "14px";
+    if (tight && scroll()) root.scrollIntoView({ block: "start" }); // not wrap: it's still popping in
+    onFit?.();
+  };
+  fit();
+  vv?.addEventListener("resize", fit);
+  return () => vv?.removeEventListener("resize", fit);
+}
+
 /** Avatar + name, inline. */
 export function who(p: Player | undefined, selfId: string, size: "sm" | "md" = "sm") {
   if (!p) return h("span", { class: "who" }, "???");

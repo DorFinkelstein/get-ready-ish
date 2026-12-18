@@ -19,7 +19,7 @@ Pushing in the middle of someone's game is safe, but players with different vers
 ## Trying things out
 
 - Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
-- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`) plays one game
+- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
 - Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
@@ -100,6 +100,11 @@ its id in `defaultSettings` (`session.ts`).
   and so are guesses with a banned word, because the clue giver would read them. The clue giver never sees
   the banned words before the reveal, not even after using one. Cards are in `tabooDeck.ts`: the three banned
   words must not give the secret away together. `tabooMatch.ts` decides what counts as the same word.
+- **One Line Each:** co-op drawing. Everyone guesses once (in pairs from 6 players up) while the others add one line each
+  to the same drawing, 6 lines in all. Right guess: 2 points per guesser, 1 for everyone else. Guessers are never sent
+  the word before the reveal. Lines are streamed to the host, which checks turn, length and points (`linesPen.ts`).
+  Words are in `linesWords.ts`, other accepted names after a slash. One message can't be over 16 KB (PeerJS), so
+  every device keeps the finished drawings for the gallery itself.
 - Players tied for first in DumbGPT, Aim, Flappy Bird or T-Rex Runner each get the full bonus.
 
 ## Conventions

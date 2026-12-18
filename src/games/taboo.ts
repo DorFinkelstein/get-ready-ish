@@ -11,7 +11,7 @@ import { deck } from "../core/deck";
 import { DECK } from "./tabooDeck";
 import { givesAway, isRight, says } from "./tabooMatch";
 import type { GameModule } from "./runtime";
-import { pick, pointsList, resultsFooter, shuffle, timerBar, verdict } from "./ui";
+import { pick, pointsList, resultsFooter, roomForKeyboard, shuffle, timerBar, verdict } from "./ui";
 
 type Ending = "guessed" | "buzzed" | "time" | "left";
 interface Round {
@@ -230,19 +230,7 @@ const taboo: GameModule<null, null> = {
       // Type right away: nothing is sent before the clock starts, but it's fine to get a head start.
       input.focus({ preventScroll: true });
 
-      // The phone's keyboard covers half the screen: shrink to what's left and bring it all into view.
-      const vv = window.visualViewport;
-      const fit = () => {
-        const room = vv?.height ?? window.innerHeight;
-        const tight = room < 520;
-        wrap.style.setProperty("--room", `${room}px`);
-        wrap.classList.toggle("is-tight", tight);
-        root.style.scrollMarginTop = "14px";
-        if (tight && !over) root.scrollIntoView({ block: "start" }); // not wrap: it's still popping in
-        log.scrollTop = log.scrollHeight;
-      };
-      fit();
-      vv?.addEventListener("resize", fit);
+      const stopFit = roomForKeyboard(root, wrap, 520, () => !over, () => (log.scrollTop = log.scrollHeight));
 
       const addRow = (row: HTMLElement) => {
         empty.remove();
@@ -343,7 +331,7 @@ const taboo: GameModule<null, null> = {
           bar?.stop();
           timers.forEach(clearTimeout);
           clearInterval(unjam);
-          vv?.removeEventListener("resize", fit);
+          stopFit();
         },
       };
     };

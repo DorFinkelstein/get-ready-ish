@@ -82,5 +82,19 @@ export const TABOO = {
   maxGuess: 24,
 };
 
+export const LINES = {
+  readMs: 4500, // the drawers read the word
+  linesPerDrawing: 6,
+  lineSeconds: 12, // per line; lifting the finger ends it sooner
+  lastGuessSeconds: 15, // after the last line
+  revealMs: 6000,
+  pairsFrom: 6, // with this many players, two people guess together
+  ink: 2400, // longest line, on a sheet 800 wide and 600 high
+  minInk: 30, // anything shorter is a stray tap and doesn't count
+  guesserPoints: 2, // for a right guess
+  drawerPoints: 1, // for everyone else, when it's guessed
+  maxGuess: 24,
+};
+
 /** Host auto-advances from a game's results screen if nobody presses Next. */
 export const RESULTS_AUTO_ADVANCE_MS = 25000;

@@ -1,7 +1,7 @@
 // Game metadata only. The playable modules are mapped in modules.ts.
 import type { IconId } from "../ui/icons";
 
-export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy" | "clicker" | "taboo" | "trex";
+export type GameId = "imposter" | "dumbgpt" | "aim" | "words" | "flappy" | "clicker" | "taboo" | "trex" | "lines";
 
 export interface GameInfo {
   id: GameId;
@@ -84,6 +84,15 @@ export const GAMES: Record<GameId, GameInfo> = {
     blurb: "The Wi-Fi is fine. You're doing this on purpose.",
     rules:
       "Your dinosaur runs, you jump. Clear every cactus on the windowsill, and it keeps getting faster. You only get one life. Crash and you watch the others until everyone's down or 90 seconds are up. Every 100 on the counter is a point, and the longest run gets 2 extra.",
+  },
+  lines: {
+    id: "lines",
+    name: "One Line Each",
+    icon: "lines",
+    minPlayers: 3,
+    blurb: "One terrible drawing, made by all of you.",
+    rules:
+      "Take turns guessing. Everyone else sees a secret word and draws it together, one line each, then the next person takes over. Lift your finger and your line is done. No letters, no numbers, no helping out loud. A right guess is 2 points for the guesser and 1 for everyone who drew. With 6 or more of you, two guess together.",
   },
 };
 

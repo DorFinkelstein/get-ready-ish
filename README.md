@@ -15,7 +15,7 @@ npm run contrast   # check tokens.css colour contrast
 
 ## Status
 
-Design, screens, real P2P multiplayer and eight mini-games (Imposter, DumbGPT, Aim, Connect The Words, Flappy Bird, Clicker Race, Taboo Trap, T-Rex Runner) are in.
+Design, screens, real P2P multiplayer and nine mini-games (Imposter, DumbGPT, Aim, Connect The Words, Flappy Bird, Clicker Race, Taboo Trap, T-Rex Runner, One Line Each) are in.
 Sounds are added as they're composed: drop WAVs in `sounds/` and run `npm run sounds` (see `sounds/README.md`). Game timings and
 points live in `src/games/config.ts`.
 
@@ -34,7 +34,7 @@ points live in `src/games/config.ts`.
 
 **Dev tools** (dev server only): the bottom-left panel adds bots on the host, and
 `http://localhost:5173/?x#preview=lobby` (or `intro`, `playing`, `results`, `lost`) jumps to a
-screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
+screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
 
 ## Layout
 
@@ -52,6 +52,7 @@ screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-w
   - `trex.ts` (game), `trexWorld.ts` (physics), `trexArt.ts` (canvas art); `canvasPen.ts` has the shared drawing helpers.
   - `clicker.ts` (game), `clickerArt.ts` (SVG cars and track).
   - `taboo.ts` (game), `tabooDeck.ts` (secret and banned words), `tabooMatch.ts` (spots a word and its relatives).
+  - `lines.ts` (One Line Each), `linesPen.ts` (the pencil: lines as points), `linesWords.ts` (things to draw).
   - `solo.ts`: T-Rex Runner, Flappy Bird and Clicker Race for one, in the lobby's Idle Games window
     (`screens/idleGames.ts`). `arcade.ts`: the canvas play area the first two share.
   - `ui.ts`: shared timer bar, points list, results footer. Styles are in `src/styles/games.css`.

@@ -714,6 +714,78 @@
 .tb.is-tight:not(.is-over) .tb-log { height: clamp(4rem, var(--room) - 16.5rem, 12rem); }
 @media (min-width: 800px) { .tb.is-tight:not(.is-over) .tb-log { height: clamp(4rem, var(--room) - 9rem, 16rem); } }
 
+/* ================================================================ One Line Each */
+/* The sheet is as large as it can be with everything else still in view: --chrome is the height the
+   rest needs, --room is the screen height minus the phone's keyboard (roomForKeyboard in ui.ts). */
+.ol { --chrome: 24rem; width: min(100%, 58rem); margin-inline: auto; display: grid; gap: var(--space-3); }
+.ol > * { min-width: 0; }
+.ol-head { display: flex; align-items: center; gap: var(--space-2); }
+.ol-board { width: min(100%, max(11rem, (var(--room, 100dvh) - var(--chrome)) * 1.3333)); margin-inline: auto; display: grid; }
+.ol-pad {
+  padding-top: 16px; overflow: hidden; border: var(--border-width) solid var(--c-game); border-radius: var(--radius-md);
+  /* the bound edge of a notepad, with its holes */
+  background: radial-gradient(circle at 50% 8px, var(--c-bg) 0 3.5px, transparent 4px) center top / 22px 16px repeat-x, linear-gradient(var(--c-game) 16px, var(--c-text) 16px);
+  box-shadow: 0 6px 0 var(--c-depth);
+}
+.ol-sheet { display: block; width: 100%; background: var(--c-text); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ol-pad.is-mine { border-color: var(--c-highlight); box-shadow: 0 0 0 4px var(--c-highlight); }
+.ol-pad.is-mine .ol-sheet { cursor: crosshair; touch-action: none; }
+.ol-line { fill: none; stroke: var(--c-bg); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.ol-line.is-live { stroke: var(--c-accent-hover); }
+
+/* Your pencil gets shorter as you draw. */
+.ol-pencil { display: flex; height: 18px; margin-top: 14px; visibility: hidden; }
+.ol-pencil.is-on { visibility: visible; }
+.ol-pencil-tip { flex: none; height: 18px; width: 54px; }
+.ol-pencil::after {
+  content: ""; width: calc((100% - 54px) * var(--ink, 1)); margin-left: -3px; align-self: center; height: 16px;
+  border: 2px solid var(--c-bg); border-left: 0; border-radius: 0 4px 4px 0; background: linear-gradient(270deg, var(--c-danger) 12px, var(--c-game) 0);
+}
+
+.ol-info, .ol-talk { display: grid; gap: var(--space-2); align-content: start; }
+:is(.ol-info, .ol-talk) > * { min-width: 0; }
+.ol-word { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 var(--space-3); text-align: center; padding: var(--space-1) var(--space-3); }
+.ol-word.ol-reveal { display: grid; justify-items: center; padding-block: var(--space-2); }
+.ol-ask { font-family: var(--font-display); font-size: var(--fs-lg); text-align: center; }
+.ol-status { display: grid; gap: var(--space-1); min-height: 3.85rem; align-content: start; } /* no jump when the clock appears */
+.ol-status-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-height: 1.9rem; }
+.ol-count { flex: none; font-size: var(--fs-sm); font-weight: 700; color: var(--c-text-muted); }
+.ol-note { font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text-muted); text-align: center; }
+.ol-said { display: flex; flex-wrap: wrap; gap: 6px; max-height: 4.75rem; overflow: hidden; }
+.ol-said:empty { display: none; }
+.ol-guess { display: flex; align-items: center; gap: 6px; min-height: 2.1rem; padding: 2px var(--space-3); border-radius: var(--radius-pill); background: var(--c-surface); font-weight: 600; overflow-wrap: anywhere; animation: hint-in var(--dur-slow) var(--ease-pop) both; }
+.ol-guess .avatar { width: 26px; height: 26px; padding: 2px; margin-left: -8px; }
+.ol-guess.is-right { background: var(--c-highlight); color: var(--c-on-highlight); }
+.ol-reveal { animation: flip-in 500ms var(--ease-pop) both; }
+.ol-reveal.is-guessed { background: var(--c-highlight); border-color: var(--c-highlight); }
+
+.ol-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-4) var(--space-3); }
+.ol-piece { margin: 0; display: grid; gap: var(--space-3); max-width: 18rem; }
+.ol-piece:not(.is-guessed) .ol-pad { --c-game: var(--c-disabled); }
+.ol-piece figcaption { display: grid; line-height: 1.25; font-size: var(--fs-sm); color: var(--c-text-muted); overflow-wrap: anywhere; }
+.ol-piece b { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-base); color: var(--c-text); }
+
+/* Room for two columns: wide screens, and phones held sideways. */
+@media (min-width: 800px), (min-width: 560px) and (max-height: 500px) {
+  .ol { --chrome: 19rem; grid-template: auto auto 1fr / minmax(0, 1fr) minmax(14rem, 19rem); align-items: start; column-gap: var(--space-4); }
+  .ol-head { grid-column: 1 / -1; }
+  .ol-info { grid-area: 2 / 2; }
+  .ol-talk { grid-area: 3 / 2; }
+  .ol-board { grid-area: 2 / 1 / span 2; }
+  .ol-info, .ol-talk { gap: var(--space-3); }
+  .ol-said { max-height: 9.5rem; }
+}
+@media (min-width: 560px) and (max-height: 500px) {
+  .ol, .ol.is-tight { --chrome: 5.5rem; }
+  .ol-head, .ol-note { display: none; }
+}
+/* A low screen, or the keyboard is up: the drawing, the clock and the input, nothing else. */
+@media (max-width: 559px), (min-height: 501px) and (max-width: 799px) { .ol.is-tight { --chrome: 15rem; } }
+.ol.is-tight { gap: var(--space-2); align-content: start; min-height: calc(var(--room) - 14px); } /* tall enough to scroll the title away */
+@media (max-width: 559px) { .ol.is-tight.is-guessing:not(.is-over) { --chrome: 12.5rem; } }
+.ol.is-tight.is-guessing:not(.is-over) :is(.ol-head, .ol-ask, .ol-note) { display: none; }
+.ol.is-tight .ol-said { max-height: 2.1rem; }
+
 /* ================================================================ Idle Games (the lobby's solo window) */
 .sheet.idle { width: min(100% - 2 * var(--space-3), 32rem); }
 .sheet.idle.is-playing { width: min(100% - 2 * var(--space-3), 48rem); max-height: 92dvh; }
