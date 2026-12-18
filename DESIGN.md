@@ -64,13 +64,14 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 | Imposter | `imposter` | `#ff7a6b` | intro icon badge, title underline, stage header bar |
 | DumbGPT | `dumbgpt` | `#ffc145` | same |
 | Aim | `aim` | `#6fa3f6` | same |
+| Connect The Words | `words` | `#6fd6b0` (assumed) | same |
 
 **Shared parts:** the settings button and background stay constant on every screen.
 
 ## 4. Assets and content
 - **Images:** none. All illustration is inline SVG drawn for this project.
 - **Avatars:** 8 household objects with faces (lamp, mug, cushion, remote, houseplant, toaster, teapot, sock). Navy outline, flat fills from the palette, two-dot eyes, each with its own expression.
-- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim).
+- **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words).
 - **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the preview mode's bot players and their names are invented. All copy lives in `src/core/copy.ts`.
 
 ## 5. Assumptions
@@ -82,3 +83,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — initial spec.
 - 2026-12-18 — after visual review: line-only art parts (mug handle, lamp stem, teapot handle, plug cords, target ticks) drawn as outlined "tubes" so they read on dark wells; home goes two-column at ≥960px with a bobbing avatar "lineup" shelf under the tagline; lobby controls sit below the players on phones; podium heights follow place (ties share height); settings button scrolls with the page instead of floating.
 - 2026-12-18 — mini-games ported. Each game screen uses its tint (`--c-game`) for borders, timer bars and key accents; amber stays "you / winner"; coral stays "danger / imposter". Imposter: cream secret card (coral when you're the imposter), chat-style hint log, avatar suspect tiles. DumbGPT: chat UI (cream user bubble, tinted AI bubble), anonymous answer cards with amber check, results ranked with crown. Aim redesigned: dark dotted arena with tint border, cream/blue/cream/coral targets with an amber lifetime ring, 3-2-1 overlay, particle burst + "+1" on hit, coral ripple on miss, big amber hit counter, live bar leaderboard.
+- 2026-12-18 — added Connect The Words with a mint tint `#6fd6b0` (assumed; the other three tints were taken). The last word shows as dark letter tiles with the last letter in mint, the same mint letter leads the input, and players sit in a row with coral hearts that turn into dark outlines when lost.

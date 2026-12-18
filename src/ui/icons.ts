@@ -21,8 +21,12 @@ export const ICONS = {
     <circle class="ln f-game" cx="32" cy="32" r="15"/>
     <circle class="ln f-cream" cx="32" cy="32" r="6"/>
     <path class="tube-o" d="M32 3v11M32 50v11M3 32h11M50 32h11"/><path class="tube t-cream" d="M32 3v11M32 50v11M3 32h11M50 32h11"/>`),
+  words: wrap(`
+    <path class="tube-o tube-fat" d="M27 22h-9a10 10 0 0 0 0 20h9a10 10 0 0 0 10-10"/><path class="tube t-cream tube-fat" d="M27 22h-9a10 10 0 0 0 0 20h9a10 10 0 0 0 10-10"/>
+    <path class="tube-o tube-fat" d="M37 42h9a10 10 0 0 0 0-20h-9a10 10 0 0 0-10 10"/><path class="tube t-game tube-fat" d="M37 42h9a10 10 0 0 0 0-20h-9a10 10 0 0 0-10 10"/>`),
 
   // Interface
+  heart: wrap(`<path class="ln f-coral" d="M32 55C8 39 6 27 8 20c3-11 18-13 24-1 6-12 21-10 24 1 2 7 0 19-24 35z"/>`),
   gear: wrap(`<path class="ln-ui" d="M32 21a11 11 0 1 0 0 22 11 11 0 0 0 0-22z"/>
     <path class="ln-ui" d="M28 6h8l1.5 7 5 2 6-4 5.5 5.5-4 6 2 5 7 1.5v8l-7 1.5-2 5 4 6-5.5 5.5-6-4-5 2L36 58h-8l-1.5-7-5-2-6 4-5.5-5.5 4-6-2-5L6 36v-8l7-1.5 2-5-4-6L16.5 10l6 4 5-2z"/>`),
   close: wrap(`<path class="ln-ui" d="M16 16l32 32M48 16L16 48"/>`),

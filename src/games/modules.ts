@@ -4,5 +4,6 @@ import type { GameModule } from "./runtime";
 import imposter from "./imposter";
 import dumbgpt from "./dumbgpt";
 import aim from "./aim";
+import words from "./words";
 
-export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim };
+export const MODULES: Record<GameId, GameModule> = { imposter, dumbgpt, aim, words };

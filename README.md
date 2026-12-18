@@ -13,7 +13,7 @@ npm run contrast   # check tokens.css colour contrast
 
 ## Status
 
-Design, screens, real P2P multiplayer and the three mini-games (Imposter, DumbGPT, Aim) are in.
+Design, screens, real P2P multiplayer and four mini-games (Imposter, DumbGPT, Aim, Connect The Words) are in.
 Sounds are hooks only (`src/core/audio.ts`) until the real ones are composed. Game timings and
 points live in `src/games/config.ts`.
 
@@ -30,7 +30,7 @@ points live in `src/games/config.ts`.
 
 **Dev tools** (dev server only): the bottom-left panel adds bots on the host, and
 `http://localhost:5173/?x#preview=lobby` (or `intro`, `playing`, `results`, `lost`) jumps to a
-screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
+screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
 
 ## Layout
 

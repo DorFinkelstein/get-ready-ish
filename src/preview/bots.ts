@@ -5,7 +5,7 @@ import {
   simulateLost, updateSettings, type Player,
 } from "../core/session";
 import { AVATAR_IDS, type AvatarId } from "../ui/avatars";
-import type { GameId } from "../games/registry";
+import { GAME_IDS, type GameId } from "../games/registry";
 
 const NAMES = ["Aunt Ruthie", "Dov", "Noa the Great", "Mike from work", "Shira", "Grandpa's iPad", "Tal", "Benny"];
 
@@ -52,7 +52,7 @@ setBotHooks({
 
 /**
  * DEV ONLY: open the app at  #preview=lobby|intro|playing|results|lost  to jump straight to a
- * screen, or  #preview=play-aim  (play-imposter, play-dumbgpt) to play one game against bots.
+ * screen, or  #preview=play-aim  (play-<any game id>) to play one game against bots.
  */
 export function jumpTo(phase: string) {
   hostOffline();
@@ -61,7 +61,7 @@ export function jumpTo(phase: string) {
   if (phase === "lost") return simulateLost();
   const only = phase.startsWith("play-") ? (phase.slice(5) as GameId) : null;
   if (only) {
-    updateSettings({ gamesPerRound: 1, enabled: { imposter: only === "imposter", dumbgpt: only === "dumbgpt", aim: only === "aim" } });
+    updateSettings({ gamesPerRound: 1, enabled: Object.fromEntries(GAME_IDS.map((id) => [id, id === only])) as Record<GameId, boolean> });
     phase = "playing";
   }
   startRound();

@@ -15,7 +15,7 @@ TypeScript + Vite, no UI framework, static hosting. PeerJS for networking.
 ## Trying things out
 
 - Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
-- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`) plays one game
+- `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
 - Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
@@ -44,7 +44,7 @@ Each game is a `GameModule` (`runtime.ts`):
 
 To add a game: metadata in `registry.ts`, the module in `modules.ts`, numbers in `config.ts`, text in
 `copy.ts`, styles in `games.css`, a `data-game` tint in `tokens.css`, an icon in `ui/icons.ts`, and
-its id in `defaultSettings` (`session.ts`) and `jumpTo` (`preview/bots.ts`).
+its id in `defaultSettings` (`session.ts`).
 
 ### Scoring (numbers in `config.ts`)
 
@@ -53,6 +53,10 @@ its id in `defaultSettings` (`session.ts`) and `jumpTo` (`preview/bots.ts`).
   player who didn't vote for them. A hint can't be repeated during the game, by anyone.
 - **DumbGPT:** 1 point per vote, plus 2 for the top answer.
 - **Aim:** 1 point per full 10 hits, plus 2 for the most hits.
+- **Connect The Words:** 1 point per word, no winner bonus. Running out of time costs a heart (3 each);
+  wrong words can be retried. Turns get shorter as the chain grows, and it ends with one player left
+  or after 4 minutes. Words are checked on the host against `an-array-of-english-words`, a 3 MB file
+  (750 KB gzipped) only the host downloads. Missing words go in `EXTRA` in `dictionary.ts`.
 - Players tied for first in DumbGPT or Aim each get the full bonus.
 
 ## Conventions

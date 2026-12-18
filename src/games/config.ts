@@ -25,5 +25,17 @@ export const AIM = {
   winnerBonus: 2, // extra for the most hits (everyone tied for first gets it)
 };
 
+export const WORDS = {
+  hearts: 3,
+  startMs: 2500,
+  turnSeconds: 15, // for the first word...
+  secondsLostPerWord: 0.25, // ...then every word in the chain makes the next turns shorter...
+  minTurnSeconds: 6, // ...down to this
+  missPauseMs: 1500,
+  maxMinutes: 4, // whoever still has hearts by then survives
+  maxLength: 30,
+  pointsPerWord: 1,
+};
+
 /** Host auto-advances from a game's results screen if nobody presses Next. */
 export const RESULTS_AUTO_ADVANCE_MS = 25000;

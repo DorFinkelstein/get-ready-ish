@@ -144,6 +144,9 @@ svg { display: block; }
 .t-cream { stroke: var(--c-text); }
 .t-grey { stroke: var(--c-text-muted); }
 .t-amber { stroke: var(--c-highlight); }
+.t-game { stroke: var(--c-game); }
+.tube-o.tube-fat { stroke-width: 13; }
+.tube.tube-fat { stroke-width: 7; }
 .eye, .f-ink { fill: var(--c-bg); }
 .f-none { fill: none; }
 .f-amber { fill: var(--c-highlight); }

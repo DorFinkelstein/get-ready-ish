@@ -72,6 +72,7 @@
 [data-game="imposter"] { --c-game: #ff7a6b; }
 [data-game="dumbgpt"]  { --c-game: #ffc145; }
 [data-game="aim"]      { --c-game: #6fa3f6; }
+[data-game="words"]    { --c-game: #6fd6b0; } /* (assumed) */
 
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) {

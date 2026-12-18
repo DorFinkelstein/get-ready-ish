@@ -1,7 +1,7 @@
 // Game metadata only. The playable modules are mapped in modules.ts.
 import type { IconId } from "../ui/icons";
 
-export type GameId = "imposter" | "dumbgpt" | "aim";
+export type GameId = "imposter" | "dumbgpt" | "aim" | "words";
 
 export interface GameInfo {
   id: GameId;
@@ -39,6 +39,15 @@ export const GAMES: Record<GameId, GameInfo> = {
     blurb: "Smash targets faster than everyone else.",
     rules:
       "A target pops up somewhere on the board. Smash it before the next one shows up. You have 15 seconds. Every 10 hits is a point, and the most hits gets 2 extra.",
+  },
+  words: {
+    id: "words",
+    name: "Connect The Words",
+    icon: "words",
+    minPlayers: 2,
+    blurb: "Every word starts where the last one ended.",
+    rules:
+      "Take turns writing a word that starts with the last letter of the word before it. Real words, no repeats, and the clock keeps getting faster. Every word is a point. Run out of time and you lose a heart. Lose all 3 and you're stuck watching.",
   },
 };
 
