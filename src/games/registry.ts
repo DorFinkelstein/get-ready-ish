@@ -47,7 +47,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 2,
     blurb: "Every word starts where the last one ended.",
     rules:
-      "Take turns writing a word that starts with the last letter of the word before it. Real words, no repeats, and the clock keeps getting faster. Every 4 words you write is a point, and the longest word of the game gets 1 extra. Run out of time and you lose a heart. Lose all 3 and you're stuck watching.",
+      "Take turns writing a word that starts with the last letter of the word before it. Real words, no repeats, and the clock slowly speeds up. Every 4 words you write is a point, and the longest word of the game gets 1 extra. Run out of time and you lose a heart. Lose all 3 and you're stuck watching.",
   },
   flappy: {
     id: "flappy",
@@ -56,7 +56,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     minPlayers: 2,
     blurb: "A bird got into the living room. It's your problem now.",
     rules:
-      "Tap to flap and squeeze between the books and the curtains. Crash and you start over, as often as you like, for 60 seconds. Only your best run counts. Every 5 gaps is a point, and the best run gets 2 extra.",
+      "Tap to flap and squeeze between the books and the curtains. Crash and you start over, as often as you like, for 60 seconds. Only your best run counts. Every 6 gaps is a point, and the best run gets 2 extra.",
   },
   clicker: {
     id: "clicker",

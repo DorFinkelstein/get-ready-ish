@@ -109,3 +109,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-18 — added Flappy Bird with a lilac tint `#c3a6ff` (assumed) and its own living-room scene (section 3). Aim's score counter, clock, live board and results became shared `race-*` styles used by both games.
 - 2026-12-18 — added Clicker Race with a lime tint `#bfe06a` (assumed), eight car paints and its own floor-level scene (section 3).
 - 2026-12-18 — added Taboo Trap with a pink tint `#ff9fce` (assumed) and a true red `--c-buzzer` `#d92f3f` (assumed) for its button (section 3).
+- 2026-12-18 — Connect The Words: turn changes are much louder. A banner above the input slides to the next player (avatar, name, "you're next" warning), the typer's seat is solid mint, and on your own turn banner, seat and card border go amber, the card hops and an amber frame surrounds the screen until you answer. The letter beside the input is gray unless it's your turn.

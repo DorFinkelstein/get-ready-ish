@@ -329,11 +329,13 @@
   background: var(--c-surface);
   transition: transform var(--dur-base) var(--ease-pop), border-color var(--dur-fast) linear, opacity var(--dur-slow) linear;
 }
-.chain-player.is-turn { border-color: var(--c-game); background: var(--c-surface-raised); transform: translateY(-3px); }
+/* Whoever is typing gets a solid seat: mint, or amber when it's you. */
+.chain-player.is-turn { border-color: var(--c-game); background: var(--c-game); color: var(--c-bg); transform: translateY(-3px); }
+.chain-player.is-turn.is-me { border-color: var(--c-highlight); background: var(--c-highlight); color: var(--c-on-highlight); }
 .chain-player.is-out { opacity: 0.5; filter: grayscale(0.8); }
 .chain-player-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .chain-name { font-size: var(--fs-sm); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chain-player.is-me .chain-name { color: var(--c-highlight); }
+.chain-player.is-me:not(.is-turn) .chain-name { color: var(--c-highlight); }
 .chain-score { font-family: var(--font-display); font-size: var(--fs-lg); }
 
 .hearts { display: inline-flex; gap: 2px; }
@@ -341,7 +343,40 @@
 .heart.is-lost { transform: scale(0.75); }
 .heart.is-lost .f-coral { fill: var(--c-bg-deep); stroke: var(--c-text-muted); }
 
-.chain-main { display: grid; gap: var(--space-3); border-color: var(--c-game); }
+.chain-main { display: grid; gap: var(--space-3); border-color: var(--c-game); transition: border-color var(--dur-base) linear; }
+.chain-main.is-mine { border-color: var(--c-highlight); }
+.chain-nudge { animation: chain-nudge 420ms var(--ease-pop); }
+@keyframes chain-nudge { 35% { transform: scale(1.025) translateY(-5px); } }
+
+/* Whose turn it is. Old and new banners share one cell, so they can pass each other. */
+.chain-turn { display: grid; overflow: hidden; border-radius: var(--radius-md); }
+.chain-turn-in {
+  grid-area: 1 / 1; min-width: 0; min-height: 4.5rem;
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--c-surface-raised);
+  animation: turn-in var(--dur-slow) var(--ease-standard) both;
+}
+.chain-turn-in.is-leaving { animation: turn-out var(--dur-base) ease-in both; }
+@keyframes turn-in { from { opacity: 0; transform: translateX(60%); } }
+@keyframes turn-out { to { opacity: 0; transform: translateX(-60%); } }
+.chain-turn-in.is-mine { background: var(--c-highlight); color: var(--c-on-highlight); }
+.chain-turn-in.is-miss { background: var(--c-bg-deep); color: var(--c-danger); }
+.chain-turn-text { min-width: 0; display: grid; }
+.chain-turn-title { font-family: var(--font-display); font-size: var(--fs-lg); line-height: 1.2; }
+.chain-turn-in.is-other .chain-turn-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-game); }
+.chain-turn-in.is-mine .chain-turn-title { font-size: var(--fs-xl); line-height: var(--lh-tight); }
+.chain-turn-sub { font-size: var(--fs-sm); font-weight: 700; }
+.chain-main:not(.is-mine) .chain-letter { background: var(--c-surface-raised); color: var(--c-text-muted); }
+
+.chain-frame {
+  position: fixed; inset: 0; z-index: 5; pointer-events: none;
+  border: 7px solid var(--c-highlight);
+  opacity: 0; transform: scale(1.05);
+  transition: opacity var(--dur-base) linear, transform var(--dur-slow) var(--ease-pop);
+}
+.chain-frame.is-on { opacity: 1; transform: none; }
 .chain-word { min-height: 4.25rem; display: grid; place-items: center; }
 .chain-start { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--c-text-muted); text-align: center; }
 /* Tiles shrink with the word's length so it always fits on one line. */

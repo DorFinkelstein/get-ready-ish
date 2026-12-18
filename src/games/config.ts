@@ -28,9 +28,9 @@ export const AIM = {
 export const WORDS = {
   hearts: 3,
   startMs: 2500,
-  turnSeconds: 15, // for the first word...
-  secondsLostPerWord: 0.25, // ...then every word in the chain makes the next turns shorter...
-  minTurnSeconds: 6, // ...down to this
+  turnSeconds: 15, // for the first word, then turns get shorter, quickly at first and ever more slowly...
+  minTurnSeconds: 9, // ...closing in on this without quite reaching it
+  halfwayWords: 20, // after this many words, half of the difference is gone (12 seconds left)
   missPauseMs: 1500,
   maxMinutes: 4, // whoever still has hearts by then survives
   maxLength: 30,
@@ -41,7 +41,7 @@ export const WORDS = {
 export const FLAPPY = {
   countdownMs: 3500,
   durationSeconds: 60, // crash and retry as often as you like, the best run counts
-  gapsPerPoint: 5, // one point for every full 5 gaps in your best run
+  gapsPerPoint: 6, // one point for every full 6 gaps in your best run
   winnerBonus: 2, // extra for the best run (everyone tied for first gets it)
   retryMs: 650, // how long a crashed bird lies there before a tap restarts
 };

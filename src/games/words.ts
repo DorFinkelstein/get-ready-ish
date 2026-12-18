@@ -9,7 +9,7 @@ import { GAMES } from "./registry";
 import { WORDS as CFG } from "./config";
 import { loadDictionary } from "./dictionary";
 import type { GameModule } from "./runtime";
-import { pick, pointsList, resultsFooter, shuffle, timerBar, verdict } from "./ui";
+import { pick, pointsList, reduced, resultsFooter, shuffle, timerBar, verdict } from "./ui";
 
 interface My {
   order: string[];
@@ -64,8 +64,11 @@ const words: GameModule<My, null> = {
         while (!left.includes(order[seat]));
         current = order[seat];
         turn++;
-        const ms = 1000 * Math.max(CFG.minTurnSeconds, CFG.turnSeconds - used.size * CFG.secondsLostPerWord);
-        ctx.broadcast({ k: "turn", n: turn, pid: current, letter, ms, endsAt: Date.now() + ms });
+        const extra = (CFG.turnSeconds - CFG.minTurnSeconds) * 0.5 ** (used.size / CFG.halfwayWords);
+        const ms = Math.round(1000 * (CFG.minTurnSeconds + extra));
+        // With two players you're always next, so there's nothing to announce.
+        const next = left.length > 2 ? left[(left.indexOf(current) + 1) % left.length] : null;
+        ctx.broadcast({ k: "turn", n: turn, pid: current, next, letter, ms, endsAt: Date.now() + ms });
         clearTimeout(turnTimer);
         // A little grace for words already on their way when the clock hits zero.
         turnTimer = window.setTimeout(miss, ms + 400);
@@ -160,7 +163,7 @@ const words: GameModule<My, null> = {
     // ---------------------------------------------------------------- view: the word and my input
     const wordEl = h("div", { class: "chain-word", "aria-live": "polite" }, h("span", { class: "chain-start" }, c.firstWord));
     const by = h("p", { class: "chain-by" });
-    const turnLine = h("p", { class: "turn-line" }, c.getReady);
+    const banner = h("div", { class: "chain-turn" });
     const timerSlot = h("div", { class: "timer-slot" });
     const letterChip = h("span", { class: "chain-letter", "aria-hidden": "true" });
     // Never disabled while I'm in: on phones that would close the keyboard after every turn.
@@ -173,13 +176,38 @@ const words: GameModule<My, null> = {
     const error = h("p", { class: "form-error", role: "alert" });
     const log = h("ol", { class: "chain-log", "aria-label": c.chainSoFar });
 
-    root.append(
-      h("div", { class: "chain pop-in" },
-        rail,
-        h("section", { class: "card chain-main" }, wordEl, by, turnLine, timerSlot, form, error),
-        log
-      )
-    );
+    const main = h("section", { class: "card chain-main" }, wordEl, by, banner, timerSlot, form, error);
+
+    root.append(h("div", { class: "chain pop-in" }, rail, main, log));
+
+    // An amber frame around the whole screen while it's my turn, to catch the eye of someone deep in thought.
+    // On the body, because an animated ancestor would trap its fixed position.
+    const frame = h("div", { class: "chain-frame", "aria-hidden": "true" });
+    document.body.append(frame);
+    ctx.onCleanup(() => frame.remove());
+
+    /** Swaps the banner: the old one slides out to the left while the new one comes in from the right. */
+    const showBanner = (tone: "idle" | "other" | "mine" | "miss", pid: string | null, title: string, sub = "") => {
+      const p = pid ? ctx.player(pid) : undefined;
+      banner.querySelector(".is-leaving")?.remove();
+      const old = banner.firstElementChild;
+      if (old) {
+        old.classList.add("is-leaving");
+        old.setAttribute("aria-hidden", "true");
+        ctx.later(400, () => old.remove());
+      }
+      banner.append(
+        h("div", { class: `chain-turn-in is-${tone}` },
+          p ? avatarBadge(p, "sm") : null,
+          h("div", { class: "chain-turn-text" },
+            h("span", { class: "chain-turn-title" }, title),
+            sub ? h("span", { class: "chain-turn-sub" }, sub) : null))
+      );
+      const mine = tone === "mine";
+      main.classList.toggle("is-mine", mine);
+      frame.classList.toggle("is-on", mine);
+    };
+    showBanner("idle", null, c.getReady);
 
     let turnN = 0;
     let myTurn = false;
@@ -201,9 +229,21 @@ const words: GameModule<My, null> = {
       const letter = (p.letter as string).toUpperCase();
       myTurn = pid === ctx.selfId;
       for (const [id, s] of seats) s.el.classList.toggle("is-turn", id === pid);
-      seats.get(pid)?.el.scrollIntoView({ block: "nearest", inline: "center" });
-      turnLine.textContent = myTurn ? (letter ? c.yourTurn(letter) : c.yourTurnFirst) : c.waitingFor(ctx.player(pid)?.name ?? "???");
-      turnLine.classList.toggle("is-mine", myTurn);
+      const seat = seats.get(pid)?.el;
+      if (seat) {
+        // Only sideways: scrollIntoView would also pull the page away from the input when the keyboard is up.
+        const a = seat.getBoundingClientRect();
+        const b = rail.getBoundingClientRect();
+        rail.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: reduced() ? "auto" : "smooth" });
+        if (seat.firstElementChild) replay(seat.firstElementChild, "bounce");
+      }
+      if (myTurn) {
+        showBanner("mine", pid, c.yourTurn, letter ? c.startWith(letter) : c.startFirst);
+        replay(main, "chain-nudge");
+        if (!reduced()) navigator.vibrate?.(80); // Android only, iPhones ignore it
+      } else {
+        showBanner("other", pid, ctx.player(pid)?.name ?? "???", p.next === ctx.selfId ? c.thinkingYouNext : c.thinking);
+      }
       letterChip.textContent = letter || "?";
       error.textContent = "";
       sendBtn.disabled = !myTurn;
@@ -264,8 +304,7 @@ const words: GameModule<My, null> = {
       if (s) replay(s.el, "shake");
       play("ui.error");
       bar?.stop();
-      turnLine.classList.remove("is-mine");
-      turnLine.textContent = left > 0 ? (mine ? c.youMissed(left) : c.missed(name)) : mine ? c.youreOut : c.out(name);
+      showBanner("miss", pid, left > 0 ? (mine ? c.youMissed(left) : c.missed(name)) : mine ? c.youreOut : c.out(name));
       if (!mine) return;
       myTurn = false;
       sendBtn.disabled = true;
@@ -288,6 +327,7 @@ const words: GameModule<My, null> = {
       const title = survivors.length === 1 ? c.winner(name(survivors[0])) : survivors.length ? c.timeUp : c.nobody;
       const rows = [...order].sort((a, b) => wrote[b] - wrote[a]);
       play("results.winner");
+      frame.remove();
       clear(root);
       root.append(
         h("div", { class: "game-results" },
