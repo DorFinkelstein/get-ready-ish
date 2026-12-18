@@ -90,7 +90,7 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - **Layout:** card and button above the chat on phones, beside it on wide screens. When the keyboard is up, everything shrinks so card, button, chat and input stay in view together.
 
 **T-Rex Runner scene:** *a toy dinosaur loose on the windowsill at night.* Canvas, same pen as Flappy Bird.
-- **Dino:** amber (amber means "you"), cream belly, coral spikes, tiny arm. Legs step with the distance run; it squashes a little on landing and gets crossed-out eyes on a crash.
+- **Dino:** amber (amber means "you"), cream belly, coral spikes, tiny arm. Legs step with the distance run, and the whole body waddles: up on every step, rocking about 6° each way (barely, with reduced motion). It squashes a little on landing and gets crossed-out eyes on a crash.
 - **Watching others:** after a crash you see someone else's dino in their own color (`--c-car-1` to `-8`, never amber), with a bar under the scene saying who it is. On the live board, crashed players are grayed and struck through, and the one you're watching has a cyan outline.
 - **Cacti:** in the cyan tint, in terracotta pots, some with a coral flower. Same sizes and groups as Chrome's. The strongest color on screen besides the dino.
 - **Background:** stars, moon and two rows of rooftops outside, dim window posts sliding past. The near roofs have no lit windows, because the action is right in front of them. Nothing on the sill looks like a hurdle.

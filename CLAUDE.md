@@ -71,7 +71,7 @@ its id in `defaultSettings` (`session.ts`).
 - **Flappy Bird:** 60 seconds, crash and retry freely, only your best run counts. 1 point per full 6
   gaps, plus 2 for the best run. The host refuses scores higher than the clock allows.
 - **T-Rex Runner:** everyone starts at once on the same course, one life each. Crash and you watch the others; it ends
-  2 seconds after the last crash, or after 90 seconds. 1 point per full 150 on the counter, plus 2 for the longest run.
+  2 seconds after the last crash, or after 90 seconds. 1 point per full 100 on the counter, plus 2 for the longest run.
   Speed, jump, cacti and counter follow Chrome's game (`trexWorld.ts`), so surviving all 90 seconds is 1175. Players only
   send button presses; the host replays them for the score and passes them on for spectating (`Playback`), so the
   physics must stay deterministic. Every screen shows equally far ahead of the dino, which keeps it fair.

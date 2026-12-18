@@ -10,6 +10,7 @@ const DINO_MARGIN = 20; // least space behind the dino
 const TOWN_TILE = 900;
 const TOWN_H = 210;
 const SILL_TILE = 760;
+const STRIDE = 132; // distance per two steps; shorter looks like trembling
 const PANE = 470; // from one window post to the next
 
 export interface DinoPose {
@@ -152,7 +153,7 @@ function drawLeg(c: Ctx, k: Palette, hip: number, fill: string, foot: [number, n
 }
 
 /** (x, 0) is the dino's left edge at ground level. */
-function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
+function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose, calm: boolean) {
   const [skin, shade] = pose.paint ? k.paint(`--c-car-${pose.paint}`) : [k.amber, k.amberDark];
   const air = pose.height > 0;
   c.save();
@@ -163,15 +164,21 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
     c.translate(-20, -RUN.dinoHeight);
   }
   // Legs take turns: back along the ground, then lifted forward.
-  const turn = (pose.stride / 84) * Math.PI * 2;
+  const turn = (pose.stride / STRIDE) * Math.PI * 2;
   const foot = (phase: number): [number, number] => {
     if (air) return phase ? [4, 39.5] : [-3, 41];
     if (!pose.running) return [0, 42.7];
-    return [Math.cos(phase + turn) * 5.5, 42.7 - Math.max(0, -Math.sin(phase + turn)) * 6.5];
+    return [Math.cos(phase + turn) * 7, 42.7 - Math.max(0, -Math.sin(phase + turn)) * 7];
   };
-  const bob = pose.running && !air ? Math.abs(Math.sin(turn)) * 1.2 : 0;
+  // A waddle: the body rises smoothly on every step and rocks back and forth once per two steps.
+  const walking = pose.running && !air;
+  const bob = walking ? 1 - Math.cos(turn * 2) : 0; // 0 to 2
+  const rock = walking ? Math.sin(turn + 0.6) * (calm ? 0.03 : 0.1) : air ? -0.07 : 0;
   drawLeg(c, k, 20.5, shade, foot(Math.PI));
-  c.translate(0, -bob);
+  c.save();
+  c.translate(17, 33 - bob); // around the hips, so the legs stay attached
+  c.rotate(rock);
+  c.translate(-17, -33);
   // Spikes down the back, tucked behind the body.
   shape(c, "M22.5 5l-5.5 2 4.5 4zM21 12l-6 1.5 4 4.5zM14.5 18l-5-1.5 1 5.5z", pose.paint === 2 ? k.cream : k.coral, k.ink, 2.2);
   shape(c, BODY, skin);
@@ -181,7 +188,7 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
   c.restore();
   shape(c, BODY, null, k.ink, 2.7);
   // Tiny arm.
-  const reach = air ? -2.5 : bob;
+  const reach = air ? -2.5 : walking ? Math.sin(turn) * 2 : 0; // swings along
   const arm = `M28 23.5q4-1 6.8 ${1 + reach}`;
   shape(c, arm, null, k.ink, 6);
   shape(c, arm, null, skin, 2);
@@ -213,7 +220,7 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose) {
   c.ellipse(31, 11.8, 2.4, 1.4, 0, 0, 7);
   c.fill();
   c.globalAlpha = 1;
-  c.translate(0, bob);
+  c.restore();
   drawLeg(c, k, 13.5, skin, foot(0));
   // Hide the top of the near leg's outline, so it grows out of the body.
   c.fillStyle = skin;
@@ -331,7 +338,7 @@ export function createScene(canvas: HTMLCanvasElement, calm: boolean) {
       c.ellipse(dinoX + 19, 3, 18 - up * 7, 3.6, 0, 0, 7);
       c.fill();
       c.globalAlpha = 1;
-      drawDino(c, k, dinoX, dino);
+      drawDino(c, k, dinoX, dino, calm);
       c.restore();
     },
   };

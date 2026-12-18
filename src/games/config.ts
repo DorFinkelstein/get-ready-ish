@@ -49,7 +49,7 @@ export const FLAPPY = {
 export const TREX = {
   countdownMs: 3500,
   durationSeconds: 90, // one life each; it also ends when the last dino crashes
-  unitsPerPoint: 150, // one point for every full 150 on the counter
+  unitsPerPoint: 100, // one point for every full 100 on the counter
   winnerBonus: 2, // extra for the longest run (everyone tied for first gets it)
   watchAfterMs: 1700, // a moment with your own crash before you watch the others
   lastCrashMs: 2000, // pause between the last crash and the results
