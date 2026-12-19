@@ -61,9 +61,9 @@ The canvas play area (input, loop, notes) both use is in `arcade.ts`. Presses ne
 count too, unless they land on a button. A keyboard game needs `holdFocus()` from there, or the settings button keeps
 the focus after use and swallows space.
 
-**Idle Games** is a window in the lobby with T-Rex Runner, Flappy Bird and Clicker Race to play alone: no host,
-points or time limit, only a personal best on that device (`core/bests.ts`). `solo.ts` reuses the play areas
-of the real games (`flappyFlight`, `trexSolo`, `toyTrack`), so a change to physics or art shows up in both.
+**Idle Games** is a window in the lobby with T-Rex Runner, Flappy Bird, Aim and Clicker Race to play alone: no host,
+points or time limit (except Aim), only a personal best on that device (`core/bests.ts`). `solo.ts` reuses the play areas
+of the real games (`flappyFlight`, `trexSolo`, `aimBoard`, `toyTrack`), so a change to physics or art shows up in both.
 These take a `Life` (timers and cleanup) instead of a `GameCtx`. The window closes itself when a round starts.
 
 `run()` can start before its container is on the page (it does on guests), so don't measure elements or

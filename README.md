@@ -54,6 +54,6 @@ screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-w
   - `taboo.ts` (game), `tabooDeck.ts` (secret and banned words), `tabooMatch.ts` (spots a word and its relatives).
   - `lines.ts` (One Line Each), `linesPen.ts` (the pencil: lines as points), `linesWords.ts` (things to draw).
   - `likely.ts` (Most Likely To), `likelyPrompts.ts` (what people are voted most likely to do).
-  - `solo.ts`: T-Rex Runner, Flappy Bird and Clicker Race for one, in the lobby's Idle Games window
+  - `solo.ts`: T-Rex Runner, Flappy Bird, Aim and Clicker Race for one, in the lobby's Idle Games window
     (`screens/idleGames.ts`). `arcade.ts`: the canvas play area the first two share.
   - `ui.ts`: shared timer bar, points list, results footer. Styles are in `src/styles/games.css`.

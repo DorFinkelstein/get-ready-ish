@@ -30,7 +30,7 @@ Git keeps the OGGs but not the WAVs (they're big), so **keep your originals back
 | `trex.crash.wav` | Running into a cactus |
 | `lines.turn.wav` | It's your turn to draw in One Line Each |
 | `lines.guessed.wav` | Someone guessed the drawing |
-| `results.reveal.wav` | An answer is revealed; second and third place step onto the podium |
+| `results.reveal.wav` | An answer is revealed; second and third place step onto the podium; time is up in Aim in Idle Games |
 | `results.winner.wav` | A game's results, and first place on the podium |
 
 Named but not used by the game: `ui.hover.wav`.

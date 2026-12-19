@@ -136,3 +136,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-19 — added the waiting screen for people who (re)join during a mini-game: one card with the game being played in its tint, and Idle Games as the main button. The lost screen reconnects by itself and shows that on its button.
 - 2026-12-19 — added One Line Each with a green tint `#7edb7a` (assumed), halfway between the lime and the mint, and its notepad (section 3).
 - 2026-12-19 — added Most Likely To with an orchid tint `#df85ff` (assumed) and its yearbook photos (section 3).
+- 2026-12-19 — added Aim to Idle Games, with the same board, score and clock as in a round. The first target keeps a full amber ring until you hit it.

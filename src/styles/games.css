@@ -262,6 +262,7 @@
   transform: rotate(-90deg); transform-origin: center;
   animation: tg-life var(--life) linear forwards;
 }
+.aim-target.is-waiting .tg-life { animation: none; }
 @keyframes tg-life { to { stroke-dashoffset: 100; } }
 .aim-target:active { transform: scale(0.9); }
 .aim-target.is-hit { animation: target-hit 180ms ease-out forwards; pointer-events: none; }
@@ -876,10 +877,12 @@ body:has(.flappy-arena) { touch-action: manipulation; user-select: none; -webkit
 .idle-best strong { color: var(--c-highlight); }
 .idle-game { display: grid; gap: var(--space-3); outline: none; }
 .idle-game > *, .idle-game .ck > * { min-width: 0; }
+.aim-solo { display: grid; gap: var(--space-3); min-width: 0; }
 .idle-game .ck-arena { height: clamp(160px, 27dvh, 280px); }
 /* As tall as the "Race again" button that takes its place, so nothing jumps under a hammering finger. */
-.idle-game .ck > .hint { min-height: calc(var(--tap) + var(--press-depth)); }
-.ck > .btn { grid-column: 1 / -1; margin-bottom: var(--press-depth); }
+.idle-game .ck > .hint, .aim-solo > .hint { min-height: calc(var(--tap) + var(--press-depth)); }
+.ck > .btn { grid-column: 1 / -1; }
+.ck > .btn, .aim-solo > .btn { margin-bottom: var(--press-depth); }
 
 /* A phone held sideways: one slim bar on top and the game gets the rest, without scrolling. */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -888,7 +891,10 @@ body:has(.flappy-arena) { touch-action: manipulation; user-select: none; -webkit
   .is-playing .sheet-title { font-size: var(--fs-lg); }
   .is-playing .sheet-body { padding: 0 var(--space-3) var(--space-3); }
   .is-playing .idle-bar { position: absolute; z-index: 2; top: var(--space-2); left: 11.5rem; right: 4.5rem; height: 44px; margin: 0; }
-  .idle-game > .hint, .idle-game .ck > .hint { display: none; }
+  .idle-game > .hint, .idle-game .ck > .hint, .aim-solo > .hint { display: none; }
+  .aim-solo { grid-template-columns: 1fr auto; }
+  .aim-solo > .aim-arena { grid-area: 2 / 1 / auto / -1; height: calc(96dvh - 9.75rem); }
+  .aim-solo > .btn { margin: 0; }
   .idle-game .flappy-arena { height: calc(96dvh - 5.75rem); }
   .idle-game .ck .race-hud { grid-column: 1; }
   .idle-game .ck > .btn { grid-area: 1 / 2; margin: 0; padding-inline: var(--space-2); } /* away from the hammering finger */

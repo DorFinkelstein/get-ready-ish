@@ -16,6 +16,91 @@ const TARGET_ART = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg
   <circle class="tg-ring tg-r4" cx="50" cy="50" r="6.5"/>
 </svg>`;
 
+/** The board and its targets, without a clock. Also used by Idle Games. */
+export function aimBoard(onHit: (hits: number) => void) {
+  const arena = h("div", { class: "aim-arena", "aria-label": copy.aim.tapHint });
+
+  // ---- targets
+  let hits = 0;
+  let playing = false;
+  let target: HTMLButtonElement | null = null;
+  let lastPos = { x: 50, y: 50 };
+  const quick = motionReduced();
+
+  const spawn = (waiting = false) => {
+    target?.remove();
+    if (!playing) return;
+    // Somewhere new, not right on top of the last one.
+    let x = 0, y = 0;
+    for (let i = 0; i < 8; i++) {
+      x = 12 + Math.random() * 76;
+      y = 14 + Math.random() * 72;
+      if (Math.hypot(x - lastPos.x, y - lastPos.y) > 22) break;
+    }
+    lastPos = { x, y };
+    const t = h("button", { class: `aim-target${waiting ? " is-waiting" : ""}`, type: "button", "aria-label": "target", style: `left:${x}%;top:${y}%;--life:${CFG.targetLifeMs}ms` });
+    t.append(svg(TARGET_ART));
+    t.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      hit(t, x, y);
+    });
+    // Too slow: it hops away.
+    t.querySelector(".tg-life")!.addEventListener("animationend", () => {
+      if (target !== t) return;
+      t.classList.add("is-gone");
+      target = null;
+      window.setTimeout(() => t.remove(), 160);
+      spawn();
+    });
+    arena.append(t);
+    target = t;
+  };
+
+  const burst = (x: number, y: number) => {
+    const fx = h("span", { class: "aim-burst", style: `left:${x}%;top:${y}%` },
+      ...Array.from({ length: 8 }, (_, i) => h("i", { style: `--a:${i * 45 + Math.random() * 20}deg` })),
+      h("b", null, "+1")
+    );
+    arena.append(fx);
+    window.setTimeout(() => fx.remove(), 700);
+  };
+
+  const hit = (t: HTMLButtonElement, x: number, y: number) => {
+    if (!playing || target !== t) return;
+    hits++;
+    onHit(hits);
+    play("ui.click");
+    target = null;
+    t.classList.add("is-hit");
+    window.setTimeout(() => t.remove(), 180);
+    if (!quick) burst(x, y);
+    spawn();
+  };
+
+  arena.addEventListener("pointerdown", (e) => {
+    if (!playing || e.target !== arena) return;
+    const r = arena.getBoundingClientRect();
+    const miss = h("span", { class: "aim-miss", style: `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px` });
+    arena.append(miss);
+    window.setTimeout(() => miss.remove(), 450);
+  });
+
+  return {
+    arena,
+    /** `waiting`: the first target stays put until it's hit. */
+    begin(waiting = false) {
+      playing = true;
+      spawn(waiting);
+    },
+    end() {
+      playing = false;
+      target?.remove();
+      target = null;
+    },
+  };
+}
+
 const aim: GameModule<RaceMy, null> = {
   info: GAMES.aim,
 
@@ -25,85 +110,11 @@ const aim: GameModule<RaceMy, null> = {
     const c = copy.aim;
     if (ctx.isHost) raceHost(ctx, { perPoint: CFG.hitsPerPoint, winnerBonus: CFG.winnerBonus });
 
-    const arena = h("div", { class: "aim-arena", "aria-label": c.tapHint });
-
-    // ---- targets
-    let hits = 0;
-    let playing = false;
-    let target: HTMLButtonElement | null = null;
-    let lastPos = { x: 50, y: 50 };
-    const quick = motionReduced();
-
-    const spawn = () => {
-      target?.remove();
-      if (!playing) return;
-      // Somewhere new, not right on top of the last one.
-      let x = 0, y = 0;
-      for (let i = 0; i < 8; i++) {
-        x = 12 + Math.random() * 76;
-        y = 14 + Math.random() * 72;
-        if (Math.hypot(x - lastPos.x, y - lastPos.y) > 22) break;
-      }
-      lastPos = { x, y };
-      const t = h("button", { class: "aim-target", type: "button", "aria-label": "target", style: `left:${x}%;top:${y}%;--life:${CFG.targetLifeMs}ms` });
-      t.append(svg(TARGET_ART));
-      t.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        hit(t, x, y);
-      });
-      // Too slow: it hops away.
-      t.querySelector(".tg-life")!.addEventListener("animationend", () => {
-        if (target !== t) return;
-        t.classList.add("is-gone");
-        target = null;
-        window.setTimeout(() => t.remove(), 160);
-        spawn();
-      });
-      arena.append(t);
-      target = t;
-    };
-
-    const burst = (x: number, y: number) => {
-      const fx = h("span", { class: "aim-burst", style: `left:${x}%;top:${y}%` },
-        ...Array.from({ length: 8 }, (_, i) => h("i", { style: `--a:${i * 45 + Math.random() * 20}deg` })),
-        h("b", null, "+1")
-      );
-      arena.append(fx);
-      window.setTimeout(() => fx.remove(), 700);
-    };
-
-    const hit = (t: HTMLButtonElement, x: number, y: number) => {
-      if (!playing || target !== t) return;
-      hits++;
-      race.setScore(hits);
-      play("ui.click");
-      target = null;
-      t.classList.add("is-hit");
-      window.setTimeout(() => t.remove(), 180);
-      if (!quick) burst(x, y);
-      spawn();
-    };
-
-    arena.addEventListener("pointerdown", (e) => {
-      if (!playing || e.target !== arena) return;
-      const r = arena.getBoundingClientRect();
-      const miss = h("span", { class: "aim-miss", style: `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px` });
-      arena.append(miss);
-      window.setTimeout(() => miss.remove(), 450);
-    });
-
+    const board = aimBoard((hits) => race.setScore(hits));
     const race = raceView(ctx, {
-      arena, copy: c, label: c.hits, hint: c.tapHint, amount: c.destroyed,
-      onStart() {
-        playing = true;
-        spawn();
-      },
-      onEnd() {
-        playing = false;
-        target?.remove();
-        target = null;
-      },
+      arena: board.arena, copy: c, label: c.hits, hint: c.tapHint, amount: c.destroyed,
+      onStart: () => board.begin(),
+      onEnd: board.end,
     });
   },
 

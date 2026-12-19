@@ -55,6 +55,7 @@ export const copy = {
     blurbs: {
       trex: "Run until a cactus says no.",
       flappy: "One bird, unlimited furniture.",
+      aim: "Smash targets. Blame the trackpad.",
       clicker: "You, a toy car and a stopwatch.",
     },
     best: "Your best",
@@ -65,6 +66,8 @@ export const copy = {
     clickToStart: "Starts when you do",
     seconds: "seconds",
     raceAgain: "Race again",
+    firstTarget: "Hit the first target to start the clock.",
+    goAgain: "Go again",
     finished: (time: string) => `${time}. Not bad.`,
     finishedBest: (time: string) => `${time}. New best!`,
   },
