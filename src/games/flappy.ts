@@ -71,7 +71,6 @@ export function flappyFlight(life: Life, o: FlightOptions) {
     shownScore = world.score;
     counter.textContent = String(shownScore);
     replay(counter, "bump");
-    play("flappy.point");
     o.onScore(shownScore);
   };
 
@@ -163,7 +162,9 @@ const flappy: GameModule<My, null> = {
         if (score <= best) return;
         best = score;
         race.setScore(best);
-        if (best % CFG.gapsPerPoint === 0) flight.pop(c.point);
+        if (best % CFG.gapsPerPoint !== 0) return;
+        flight.pop(c.point);
+        play("flappy.point");
       },
     });
     const race = raceView(ctx, {

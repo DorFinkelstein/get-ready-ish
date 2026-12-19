@@ -101,6 +101,7 @@ export class TrexWorld {
   velocity = 0; // upwards
   jumping = false;
   crashed = false;
+  jumps = 0; // takeoffs so far, including the ones pressed just before landing
   readonly cacti: Cactus[] = [];
   private nextX = RUN.firstCactus;
   private passed = 0; // cacti already behind the dino
@@ -146,6 +147,7 @@ export class TrexWorld {
   private leap() {
     if (this.crashed) return;
     this.jumping = true;
+    this.jumps++;
     this.wanted = 0;
     this.velocity = RUN.jump + this.speed / 10;
   }

@@ -15,6 +15,7 @@ const bytes = new Map([...urls].map(([name, url]) => [name, fetch(url).then((r) 
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
+const latest = new Map<string, { source: AudioBufferSourceNode; gain: GainNode }>(); // per sound played with `restart`
 
 /** Browsers only allow sound after a tap or key press, and phones pause it again in the background. */
 function wake() {
@@ -34,7 +35,8 @@ function wake() {
 }
 for (const event of ["pointerdown", "pointerup", "keydown"]) window.addEventListener(event, wake, { capture: true, passive: true });
 
-export function play(id: SoundId) {
+/** `restart` cuts off this same sound if it is still playing, instead of playing both at once. */
+export function play(id: SoundId, { restart = false } = {}) {
   const name = id.toLowerCase();
   const { muted, volume } = prefs.get();
   if (!urls.has(name) || muted || volume <= 0) return;
@@ -45,7 +47,16 @@ export function play(id: SoundId) {
     out!.gain.value = volume;
     const source = ctx!.createBufferSource();
     source.buffer = buffer;
-    source.connect(out!);
+    if (restart) {
+      const old = latest.get(name);
+      if (old) {
+        old.gain.gain.setTargetAtTime(0, ctx!.currentTime, 0.004); // a hard stop would click
+        old.source.stop(ctx!.currentTime + 0.03);
+      }
+      const gain = ctx!.createGain();
+      source.connect(gain).connect(out!);
+      latest.set(name, { source, gain });
+    } else source.connect(out!);
     source.start();
   }).catch(() => {});
 }

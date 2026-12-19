@@ -17,14 +17,14 @@ Git keeps the OGGs but not the WAVs (they're big), so **keep your originals back
 | `intro.tick.wav` | Each second of a countdown |
 | `intro.go.wav` | The countdown ends and the game starts; a Taboo Trap round or a One Line Each drawing starts |
 | `flappy.flap.wav` | Every flap (plays a lot, keep it short and soft) |
-| `flappy.point.wav` | Getting through a gap |
+| `flappy.point.wav` | Scoring a point: every 6 gaps of your best run (in Idle Games, every 6 gaps) |
 | `flappy.crash.wav` | Crashing |
 | `clicker.click.wav` | Every click in Clicker Race (up to 20 a second, keep it very short) |
 | `clicker.finish.wav` | A car crosses the finish line |
 | `taboo.buzz.wav` | Hitting the red button |
 | `taboo.falseAlarm.wav` | You buzzed and nothing banned was said |
 | `taboo.guessed.wav` | Someone guessed the secret word |
-| `trex.jump.wav` | Every jump in T-Rex Runner (plays a lot, keep it short and soft) |
+| `trex.jump.wav` | Every takeoff in T-Rex Runner (plays a lot, keep it short and soft; a new jump cuts off the last one) |
 | `trex.point.wav` | Every 100 on the counter, when it's worth a point |
 | `trex.crash.wav` | Running into a cactus |
 | `lines.turn.wav` | It's your turn to draw in One Line Each |

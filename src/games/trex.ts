@@ -109,6 +109,13 @@ const bonk = (arena: HTMLElement, calm: boolean) => {
   play("trex.crash");
 };
 
+/** Does something to your own dino, and plays the jump sound if it took off. */
+function withJumpSound(world: TrexWorld, act: () => void) {
+  const before = world.jumps;
+  act();
+  if (world.jumps !== before) play("trex.jump", { restart: true });
+}
+
 interface Moment {
   world: TrexWorld;
   before: { height: number; distance: number }; // one step earlier
@@ -171,8 +178,7 @@ export function trexSolo(life: Life, o: SoloRunOptions) {
         owed = 0;
         hush();
       }
-      if (!world.jumping) play("trex.jump");
-      world.press();
+      withJumpSound(world, () => world.press());
     },
     onRelease() {
       if (phase === "running") world.release();
@@ -184,7 +190,7 @@ export function trexSolo(life: Life, o: SoloRunOptions) {
         before = { height: world.height, distance: world.distance };
         const airborne = world.jumping;
         const was = world.units;
-        world.step();
+        withJumpSound(world, () => world.step());
         if (airborne && !world.jumping) landedAt = now;
         if (world.units !== was) count(was);
         if (world.crashed) crash(now);
@@ -387,9 +393,8 @@ const trex: GameModule<My, null> = {
     const press = () => {
       if (phase === "watching" && performance.now() >= switchableAt) watchNext();
       if (phase !== "running") return;
-      if (!world.jumping) play("trex.jump");
       unsent.push([steps, 1]);
-      world.press();
+      withJumpSound(world, () => world.press());
     };
     const release = () => {
       if (phase !== "running") return;
@@ -407,7 +412,7 @@ const trex: GameModule<My, null> = {
           owed -= STEP_MS;
           remember();
           const airborne = world.jumping;
-          world.step();
+          withJumpSound(world, () => world.step());
           steps++;
           if (airborne && !world.jumping) landedAt = now;
           if (world.units > mine) count();

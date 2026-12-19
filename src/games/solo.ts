@@ -2,7 +2,9 @@
 // host, a clock or points. They only report how it went.
 import { h } from "../core/dom";
 import { copy } from "../core/copy";
+import { play } from "../core/audio";
 import { prefs } from "../core/prefs";
+import { FLAPPY } from "./config";
 import { flappyFlight } from "./flappy";
 import { trexSolo } from "./trex";
 import { toyTrack } from "./clicker";
@@ -40,7 +42,9 @@ const flappy: SoloGame = {
     let best = false;
     const flight = flappyFlight(life, {
       seed: Math.floor(Math.random() * 1e9),
-      onScore() {},
+      onScore(gaps) {
+        if (gaps % FLAPPY.gapsPerPoint === 0) play("flappy.point"); // no points here, but the same rhythm
+      },
       onCrash: (gaps) => (best = report(gaps)),
       again: () => (best ? idle.newBest : idle.crashedAgain),
     });
