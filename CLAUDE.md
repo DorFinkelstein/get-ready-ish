@@ -57,7 +57,9 @@ Games where everyone plays alone against one clock and the highest number wins (
 (physics, seeded so everyone gets the same gaps) and `flappyArt.ts` (canvas, colors read from tokens).
 T-Rex Runner is split the same way, and `canvasPen.ts` holds the drawing helpers both use.
 
-The canvas play area (input, loop, notes) both use is in `arcade.ts`.
+The canvas play area (input, loop, notes) both use is in `arcade.ts`. Presses next to the picture
+count too, unless they land on a button. A keyboard game needs `holdFocus()` from there, or the settings button keeps
+the focus after use and swallows space.
 
 **Idle Games** is a window in the lobby with T-Rex Runner, Flappy Bird and Clicker Race to play alone: no host,
 points or time limit, only a personal best on that device (`core/bests.ts`). `solo.ts` reuses the play areas

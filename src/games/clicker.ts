@@ -7,7 +7,7 @@ import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
 import { GAMES } from "./registry";
 import { CLICKER as CFG } from "./config";
-import { keysBusy } from "./arcade";
+import { holdFocus, keysBusy } from "./arcade";
 import { countdownOverlay, rankedList } from "./race";
 import { carArt, FLOOR, SKIRTING, trackArt } from "./clickerArt";
 import { pointsList, resultsFooter, verdict } from "./ui";
@@ -143,9 +143,11 @@ export function toyTrack(life: Life, o: TrackOptions) {
     if (!calm) replay(mine.el, "is-wound");
     replay(go, "is-pressed");
   };
+  const grabFocus = holdFocus(life, arena);
   for (const target of [go, arena] as HTMLElement[]) {
     target.addEventListener("pointerdown", (e) => {
       e.preventDefault();
+      grabFocus();
       if (e.button === 0) press();
     });
     target.addEventListener("contextmenu", (e) => e.preventDefault()); // long presses on phones

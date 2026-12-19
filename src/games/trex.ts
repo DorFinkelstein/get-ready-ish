@@ -259,7 +259,7 @@ const trex: GameModule<My, null> = {
 
     const { arena, counter, scene, calm, stop, say, hush, pop } = arcade(ctx, {
       label: c.board, className: "trex-arena", createScene,
-      onPress: () => press(),
+      onPress: (outside) => press(outside),
       onRelease: () => release(),
       onFrame: (dt, now) => onFrame(dt, now),
     });
@@ -390,8 +390,8 @@ const trex: GameModule<My, null> = {
     };
 
     // ---- input
-    const press = () => {
-      if (phase === "watching" && performance.now() >= switchableAt) watchNext();
+    const press = (outside: boolean) => {
+      if (phase === "watching" && !outside && performance.now() >= switchableAt) watchNext();
       if (phase !== "running") return;
       unsent.push([steps, 1]);
       withJumpSound(world, () => world.press());

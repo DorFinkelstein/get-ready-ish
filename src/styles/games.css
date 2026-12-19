@@ -434,6 +434,9 @@
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
+.flappy-arena:focus, .ck-arena:focus { outline: none; } /* focused by the game itself, to catch the keys */
+/* Taps next to the picture count too, so quick ones mustn't zoom the page or select text. */
+body:has(.flappy-arena) { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .flappy-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .flappy-arena .race-overlay { background: color-mix(in srgb, var(--c-bg-deep) 55%, transparent); }
 .flappy-arena .race-overlay-label { color: var(--c-text); }

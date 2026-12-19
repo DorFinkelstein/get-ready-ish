@@ -15,7 +15,7 @@ export const RUN = {
   cutJump: 5, // letting go slows the jump down to this
   minJump: 30, // letting go only works above this height...
   maxJump: 63, // ...and above this one it happens by itself
-  jumpEarlySteps: 8, // a press this long before landing is remembered
+  jumpEarlySteps: 12, // a press this long before landing (200 ms) is remembered
   firstCactus: 1100, // about 3 seconds in
   gapCoefficient: 0.6,
   minGap: 120,

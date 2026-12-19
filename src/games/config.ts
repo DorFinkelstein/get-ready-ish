@@ -43,7 +43,7 @@ export const FLAPPY = {
   durationSeconds: 60, // crash and retry as often as you like, the best run counts
   gapsPerPoint: 6, // one point for every full 6 gaps in your best run
   winnerBonus: 2, // extra for the best run (everyone tied for first gets it)
-  retryMs: 650, // how long a crashed bird lies there before a tap restarts
+  retryMs: 400, // long enough to ignore a flap that came just too late: how long a crashed bird lies there before a tap restarts
 };
 
 export const TREX = {
@@ -53,7 +53,7 @@ export const TREX = {
   winnerBonus: 2, // extra for the longest run (everyone tied for first gets it)
   watchAfterMs: 1700, // a moment with your own crash before you watch the others
   lastCrashMs: 2000, // pause between the last crash and the results
-  retryMs: 650, // in Idle Games: how long a crashed dino sits there before a tap restarts
+  retryMs: 400, // in Idle Games: how long a crashed dino sits there before a tap restarts
 };
 
 export const CLICKER = {
