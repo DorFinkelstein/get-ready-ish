@@ -395,7 +395,7 @@ export const copy = {
     motionSystem: "Auto",
     motionFull: "On",
     motionReduced: "Reduced",
-    soundNote: "Sounds and music are on their way.",
+    soundNote: "Music is on its way.",
   },
 
   preview: {
