@@ -89,6 +89,9 @@ export const lobbyScreen: Screen = (root) => {
   function render(s: SessionState) {
     // players
     clear(list);
+    const gone = [...seen].filter((id) => !s.players.some((p) => p.id === id));
+    gone.forEach((id) => seen.delete(id)); // so coming back counts as joining again
+    if (gone.length) play("lobby.leave");
     s.players.forEach((p, i) => {
       const tile = playerTile(p, s.selfId, i);
       if (!seen.has(p.id)) {

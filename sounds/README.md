@@ -13,6 +13,7 @@ Git keeps the OGGs but not the WAVs (they're big), so **keep your originals back
 | `ui.click.wav` | Sending a word, hint, clue, guess or answer, voting, hitting a target in Aim |
 | `ui.error.wav` | Something was refused (bad code, repeated word), or a lost heart in Connect The Words |
 | `lobby.join.wav` | Someone joins the lobby |
+| `lobby.leave.wav` | Someone leaves the lobby |
 | `intro.ready.wav` | You press "I'm ready" |
 | `intro.tick.wav` | Each second of a countdown |
 | `intro.go.wav` | The countdown ends and the game starts; a Taboo Trap round or a One Line Each drawing starts |
@@ -32,6 +33,6 @@ Git keeps the OGGs but not the WAVs (they're big), so **keep your originals back
 | `results.reveal.wav` | An answer is revealed; second and third place step onto the podium |
 | `results.winner.wav` | A game's results, and first place on the podium |
 
-Named but not used by the game yet: `ui.hover.wav`, `lobby.leave.wav`.
+Named but not used by the game: `ui.hover.wav`.
 
 New sounds need a name in `src/core/soundIds.ts` and a `play("…")` call where they should be heard.
