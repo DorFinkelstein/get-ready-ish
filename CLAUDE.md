@@ -18,9 +18,11 @@ Pushing in the middle of someone's game is safe, but players with different vers
 
 ## Trying things out
 
-- Dev tools panel (bottom left, dev server only) adds bots to a lobby you host.
+- Dev tools panel (bottom left) adds bots to a lobby you host. It shows while Settings > Advanced > Developer options is
+  on (`core/devOptions.ts`): on by default with `npm run dev`, off in builds and on GitHub Pages. Anyone can switch it on
+  there, but it isn't saved, so every page load goes back to the default. Switching it off removes the bots.
 - `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`, `play-likely`) plays one game
-  against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Changing only the
+  against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Dev server only. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
 - Real multiplayer: host in one tab, join in another. Background tabs pause `requestAnimationFrame`,
   so Aim, Flappy Bird, T-Rex Runner, Clicker Race and count-ups freeze there; that isn't a bug.
@@ -60,6 +62,9 @@ T-Rex Runner is split the same way, and `canvasPen.ts` holds the drawing helpers
 The canvas play area (input, loop, notes) both use is in `arcade.ts`. Presses next to the picture
 count too, unless they land on a button. A keyboard game needs `holdFocus()` from there, or the settings button keeps
 the focus after use and swallows space.
+
+Right-clicking is off everywhere (`ui/noRightClick.ts`): no browser menu, and games never see the press. Only a long
+press in a text field still opens the menu, for pasting on phones.
 
 **Idle Games** is a window in the lobby with T-Rex Runner, Flappy Bird, Aim and Clicker Race to play alone: no host,
 points or time limit (except Aim), only a personal best on that device (`core/bests.ts`). `solo.ts` reuses the play areas

@@ -1,5 +1,6 @@
 import { h } from "../core/dom";
 import { copy } from "../core/copy";
+import { devOptions } from "../core/devOptions";
 import { prefs, setPref, type MotionPref } from "../core/prefs";
 import { icon } from "./icons";
 import { openSheet, segmented, toggle } from "./controls";
@@ -52,6 +53,10 @@ function openSettings() {
         p.motion,
         (v) => setPref("motion", v)
       )
+    ),
+    h("details", { class: "advanced", open: devOptions.get() },
+      h("summary", null, c.advanced),
+      toggle(c.devOptions, devOptions.get(), (v) => devOptions.set(v), c.devOptionsHint)
     )
   );
   openSheet(c.title, body);

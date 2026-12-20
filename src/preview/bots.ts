@@ -1,5 +1,5 @@
 // DEV TOOL. Bots are fake players that live on the host only, handy for testing with
-// fewer real devices. They never join on their own; add them from the dev toolbar.
+// fewer real devices. They never join on their own; add them from the dev tools panel.
 import {
   session, setBotHooks, addPlayer, removePlayer, setReady, finishGame, hostOffline, startRound,
   simulateLost, updateSettings, type Player,
@@ -29,6 +29,11 @@ export function addBot() {
 export function removeBot() {
   const bot = [...session.get().players].reverse().find((p) => p.isBot);
   if (bot) removePlayer(bot.id);
+}
+
+export function removeAllBots() {
+  const s = session.get();
+  if (s.isHost) for (const p of s.players) if (p.isBot) removePlayer(p.id);
 }
 
 export function randomDeltas() {

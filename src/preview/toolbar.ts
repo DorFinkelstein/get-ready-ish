@@ -1,8 +1,9 @@
-// DEV ONLY: a small panel to add/remove bots and fake a disconnect. Not shipped in builds.
+// A small panel to add/remove bots and fake a disconnect. Only there while Developer options is on.
 import { h } from "../core/dom";
 import { copy } from "../core/copy";
+import { devOptions } from "../core/devOptions";
 import { session, simulateLost } from "../core/session";
-import { addBot, removeBot } from "./bots";
+import { addBot, removeAllBots, removeBot } from "./bots";
 
 export function mountPreviewToolbar() {
   const c = copy.preview;
@@ -18,8 +19,12 @@ export function mountPreviewToolbar() {
   document.body.append(panel);
   const sync = () => {
     const s = session.get();
-    panel.hidden = !s.isHost || !["lobby", "intro", "playing"].includes(s.phase);
+    panel.hidden = !devOptions.get() || !s.isHost || !["lobby", "intro", "playing"].includes(s.phase);
   };
   sync();
   session.subscribe(sync);
+  devOptions.subscribe((on) => {
+    if (!on) removeAllBots(); // without the panel there'd be no way to get rid of them
+    sync();
+  });
 }

@@ -543,8 +543,11 @@ export function setInviteCode(code: string | null) {
   patch({ inviteCode: code });
 }
 
-/** DEV ONLY: simulate the host vanishing, to preview the lost screen. */
+/** Dev tool: the host vanishes. Really closes the lobby, so real guests aren't left in a dead one. */
 export function simulateLost() {
+  stopIntroTimer();
+  host?.close();
+  host = null;
   goLost("dropped");
 }
 

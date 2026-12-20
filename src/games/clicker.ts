@@ -150,7 +150,6 @@ export function toyTrack(life: Life, o: TrackOptions) {
       grabFocus();
       if (e.button === 0) press();
     });
-    target.addEventListener("contextmenu", (e) => e.preventDefault()); // long presses on phones
   }
   const onKey = (e: KeyboardEvent) => {
     if ((e.code !== "Space" && e.code !== "ArrowRight") || keysBusy(e, arena, go)) return;

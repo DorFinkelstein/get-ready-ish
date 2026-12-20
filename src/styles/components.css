@@ -292,6 +292,17 @@
 .switch-input:checked ~ .switch-track .switch-thumb { transform: translateX(22px); background: var(--c-text); }
 .switch-input:focus-visible ~ .switch-track { outline: 3px solid var(--c-focus); outline-offset: 3px; }
 
+/* ---------- Advanced settings ---------- */
+.advanced summary {
+  min-height: var(--tap);
+  align-content: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-text-muted);
+  cursor: pointer;
+}
+
 /* ---------- Stepper ---------- */
 .stepper-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .stepper-label { font-weight: 700; }
@@ -420,7 +431,7 @@
   background: var(--c-surface);
 }
 
-/* ---------- Preview toolbar (temporary) ---------- */
+/* ---------- Dev tools panel ---------- */
 .preview-bar {
   position: fixed;
   z-index: 15;

@@ -399,6 +399,9 @@ export const copy = {
     motionFull: "On",
     motionReduced: "Reduced",
     soundNote: "Music is on its way.",
+    advanced: "Advanced",
+    devOptions: "Developer options",
+    devOptionsHint: "Fake players and other test buttons, in a lobby you host.",
   },
 
   preview: {

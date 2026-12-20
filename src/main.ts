@@ -14,6 +14,7 @@ import { keepScreenOn } from "./core/wakeLock";
 import { GAMES } from "./games/registry";
 import { mountBackground } from "./ui/background";
 import { toast } from "./ui/controls";
+import { disableRightClick } from "./ui/noRightClick";
 import { mountSettingsButton } from "./ui/settingsPanel";
 import { mountPreviewToolbar } from "./preview/toolbar";
 import { jumpTo } from "./preview/bots";
@@ -38,10 +39,11 @@ const SCREENS: Record<Phase, Screen> = {
 };
 
 applyMotion(prefs.get().motion);
+disableRightClick();
 mountBackground();
 keepScreenOn();
 mountSettingsButton();
-if (import.meta.env.DEV) mountPreviewToolbar();
+mountPreviewToolbar();
 
 // Invite links look like  …/#join=ABC123
 const invite = /join=([A-Za-z0-9]+)/.exec(location.hash)?.[1];

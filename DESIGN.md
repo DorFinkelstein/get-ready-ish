@@ -137,3 +137,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-19 — added One Line Each with a green tint `#7edb7a` (assumed), halfway between the lime and the mint, and its notepad (section 3).
 - 2026-12-19 — added Most Likely To with an orchid tint `#df85ff` (assumed) and its yearbook photos (section 3).
 - 2026-12-19 — added Aim to Idle Games, with the same board, score and clock as in a round. The first target keeps a full amber ring until you hit it.
+- 2026-12-20 — Settings: a folded, muted "Advanced" section at the bottom holds the Developer options switch, out of the way of players. It starts unfolded while that switch is on.
