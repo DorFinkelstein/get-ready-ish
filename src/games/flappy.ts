@@ -1,5 +1,6 @@
 // Flappy Bird: everyone flies their own bird through the same gaps on the same clock. Crash and
 // you start over; your best run counts. Rules in flappyWorld.ts, drawing in flappyArt.ts.
+import { flappyBot } from "../bots/arcade";
 import { clock } from "../core/clock";
 import { replay } from "../core/dom";
 import { copy } from "../core/copy";
@@ -9,7 +10,7 @@ import { FLAPPY as CFG } from "./config";
 import { dealRace, raceHost, raceView, type RaceMy } from "./race";
 import { arcade, STEP_MS } from "./arcade";
 import { createScene } from "./flappyArt";
-import { FlappyWorld, mostGapsAfter, WORLD } from "./flappyWorld";
+import { FlappyWorld, mostGapsAfter } from "./flappyWorld";
 import { pick } from "./ui";
 import type { GameModule, Life } from "./runtime";
 
@@ -176,26 +177,7 @@ const flappy: GameModule<My, null> = {
     ctx.on("result", flight.stop);
   },
 
-  bot(b) {
-    const end = b.my.startsAt + b.my.durationMs;
-    const nerve = 0.75 + Math.random() * 0.2; // chance of making it through each gap
-    const gapMs = (WORLD.spacing / WORLD.speed) * STEP_MS;
-    const firstGapMs = ((WORLD.firstPipe + WORLD.pipeWidth + WORLD.birdRadius) / WORLD.speed) * STEP_MS;
-    let run = 0;
-    let best = 0;
-    const gap = () => {
-      if (b.hostNow() >= end) return;
-      if (Math.random() < nerve) {
-        run++;
-        if (run > best) b.toHost({ k: "score", n: (best = run) });
-        b.later(gapMs, gap);
-      } else {
-        run = 0;
-        b.later(1200 + firstGapMs, gap);
-      }
-    };
-    b.later(b.my.startsAt - b.hostNow() + 400 + firstGapMs, gap);
-  },
+  bot: flappyBot,
 };
 
 export default flappy;

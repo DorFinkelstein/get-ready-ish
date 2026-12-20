@@ -114,7 +114,7 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - **Images:** none. All illustration is inline SVG drawn for this project.
 - **Avatars:** 8 household objects with faces (lamp, mug, cushion, remote, houseplant, toaster, teapot, sock). Navy outline, flat fills from the palette, two-dot eyes, each with its own expression.
 - **Game icons:** mask (Imposter), cracked chat bubble (DumbGPT), target (Aim), two chain links (Connect The Words), the bird (Flappy Bird), a wind-up car (Clicker Race), snapping jaws (Taboo Trap), the dinosaur (T-Rex Runner), a squiggle on paper with a pencil (One Line Each), a smiling rosette (Most Likely To).
-- **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the preview mode's bot players and their names are invented. All copy lives in `src/core/copy.ts`.
+- **Placeholder content:** game stage screens are placeholders until the mini-games are rebuilt; the bots' names are invented. All copy lives in `src/core/copy.ts`.
 
 ## 5. Assumptions
 - (assumed) `--c-bg-deep`, `--c-surface-raised`, `--c-text-muted`, `--c-accent-hover`, `--c-depth-btn`, `--c-disabled` were derived from the user's palette.
@@ -139,3 +139,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-19 — added Aim to Idle Games, with the same board, score and clock as in a round. The first target keeps a full amber ring until you hit it.
 - 2026-12-20 — Settings: a folded, muted "Advanced" section at the bottom holds the Developer options switch, out of the way of players. It starts unfolded while that switch is on.
 - 2026-12-20 — added the frozen screen (dev tools): a small sheet at the top with a lighter backdrop than other sheets, so the stopped game stays visible. Only the host sees the button to go on.
+- 2026-12-20 — bots for everyone: the host's first empty seat is an "Add a bot" button (dashed `--c-border` outline and a plus, where other empty seats stay muted). Bots carry a quiet "bot" tag in `--c-surface-raised` where "you" is amber, and the host gets a small cross on their tile.

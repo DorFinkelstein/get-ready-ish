@@ -1,6 +1,7 @@
 // Taboo Trap: one player types clues for a secret word, the others see three banned words and either
 // guess the word (2 points each for guesser and clue giver) or buzz a banned word (1 point).
 // Everyone gives clues once per game. The clue giver never learns the banned words until the reveal.
+import { tabooBot } from "../bots/taboo";
 import { clock } from "../core/clock";
 import { clear, h, replay, svg } from "../core/dom";
 import { copy } from "../core/copy";
@@ -12,7 +13,7 @@ import { deck } from "../core/deck";
 import { DECK } from "./tabooDeck";
 import { givesAway, isRight, says } from "./tabooMatch";
 import type { GameModule } from "./runtime";
-import { pick, pointsList, resultsFooter, roomForKeyboard, shuffle, timerBar, verdict } from "./ui";
+import { pointsList, resultsFooter, roomForKeyboard, shuffle, timerBar, verdict } from "./ui";
 
 type Ending = "guessed" | "buzzed" | "time" | "left";
 interface Round {
@@ -381,38 +382,7 @@ const taboo: GameModule<null, null> = {
     });
   },
 
-  bot(b) {
-    const filler = ["you know this one", "everybody has seen it", "think harder", "my aunt loves it", "not what you think", "hmm, opposite of calm"];
-    let banned: string[] = [];
-    let n = 0;
-    let giver = "";
-    b.on("round", (p) => {
-      n = p.n as number;
-      giver = p.giver as string;
-      banned = (p.banned as string[]) ?? [];
-      const mine = n;
-      const wait = (p.startsAt as number) - b.hostNow();
-      const say = (ms: number, k: string, text: () => string) => b.later(wait + ms, () => n === mine && b.toHost({ k, n, text: text() }));
-      if (giver === b.id) {
-        const card = DECK.find((x) => x.word === p.word);
-        for (let i = 0; i < 5; i++) {
-          say(1500 + i * 5000 + Math.random() * 2000, "clue", () => (card && Math.random() < 0.12 ? `it's ${pick(card.banned)}` : pick(filler)));
-        }
-      } else {
-        const answer = DECK.find((x) => banned.every((w) => x.banned.includes(w)))?.word;
-        for (let i = 0; i < 3; i++) {
-          say(5000 + i * 7000 + Math.random() * 6000, "guess", () => (answer && Math.random() < 0.12 ? answer : pick(DECK).word));
-        }
-      }
-    });
-    b.on("said", (p) => {
-      if (p.pid !== giver || giver === b.id || p.n !== n) return;
-      if (banned.some((w) => says(p.text as string, w)) || Math.random() < 0.03) {
-        const mine = n;
-        b.later(2500 + Math.random() * 3500, () => n === mine && b.toHost({ k: "buzz", n }));
-      }
-    });
-  },
+  bot: (b) => tabooBot(b, DECK),
 };
 
 export default taboo;

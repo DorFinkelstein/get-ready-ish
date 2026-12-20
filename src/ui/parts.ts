@@ -24,7 +24,8 @@ export function avatarBadge(p: Pick<Player, "avatar">, size: "sm" | "md" | "lg" 
   return h("span", { class: `avatar avatar-${size}` }, avatarSvg(p.avatar));
 }
 
-export function playerTile(p: Player, selfId: string, index = 0) {
+/** With `onRemove`, a bot's tile gets a button to send it away. */
+export function playerTile(p: Player, selfId: string, index = 0, onRemove?: () => void) {
   const isMe = p.id === selfId;
   return h(
     "li",
@@ -32,7 +33,11 @@ export function playerTile(p: Player, selfId: string, index = 0) {
     avatarBadge(p, "md"),
     p.isHost ? h("span", { class: "crown", title: copy.lobby.host }, icon("crown")) : null,
     h("span", { class: "player-name" }, p.name),
-    isMe ? h("span", { class: "player-tag" }, copy.lobby.you) : null
+    isMe ? h("span", { class: "player-tag" }, copy.lobby.you) : null,
+    p.isBot ? h("span", { class: "player-tag is-bot" }, copy.lobby.bot) : null,
+    p.isBot && onRemove
+      ? h("button", { class: "tile-remove", type: "button", "aria-label": copy.lobby.removeBot(p.name), on: { click: onRemove } }, icon("close"))
+      : null
   );
 }
 
@@ -41,4 +46,12 @@ export function emptySeat(index = 0) {
     h("span", { class: "avatar avatar-md avatar-empty" }),
     h("span", { class: "player-name" }, copy.lobby.emptySeat)
   );
+}
+
+/** The next empty seat, as the host sees it. */
+export function addBotSeat(index: number, onAdd: () => void) {
+  return h("li", { class: "bot-seat", style: `--i:${index}` },
+    h("button", { class: "player-tile is-empty is-add", type: "button", on: { click: onAdd } },
+      h("span", { class: "avatar avatar-md avatar-empty", "aria-hidden": "true" }, h("span", { class: "add-plus" })),
+      h("span", { class: "player-name" }, copy.lobby.addBot)));
 }

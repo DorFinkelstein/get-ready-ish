@@ -1,5 +1,6 @@
 // Imposter: everyone shares a secret word except one player. Hints go round in turns,
 // then everyone votes on who was bluffing. (Ported from Broken Reception.)
+import { imposterBot } from "../bots/imposter";
 import { clock } from "../core/clock";
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
@@ -13,8 +14,6 @@ import type { GameModule } from "./runtime";
 import { pick, pointsList, resultsFooter, shuffle, tally, timerBar, verdict } from "./ui";
 
 const dealWord = deck("imposter", WORDS, (w) => w);
-
-const BOT_HINTS = ["hmm", "yellow-ish", "my uncle has one", "smelly", "classic", "loud", "not again", "sticky", "it's complicated", "weekend vibes"];
 
 /** Two hints count as the same if they only differ in case, spacing or punctuation. */
 const hintKey = (text: string) => {
@@ -326,21 +325,7 @@ const imposter: GameModule<My, Secret> = {
     });
   },
 
-  bot(b) {
-    const used = new Set<string>();
-    b.on("hint", (p) => p.text && used.add(hintKey(p.text as string)));
-    b.on("turn", (p) => {
-      if (p.pid !== b.id) return;
-      b.later(1200 + Math.random() * 2000, () => {
-        const fresh = BOT_HINTS.filter((t) => !used.has(hintKey(t)));
-        b.toHost({ k: "hint-submit", text: fresh.length ? pick(fresh) : `hint no. ${(p.i as number) + 1}` });
-      });
-    });
-    b.on("vote-start", () => {
-      const others = b.my.order.filter((id) => id !== b.id);
-      b.later(1500 + Math.random() * 4000, () => b.toHost({ k: "vote-submit", target: pick(others) }));
-    });
-  },
+  bot: imposterBot,
 };
 
 export default imposter;

@@ -1,5 +1,6 @@
 // Connect The Words: take turns writing a word that starts with the last letter of the one before.
 // A point per 4 words, plus one for the longest word. Run out of time and you lose a heart; lose all three and you only watch.
+import { wordsBot } from "../bots/words";
 import { clock } from "../core/clock";
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
@@ -10,7 +11,7 @@ import { GAMES } from "./registry";
 import { WORDS as CFG } from "./config";
 import { loadDictionary } from "./dictionary";
 import type { GameModule } from "./runtime";
-import { pick, pointsList, reduced, resultsFooter, shuffle, timerBar, verdict } from "./ui";
+import { pointsList, reduced, resultsFooter, shuffle, timerBar, verdict } from "./ui";
 
 interface My {
   order: string[];
@@ -359,19 +360,7 @@ const words: GameModule<My, null> = {
     });
   },
 
-  bot(b) {
-    const used = new Set<string>();
-    b.on("word", (p) => used.add(p.word as string));
-    const answer = async (n: number, letter: string) => {
-      const list = await loadDictionary();
-      const options = [...(list ?? [])].filter((w) => w.length > 2 && w.length < 7 && (!letter || w[0] === letter) && !used.has(w));
-      if (options.length) b.toHost({ k: "word-submit", n, word: pick(options) });
-    };
-    b.on("turn", (p) => {
-      if (p.pid !== b.id || Math.random() < 0.2) return; // sometimes it just blanks
-      b.later(1200 + Math.random() * 3000, () => void answer(p.n as number, p.letter as string));
-    });
-  },
+  bot: wordsBot,
 };
 
 export default words;

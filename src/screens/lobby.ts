@@ -6,13 +6,13 @@ import {
 } from "../core/session";
 import { icon } from "../ui/icons";
 import { GAME_IDS, GAMES } from "../games/registry";
-import { emptySeat, playerTile, wordmark } from "../ui/parts";
+import { MAX_PLAYERS } from "../net/protocol";
+import { addBot, removeBot } from "../bots";
+import { addBotSeat, emptySeat, playerTile, wordmark } from "../ui/parts";
 import { toast } from "../ui/controls";
 import { openHostSettings } from "./hostSettings";
 import { openIdleGames } from "./idleGames";
 import type { Screen } from "./types";
-
-const MAX_PLAYERS = 8;
 
 export function inviteLink(code: string) {
   return `${location.origin}${location.pathname}#join=${code}`;
@@ -88,12 +88,13 @@ export const lobbyScreen: Screen = (root) => {
 
   function render(s: SessionState) {
     // players
+    const adding = !!document.activeElement?.closest(".bot-seat");
     clear(list);
     const gone = [...seen].filter((id) => !s.players.some((p) => p.id === id));
     gone.forEach((id) => seen.delete(id)); // so coming back counts as joining again
     if (gone.length) play("lobby.leave");
     s.players.forEach((p, i) => {
-      const tile = playerTile(p, s.selfId, i);
+      const tile = playerTile(p, s.selfId, i, s.isHost ? () => removeBot(p.id) : undefined);
       if (!seen.has(p.id)) {
         tile.classList.add(first ? "pop-in" : "bounce-in");
         if (!first) play("lobby.join");
@@ -102,7 +103,11 @@ export const lobbyScreen: Screen = (root) => {
       list.append(tile);
     });
     const seats = Math.min(MAX_PLAYERS, Math.max(4, s.players.length + 1)) - s.players.length;
-    for (let i = 0; i < seats; i++) list.append(emptySeat(s.players.length + i));
+    for (let i = 0; i < seats; i++) {
+      const at = s.players.length + i;
+      list.append(s.isHost && !i ? addBotSeat(at, addBot) : emptySeat(at));
+    }
+    if (adding) list.querySelector<HTMLElement>(".bot-seat button")?.focus({ preventScroll: true }); // for adding the next one
     countLabel.textContent = c.players(s.players.length);
 
     // status

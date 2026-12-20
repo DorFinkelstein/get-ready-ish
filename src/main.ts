@@ -18,7 +18,7 @@ import { toast } from "./ui/controls";
 import { disableRightClick } from "./ui/noRightClick";
 import { mountSettingsButton } from "./ui/settingsPanel";
 import { mountPreviewToolbar } from "./preview/toolbar";
-import { jumpTo } from "./preview/bots";
+import { jumpTo } from "./preview/jump";
 
 import { homeScreen } from "./screens/home";
 import { lobbyScreen } from "./screens/lobby";

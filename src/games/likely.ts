@@ -1,5 +1,6 @@
 // Most Likely To: everyone votes for whoever fits the prompt best, themselves included. If you picked
 // the one most people picked, you get a point. Votes stay secret until the reveal, then they're very public.
+import { likelyBot } from "../bots/likely";
 import { clock } from "../core/clock";
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
@@ -11,7 +12,7 @@ import { GAMES } from "./registry";
 import { LIKELY as CFG } from "./config";
 import { PROMPTS } from "./likelyPrompts";
 import type { GameModule } from "./runtime";
-import { pick, pointsList, reduced, resultsFooter, tally, timerBar, verdict } from "./ui";
+import { pointsList, reduced, resultsFooter, tally, timerBar, verdict } from "./ui";
 
 interface Title {
   text: string;
@@ -229,14 +230,7 @@ const likely: GameModule<null, string[]> = {
     });
   },
 
-  bot(b) {
-    b.on("prompt", (p) => {
-      const candidates = p.candidates as string[];
-      // Bots often agree, or there would never be a winner.
-      const favorite = candidates[(p.text as string).length % candidates.length];
-      b.later(1500 + Math.random() * 5000, () => b.toHost({ k: "vote", n: p.n, target: Math.random() < 0.5 ? favorite : pick(candidates) }));
-    });
-  },
+  bot: likelyBot,
 };
 
 export default likely;

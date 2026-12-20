@@ -142,7 +142,7 @@ export function minPlayersNeeded(s = session.get()): number {
   return Math.min(...on.map((id) => GAMES[id].minPlayers));
 }
 
-// ---------- preview/bot hooks (dev tool, set by src/preview/bots.ts) ----------
+// ---------- bot hooks (set by src/bots/index.ts) ----------
 export interface BotHooks {
   onIntro(): void;
 }
@@ -205,14 +205,19 @@ const hostCallbacks = {
     const s = session.get();
     // Back before we noticed they were gone. Their screen started over, so a running game goes on without them.
     if (s.phase === "playing" && s.players.some((p) => p.id === pid)) hostCallbacks.onDrop(pid);
-    const { players, waiting, phase } = session.get();
+    const { players, waiting } = session.get();
     if ([...players, ...waiting].some((p) => p.id === pid)) {
       queueBroadcast(); // they need a fresh snapshot
       return null;
     }
-    if (players.length + waiting.length >= MAX_PLAYERS) return "full" as const;
+    if (players.length + waiting.length >= MAX_PLAYERS) {
+      // People go first: the last bot to sit down gets up again.
+      const bot = [...players].reverse().find((p) => p.isBot);
+      if (!bot) return "full" as const;
+      removePlayer(bot.id);
+    }
     const player = welcome(pid, msg);
-    if (phase === "playing") patch({ waiting: [...waiting, player] });
+    if (session.get().phase === "playing") patch({ waiting: [...waiting, player] });
     else addPlayer(player);
     restoreSkipped();
     return null;
@@ -374,7 +379,7 @@ export function leaveLobby() {
   patch({ phase: "home", code: "", players: [], waiting: [], round: null, event: null, isHost: false, busy: null, frozen: false });
 }
 
-/** Host-only: add a player (a guest who said hello, or a dev bot). */
+/** Host-only: add a player (a guest who said hello, or a bot). */
 export function addPlayer(player: Player) {
   session.update((s) => ({ ...s, players: [...s.players, player], event: { kind: "joined", name: player.name } }));
 }

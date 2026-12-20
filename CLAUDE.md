@@ -18,9 +18,10 @@ Pushing in the middle of someone's game is safe, but players with different vers
 
 ## Trying things out
 
-- Dev tools panel (bottom left) adds bots to a lobby you host. It shows while Settings > Advanced > Developer options is
+- "Add a bot" in the lobby works for any host, also on the live site, so one person can try every game.
+- Dev tools panel (bottom left) shows in a lobby you host while Settings > Advanced > Developer options is
   on (`core/devOptions.ts`): on by default with `npm run dev`, off in builds and on GitHub Pages. Anyone can switch it on
-  there, but it isn't saved, so every page load goes back to the default. Switching it off removes the bots.
+  there, but it isn't saved, so every page load goes back to the default.
   "Freeze everyone" in the panel stops the game on every device until the host unfreezes it.
 - `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`, `play-likely`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Dev server only. Changing only the
@@ -55,7 +56,7 @@ Each game is a `GameModule` (`runtime.ts`):
 - `setup()` runs on the host and deals each player private data, plus a `secret` only the host gets.
 - `run(ctx)` runs on every device. Host logic sits inside `if (ctx.isHost)`; the rest is the view.
   Players talk to the host with `ctx.toHost`, the host answers with `ctx.broadcast` / `ctx.sendTo`.
-- `bot()` plays for dev bots, on the host.
+- `bot()` plays for a bot, on the host. The bots themselves are in `src/bots/`.
 - Validate every guest message on the host: sender, phase and content.
 - Don't broadcast secrets, such as who the imposter is or who wrote an answer, before the results.
 
@@ -80,8 +81,24 @@ These take a `Life` (timers and cleanup) instead of a `GameCtx`. The window clos
 read computed styles there. Wait for a `ResizeObserver` or the first frame. Bots don't show this; test
 with a real second tab.
 
+### Bots (`src/bots/`)
+
+Bots are real opponents for people with nobody to play with, so they should come across as average people: beatable,
+with good and bad moments, never all or nothing. They run on the host only and go through the same messages and checks as guests.
+- `index.ts` adds and removes them. They count as players. When a real person joins a full lobby, a bot gives up its seat.
+- `mind.ts` gives each bot a character from its id (pace, skill, chaos, typing style) and has the helpers for human timing.
+  Nobody answers instantly: use `typingMs` and `between`, always through `b.later` (game time).
+- Social games have hand-written knowledge: `dumbAnswers.ts`, `imposterHints.ts`, `tabooClues.ts`, `sketches.ts`, `commonWords.ts`.
+  **A new question, Imposter word or Taboo card needs a line there too**, matched by exact text. Without one, bots shrug.
+- Taboo: bots guess from what the clues say, so they understand people too. They're slower with clues from other bots
+  (they know those by heart), and the more bots there are, the less each one catches. That leaves people room to win.
+- One Line Each: with a bot playing, only words with a sketch are dealt. Bots fit their sketch onto what's already drawn.
+  They can't recognize a doodle: the host tells them the word (`onThePaper`) and they "get it" after a while.
+- After changing numbers, simulate a few hundred rounds. Aim for: Taboo about two thirds guessed in around 14 s, One Line Each
+  about 60% guessed, imposter caught in about 40% of games with 5 players, Aim 13-18 hits, Flappy Bird 6-17, T-Rex Runner around 300.
+
 To add a game: metadata in `registry.ts`, the module in `modules.ts`, numbers in `config.ts`, text in
-`copy.ts`, styles in `games.css`, a `data-game` tint in `tokens.css`, an icon in `ui/icons.ts`, and
+`copy.ts`, styles in `games.css`, a `data-game` tint in `tokens.css`, an icon in `ui/icons.ts`, a bot in `src/bots/`, and
 its id in `defaultSettings` (`session.ts`).
 
 ### Scoring (numbers in `config.ts`)

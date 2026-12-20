@@ -1,6 +1,8 @@
 // Clicker Race: everyone drives a wind-up toy car. Every click winds it a bit more, and without
 // clicks it runs down. First three over the line score. Each device drives its own car, so clicks
 // feel instant; the host checks the reports, decides the places and shares everyone's position.
+import { clickPace } from "../bots/arcade";
+import { between, mindOf } from "../bots/mind";
 import { clock } from "../core/clock";
 import { clear, h, motionReduced, replay, svg } from "../core/dom";
 import { copy } from "../core/copy";
@@ -385,18 +387,17 @@ const clicker: GameModule<My, null> = {
 
   bot(b) {
     const car: Car = { d: 0, v: 0 };
-    const pace = 4 + Math.random() * 3; // clicks a second
+    const pace = clickPace(mindOf(b.id));
     const step = REPORT_MS / 1000;
     const tick = () => {
-      // Arms get tired, then remember it's a race.
-      const rate = pace + Math.sin(car.d / 12 + pace * 9) * 1.2;
+      const rate = pace(car.d / FINISH);
       car.v += CFG.push * rate * step;
       roll(car, step);
       if (car.d >= FINISH) return b.toHost({ k: "finish", ms: b.hostNow() - b.my.startsAt });
       b.toHost({ k: "car", d: car.d, v: car.v });
       b.later(REPORT_MS, tick);
     };
-    b.later(b.my.startsAt - b.hostNow() + 250, tick);
+    b.later(b.my.startsAt - b.hostNow() + between(180, 520), tick);
   },
 };
 

@@ -3,6 +3,7 @@
 //
 // Players only send their button presses. The host replays them to get the score, and passes them on so
 // that anyone can be watched.
+import { trexBot } from "../bots/arcade";
 import { clock } from "../core/clock";
 import { h, replay } from "../core/dom";
 import { copy } from "../core/copy";
@@ -434,38 +435,7 @@ const trex: GameModule<My, null> = {
     ctx.on("result", stop);
   },
 
-  bot(b) {
-    // Runs its whole game ahead of time, then sends it in pieces like a person would.
-    const { seed, startsAt, durationMs } = b.my;
-    const lastStep = stepsIn(durationMs);
-    const clumsy = 0.01 + Math.random() * 0.07; // chance of missing each cactus
-    const world = new TrexWorld(seed);
-    const presses: Press[] = [];
-    let steps = 0;
-    let decided = -1;
-    for (; steps < lastStep && !world.crashed; steps++) {
-      const cactus = world.cacti.find((k) => k.x + k.width > world.distance);
-      const middle = cactus ? cactus.x + cactus.width / 2 - world.distance - 22 : Infinity;
-      if (cactus && !world.jumping && cactus.index !== decided && middle < world.speed * 17.5) {
-        decided = cactus.index;
-        if (Math.random() >= clumsy) {
-          presses.push([steps, 1]);
-          world.press();
-        }
-      }
-      world.step();
-    }
-    let sent = 0;
-    const tick = () => {
-      const to = Math.min(steps, Math.max(0, stepsIn(b.hostNow() - startsAt)));
-      // A press on the very last step belongs to the next piece.
-      const piece = presses.filter(([at]) => at >= sent && at < to);
-      b.toHost({ k: "run", to, presses: piece });
-      sent = to;
-      if (to < steps) b.later(SEND_MS, tick);
-    };
-    b.later(startsAt - b.hostNow() + SEND_MS, tick);
-  },
+  bot: (b) => trexBot(b, SEND_MS),
 };
 
 export default trex;

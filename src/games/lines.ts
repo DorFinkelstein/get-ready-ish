@@ -1,6 +1,8 @@
 // One Line Each: the drawers know the word and add one line each to the same drawing, the guessers
 // type what they think it is. A right guess scores for everyone. Everyone guesses once per game,
 // in pairs when there are many players.
+import { linesBot, onThePaper } from "../bots/lines";
+import { SKETCHES } from "../bots/sketches";
 import { clock } from "../core/clock";
 import { clear, h, replay, svg } from "../core/dom";
 import { copy } from "../core/copy";
@@ -13,7 +15,7 @@ import { THINGS } from "./linesWords";
 import { SHEET, cleanPoints, inkUsed, toPath, type Stroke } from "./linesPen";
 import { isRight } from "./tabooMatch";
 import type { GameModule } from "./runtime";
-import { pick, pointsList, resultsFooter, roomForKeyboard, shuffle, timerBar, verdict } from "./ui";
+import { pointsList, resultsFooter, roomForKeyboard, shuffle, timerBar, verdict } from "./ui";
 
 type Ending = "guessed" | "time" | "left";
 interface Drawing {
@@ -37,8 +39,8 @@ const PENCIL_TIP = `<svg viewBox="0 0 54 18" xmlns="http://www.w3.org/2000/svg">
   <path class="ln-thin f-cream" d="M3 9L26 2v14z"/><path class="f-ink" d="M2 9l9-3v6z"/><path class="ln-thin f-game" d="M26 2h30v14H26q4-7 0-14z"/>
 </svg>`;
 
-/** Dev bots all live on the host, so the guessing ones can peek and sometimes be right. */
-let botsKnow = "";
+/** With bots around, only things they can draw. */
+const dealDrawable = deck("lines.bots", THINGS.filter((t) => SKETCHES.has(t.split("/")[0])), (t) => t);
 
 const lines: GameModule<null, null> = {
   info: GAMES.lines,
@@ -81,7 +83,8 @@ const lines: GameModule<null, null> = {
         n++;
         i = 0;
         const order = shuffle(ctx.alive().filter((id) => !guessers.includes(id))).sort((a, b) => (drawn[a] ?? 0) - (drawn[b] ?? 0));
-        now = { guessers, order, names: dealWord(1)[0].split("/") };
+        now = { guessers, order, names: (ctx.players.some((p) => p.isBot) ? dealDrawable : dealWord)(1)[0].split("/") };
+        onThePaper.word = now.names[0];
         const total = n + teams.filter((t) => t.some(here)).length;
         // The guessers are never sent the word before it's over.
         for (const id of ctx.alive()) {
@@ -458,39 +461,7 @@ const lines: GameModule<null, null> = {
     });
   },
 
-  bot(b) {
-    let n = 0;
-    b.on("drawing", (p) => {
-      const at = (n = p.n as number);
-      if (p.word) botsKnow = p.word as string;
-      if (!(p.guessers as string[]).includes(b.id)) return;
-      for (let k = 0; k < 12; k++) {
-        b.later(9000 + k * 5000 + Math.random() * 3000, () => {
-          if (n === at) b.toHost({ k: "guess", n, text: botsKnow && Math.random() < 0.12 ? botsKnow : pick(THINGS).split("/")[0] });
-        });
-      }
-    });
-    b.on("over", () => void (n = 0));
-    b.on("turn", (p) => {
-      if (p.pid !== b.id) return;
-      // A wobbly loop somewhere on the sheet. It's not art, but neither is yours.
-      const { i } = p;
-      const at = n;
-      const [cx, cy, rx, ry] = [200 + Math.random() * 400, 170 + Math.random() * 260, 40 + Math.random() * 130, 30 + Math.random() * 110];
-      const turns = 0.5 + Math.random() * 0.6;
-      for (let s = 0; s < 10; s++) {
-        b.later(1200 + s * 130, () => {
-          if (n !== at) return;
-          const pts = [0, 1, 2, 3].flatMap((q) => {
-            const a = ((s * 4 + q) / 40) * Math.PI * 2 * turns;
-            return [Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry + (q % 2) * 4)];
-          });
-          b.toHost({ k: "ink", n, i, pts });
-          if (s === 9) b.toHost({ k: "lift", n, i });
-        });
-      }
-    });
-  },
+  bot: linesBot,
 };
 
 export default lines;

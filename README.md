@@ -19,6 +19,12 @@ Design, screens, real P2P multiplayer and ten mini-games (Imposter, DumbGPT, Aim
 Sounds are added as they're composed: drop WAVs in `sounds/` and run `npm run sounds` (see `sounds/README.md`). Game timings and
 points live in `src/games/config.ts`.
 
+## Bots
+
+Nobody around? The host can fill empty seats with bots from the lobby. They write answers, give clues, guess, bluff and
+draw at a human pace, with human mistakes. A bot leaves when a real person needs its seat. Code and their
+hand-written answers, clues and sketches are in `src/bots/`.
+
 ## Multiplayer
 
 - **PeerJS**, host-authoritative star: the host's peer id is `get-ready-ish-v1-<CODE>`; every
@@ -32,7 +38,7 @@ points live in `src/games/config.ts`.
   puts you in a waiting room until that game ends. Max 8 players.
 - A guest who loses the host keeps trying to get back in for a minute. Screens stay on while connected.
 
-**Dev tools**: the bottom-left panel adds bots on the host and can freeze the game for everyone. Settings > Advanced > Developer options shows or hides it:
+**Dev tools**: the bottom-left panel on the host can freeze the game for everyone. Settings > Advanced > Developer options shows or hides it:
 on by default with `npm run dev`, off on the live site, and back to that default on every page load. On the dev server only,
 `http://localhost:5173/?x#preview=lobby` (or `intro`, `playing`, `results`, `lost`) jumps to a
 screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`, `play-likely`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.
@@ -44,6 +50,7 @@ screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-w
 - `src/net/`: PeerJS transport (`peer.ts`) and message types (`protocol.ts`).
 - `src/screens/`: one file per screen.
 - `src/ui/`: avatars, icons, background, shared controls.
+- `src/bots/`: the computer players, one file per social game plus what they know.
 - `src/games/`: the mini-games.
   - `registry.ts` (names, rules), `modules.ts` (id → game), `config.ts` (timings, points).
   - `runtime.ts` + `bus.ts`: how a game runs. The host deals private setup to each player, runs

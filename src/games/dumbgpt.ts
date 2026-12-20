@@ -1,5 +1,6 @@
 // DumbGPT: everyone answers a different question as the world's worst AI, then votes for the
 // best answer (anonymous until the results). (Ported from Broken Reception.)
+import { dumbgptBot } from "../bots/dumbgpt";
 import { clock } from "../core/clock";
 import { clear, h } from "../core/dom";
 import { copy } from "../core/copy";
@@ -11,17 +12,9 @@ import { QUESTIONS } from "./dumbgptQuestions";
 import { GAMES } from "./registry";
 import { DUMBGPT as CFG } from "./config";
 import type { GameModule } from "./runtime";
-import { pick, pointsList, resultsFooter, shuffle, tally, timerBar, verdict } from "./ui";
+import { pointsList, resultsFooter, shuffle, tally, timerBar, verdict } from "./ui";
 
 const dealQuestions = deck("dumbgpt", QUESTIONS, (q) => q);
-
-const BOT_ANSWERS = [
-  "Great question! Have you tried turning it off and on again?",
-  "As an AI, I believe the answer is 42. Or soup.",
-  "Step 1: panic. Step 2: there is no step 2.",
-  "I'm not legally allowed to answer that, but yes.",
-  "Simply become a pigeon.",
-];
 
 interface My {
   question: string;
@@ -261,17 +254,7 @@ const dumbgpt: GameModule<My, Record<string, string>> = {
     });
   },
 
-  bot(b) {
-    b.later(2000 + Math.random() * 5000, () => b.toHost({ k: "answer", text: pick(BOT_ANSWERS) }));
-    let mine: string | null = null;
-    b.on("mine", (p) => (mine = p.id as string));
-    b.on("cards", (p) => {
-      b.later(2000 + Math.random() * 4000, () => {
-        const options = (p.cards as Card[]).filter((card) => card.id !== mine);
-        if (options.length) b.toHost({ k: "vote", target: pick(options).id });
-      });
-    });
-  },
+  bot: dumbgptBot,
 };
 
 export default dumbgpt;

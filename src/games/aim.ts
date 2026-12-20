@@ -1,5 +1,6 @@
 // Aim: everyone gets their own board and the same clock. Smash targets; one you miss hops
 // somewhere else. Most hits wins. (Ported from Broken Reception and redesigned.)
+import { aimBot } from "../bots/arcade";
 import { clock } from "../core/clock";
 import { h, motionReduced, svg } from "../core/dom";
 import { copy } from "../core/copy";
@@ -119,22 +120,7 @@ const aim: GameModule<RaceMy, null> = {
     });
   },
 
-  bot(b) {
-    let n = 0;
-    const start = b.my.startsAt;
-    const end = start + b.my.durationMs;
-    const skill = 750 + Math.random() * 600; // roughly human speed on a phone
-    const tick = () => {
-      const now = b.hostNow();
-      if (now >= end) return;
-      if (now >= start) {
-        n++;
-        b.toHost({ k: "score", n });
-      }
-      b.later(skill + Math.random() * 300, tick);
-    };
-    b.later(Math.max(0, start - clock.now()), tick);
-  },
+  bot: aimBot,
 };
 
 export default aim;
