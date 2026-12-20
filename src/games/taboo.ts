@@ -3,7 +3,7 @@
 // Everyone gives clues once per game. The clue giver never learns the banned words until the reveal.
 import { tabooBot } from "../bots/taboo";
 import { clock } from "../core/clock";
-import { clear, h, replay, setText, svg } from "../core/dom";
+import { clear, h, replay, setText, svg, takeFocus } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -230,7 +230,7 @@ const taboo: GameModule<null, null> = {
       clear(root);
       root.append(wrap);
       // Type right away: nothing is sent before the clock starts, but it's fine to get a head start.
-      input.focus({ preventScroll: true });
+      takeFocus(input);
 
       const stopFit = roomForKeyboard(root, wrap, 520, () => !over, () => (log.scrollTop = log.scrollHeight));
 

@@ -2,7 +2,7 @@
 // then everyone votes on who was bluffing. (Ported from Broken Reception.)
 import { imposterBot } from "../bots/imposter";
 import { clock } from "../core/clock";
-import { clear, h, replay } from "../core/dom";
+import { clear, h, replay, takeFocus } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -224,7 +224,7 @@ const imposter: GameModule<My, Secret> = {
       turnLine.classList.toggle("is-mine", mine);
       input.disabled = sendBtn.disabled = !mine;
       input.placeholder = mine ? c.placeholderTurn : c.placeholderWait;
-      if (mine) input.focus({ preventScroll: true });
+      if (mine) takeFocus(input);
       turnTimerBar?.stop();
       const bar = timerBar(ctx, ctx.toLocal(p.endsAt as number), CFG.turnSeconds * 1000);
       turnTimerBar = bar;

@@ -3,7 +3,7 @@
 // in pairs when there are many players.
 import { linesBot, onThePaper } from "../bots/lines";
 import { clock } from "../core/clock";
-import { clear, h, replay, svg } from "../core/dom";
+import { clear, h, replay, svg, takeFocus } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { deck } from "../core/deck";
@@ -251,7 +251,7 @@ const lines: GameModule<null, null> = {
       clear(root);
       root.append(wrap);
       // With a mouse you can type right away. On a phone the keyboard would hide half of the fun.
-      if (guessing && window.matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
+      if (guessing && window.matchMedia("(pointer: fine)").matches) takeFocus(input);
       const stopFit = roomForKeyboard(root, wrap, 620, () => !over);
 
       const setBar = (endsAt: number, seconds: number) => {

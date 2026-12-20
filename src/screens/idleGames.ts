@@ -7,6 +7,7 @@ import { newLife } from "../games/runtime";
 import { SOLO, SOLO_IDS, type SoloId } from "../games/solo";
 import { icon } from "../ui/icons";
 import { openSheet } from "../ui/controls";
+import { placeDock } from "../ui/dock";
 
 /** Returns a function that closes the window. */
 export function openIdleGames() {
@@ -22,7 +23,16 @@ export function openIdleGames() {
     return best === undefined ? c.noBest : SOLO[id].format(best);
   };
 
-  const sheet = openSheet(c.title, body, { className: "idle", onClose: leaveGame });
+  const sheet = openSheet(c.title, body, {
+    className: "idle",
+    onClose() {
+      leaveGame();
+      undock();
+    },
+  });
+  const dockSlot = h("div", { class: "dock-slot" });
+  sheet.dialog.querySelector(".sheet-title")!.after(dockSlot);
+  const undock = placeDock(dockSlot, sheet.dialog);
 
   function menu(focus?: SoloId) {
     leaveGame();

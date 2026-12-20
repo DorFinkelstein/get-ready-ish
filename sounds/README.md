@@ -14,7 +14,7 @@ Git keeps the OGGs but not the WAVs (they're big), so **keep your originals back
 | `ui.error.wav` | Something was refused (bad code, repeated word), or a lost heart in Connect The Words |
 | `lobby.join.wav` | Someone joins the lobby |
 | `lobby.leave.wav` | Someone leaves the lobby |
-| `lobby.chat.wav` | Someone else writes in the lobby chat (no file yet) |
+| `lobby.chat.wav` | Someone else writes in the chat, also during games (no file yet; keep it soft) |
 | `intro.ready.wav` | You press "I'm ready" |
 | `intro.tick.wav` | Each second of a countdown |
 | `intro.go.wav` | The countdown ends and the game starts; a Taboo Trap round or a One Line Each drawing starts |

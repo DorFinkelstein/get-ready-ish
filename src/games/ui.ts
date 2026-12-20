@@ -3,7 +3,7 @@ import { clock } from "../core/clock";
 import { h, motionReduced, setText } from "../core/dom";
 import { copy } from "../core/copy";
 import { avatarBadge } from "../ui/parts";
-import { showReactions } from "../ui/reactions";
+import { showReactions } from "../ui/dock";
 import { notePoints, type Player } from "../core/session";
 import type { GameCtx } from "./runtime";
 import { RESULTS_AUTO_ADVANCE_MS } from "./config";
@@ -81,7 +81,7 @@ export function pointsList(ctx: GameCtx<any, any>, points: Record<string, number
   );
 }
 
-/** Host: "Next game" (auto after a while). Guests: a waiting note. Everyone: the reactions bar. */
+/** Host: "Next game" (auto after a while). Guests: a waiting note. Everyone: all the reactions. */
 export function resultsFooter(ctx: GameCtx<any, any>, points: Record<string, number>) {
   notePoints(points);
   ctx.onCleanup(showReactions());

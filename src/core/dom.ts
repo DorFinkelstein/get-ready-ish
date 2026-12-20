@@ -79,6 +79,11 @@ export function replay(el: Element, className: string) {
   el.classList.add(className);
 }
 
+/** For a game that wants the keyboard: not while you're typing in the chat, or the rest of your message ends up in the game. */
+export function takeFocus(el: HTMLElement) {
+  if (!document.activeElement?.closest(".chat-panel")) el.focus({ preventScroll: true });
+}
+
 export const motionReduced = () =>
   document.documentElement.dataset.motion === "reduced" ||
   (document.documentElement.dataset.motion !== "full" &&

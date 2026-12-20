@@ -878,6 +878,7 @@ body:has(.flappy-arena) { touch-action: manipulation; user-select: none; -webkit
 .idle-pick-best { font-size: var(--fs-sm); font-weight: 700; }
 
 .idle-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+@media (max-width: 520px) { .sheet.idle .sheet-title { font-size: var(--fs-lg); line-height: 1.2; } }
 .idle-bar .btn { margin-left: calc(-1 * var(--space-3)); }
 .idle-best { color: var(--c-text-muted); font-weight: 700; text-align: right; }
 .idle-best strong { color: var(--c-highlight); }
@@ -896,7 +897,8 @@ body:has(.flappy-arena) { touch-action: manipulation; user-select: none; -webkit
   .is-playing .sheet-head { padding: var(--space-2) var(--space-3); }
   .is-playing .sheet-title { font-size: var(--fs-lg); }
   .is-playing .sheet-body { padding: 0 var(--space-3) var(--space-3); }
-  .is-playing .idle-bar { position: absolute; z-index: 2; top: var(--space-2); left: 11.5rem; right: 4.5rem; height: 44px; margin: 0; }
+  .is-playing .idle-bar { position: absolute; z-index: 2; top: var(--space-2); left: 11.5rem; right: 10.75rem; height: 44px; margin: 0; white-space: nowrap; font-size: var(--fs-sm); }
+  .is-playing .idle-bar .btn { margin-left: 0; padding-inline: var(--space-2); }
   .idle-game > .hint, .idle-game .ck > .hint, .aim-solo > .hint { display: none; }
   .aim-solo { grid-template-columns: 1fr auto; }
   .aim-solo > .aim-arena { grid-area: 2 / 1 / auto / -1; height: calc(96dvh - 9.75rem); }

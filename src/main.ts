@@ -13,6 +13,7 @@ import { normalizeCode, session, setInviteCode, type Phase } from "./core/sessio
 import { keepScreenOn } from "./core/wakeLock";
 import { GAMES } from "./games/registry";
 import { mountBackground } from "./ui/background";
+import { mountDock } from "./ui/dock";
 import { mountFrozenScreen } from "./ui/frozen";
 import { toast } from "./ui/controls";
 import { disableRightClick } from "./ui/noRightClick";
@@ -45,6 +46,7 @@ mountBackground();
 keepScreenOn();
 mountSettingsButton();
 mountPreviewToolbar();
+mountDock();
 mountFrozenScreen();
 
 // Invite links look like  …/#join=ABC123

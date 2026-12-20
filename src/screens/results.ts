@@ -5,7 +5,7 @@ import { play } from "../core/audio";
 import { backToLobby, session, type Player } from "../core/session";
 import { icon } from "../ui/icons";
 import { avatarBadge } from "../ui/parts";
-import { showReactions } from "../ui/reactions";
+import { showReactions } from "../ui/dock";
 import type { Screen } from "./types";
 
 // Reveal order: 3rd, then 2nd, then 1st. Visual order on the podium: 2nd, 1st, 3rd.

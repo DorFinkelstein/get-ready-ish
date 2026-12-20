@@ -55,12 +55,14 @@ Pushing in the middle of someone's game is safe, but players with different vers
 - Prompts (words, questions, cards) are dealt with `deck()` (`core/deck.ts`): no repeats until all are used,
   remembered on the host's device.
 
-- **Lobby chat** (`core/chat.ts`, `ui/chat.ts`): only in the lobby, so nobody spoils a game. The host numbers each message and passes it on;
-  newcomers get the last 100, one message at a time because of the 16 KB limit. It's kept through rounds and gone when you leave.
-  Phone keyboards cover the page without CSS knowing, so the window follows `visualViewport`.
-
-- **Reactions** (`core/reactions.ts`, `ui/reactions.ts`): `showReactions()` shows the bar while there's nothing to play, which is results and
-  watching in T-Rex Runner. `resultsFooter` does it for every game. Players who are still playing see no faces.
+- **Chat** (`core/chat.ts`, `ui/chat.ts`): the host numbers each message and passes it on; newcomers get the last 100, one message at a time
+  because of the 16 KB limit. It's kept through rounds and gone when you leave. Phone keyboards cover the page without CSS knowing, so
+  the window follows `visualViewport`.
+- **Dock** (`ui/dock.ts`): the chat and reactions buttons, on every screen except home and lost, also for people who are waiting. Bottom right, but next
+  to the scores during a game, because thumbs tap the bottom (`placeDock(slot, layer)`; a dialog needs to be the `layer` itself, since it blocks
+  everything outside). `showReactions()` lays out all the faces while there's nothing to play: results and watching in T-Rex Runner.
+  Faces only float over the header while you play, never over the game.
+- A game that wants the keyboard uses `takeFocus()` (`core/dom.ts`), so it never grabs what someone is typing in the chat.
 - The invite QR code (`ui/qr.ts`) is made on the device with `uqr`, so no outside service sees the code.
 
 ### Mini-games (`src/games/`)

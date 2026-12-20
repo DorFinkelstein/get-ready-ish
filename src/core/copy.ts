@@ -11,6 +11,7 @@ export const copy = {
     avatarLabel: "Pick your thing",
     host: "Host a game",
     orJoin: "or join one",
+    orHost: "or start your own",
     codeLabel: "Lobby code",
     codePlaceholder: "QTR4WS",
     join: "Join",

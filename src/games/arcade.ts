@@ -1,13 +1,13 @@
 // The play area Flappy Bird and T-Rex Runner share, in a round and in Idle Games: a canvas with a counter
 // and a note on top, the jump button (tap, click, space, up) and the frame loop.
 import { clock } from "../core/clock";
-import { h, motionReduced } from "../core/dom";
+import { h, motionReduced, takeFocus } from "../core/dom";
 import type { Life } from "./runtime";
 
 /** Both games move in fixed steps, so they play the same on every screen. */
 export const STEP_MS = 1000 / 60;
 
-const CONTROLS = "button, input, a, label";
+const CONTROLS = "button, input, a, label, .chat-panel";
 
 const dialogOnTop = (arena: HTMLElement) => {
   const dialog = document.querySelector("dialog[open]");
@@ -29,7 +29,7 @@ export function keysBusy(e: KeyboardEvent, arena: HTMLElement, ownButton?: HTMLE
 export function holdFocus(life: Life, arena: HTMLElement) {
   arena.tabIndex = -1;
   const grab = () => {
-    if (arena.isConnected && !dialogOnTop(arena) && document.activeElement !== arena) arena.focus({ preventScroll: true });
+    if (arena.isConnected && !dialogOnTop(arena) && document.activeElement !== arena) takeFocus(arena);
   };
   const appeared = new ResizeObserver(() => {
     appeared.disconnect();

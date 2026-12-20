@@ -6,6 +6,7 @@ import { GAMES } from "../games/registry";
 import { MODULES } from "../games/modules";
 import { mountGame } from "../games/runtime";
 import { icon } from "../ui/icons";
+import { placeDock } from "../ui/dock";
 import { avatarBadge } from "../ui/parts";
 import type { Screen } from "./types";
 
@@ -32,6 +33,7 @@ export const stageScreen: Screen = (root) => {
   renderGameOf();
   const unsub = session.subscribe((st) => st.phase === "playing" && renderGameOf());
 
+  const dockSlot = h("div", { class: "dock-slot" });
   const container = h("div", { class: "game-root" });
   root.append(
     h("div", { class: "stage", dataset: { game: game.id } },
@@ -40,14 +42,16 @@ export const stageScreen: Screen = (root) => {
         h("h1", { class: "stage-title" }, game.name),
         gameOf
       ),
-      scoreStrip,
+      h("div", { class: "stage-scores" }, scoreStrip, dockSlot),
       container
     )
   );
 
+  const undock = placeDock(dockSlot);
   const unmount = mountGame(container, MODULES[gameId], `${round.id}-${round.index}`);
   return () => {
     unsub();
     unmount();
+    undock();
   };
 };

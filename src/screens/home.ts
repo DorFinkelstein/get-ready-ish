@@ -72,6 +72,9 @@ export const homeScreen: Screen = (root) => {
     joinLobby(code);
   });
 
+  // Invited to a lobby that isn't there any more: don't leave them stuck with it.
+  const hostInstead = h("div", { class: "stack-sm", hidden: true });
+
   const card = h(
     "section",
     { class: "card home-card pop-in" },
@@ -82,7 +85,8 @@ export const homeScreen: Screen = (root) => {
     hint,
     invite ? null : hostBtn,
     invite ? null : h("div", { class: "divider" }, h("span", null, c.orJoin)),
-    joinForm
+    joinForm,
+    hostInstead
   );
 
   root.append(
@@ -106,6 +110,10 @@ export const homeScreen: Screen = (root) => {
     hostBtn.textContent = s.busy === "host" ? c.hosting : c.host;
     joinBtn.textContent = s.busy === "join" ? c.joining : c.join;
     root.querySelector(".home-card")?.setAttribute("aria-busy", String(!!s.busy));
+    if (s.error && invite && hostInstead.hidden) {
+      hostInstead.append(h("div", { class: "divider" }, h("span", null, c.orHost)), hostBtn);
+      hostInstead.hidden = false;
+    }
     if (s.error && s.error !== lastError) {
       hint.textContent = s.error;
       replay(hint, "shake");

@@ -2,7 +2,7 @@
 // A point per 4 words, plus one for the longest word. Run out of time and you lose a heart; lose all three and you only watch.
 import { wordsBot } from "../bots/words";
 import { clock } from "../core/clock";
-import { clear, h, replay } from "../core/dom";
+import { clear, h, replay, takeFocus } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -251,7 +251,7 @@ const words: GameModule<My, null> = {
       sendBtn.disabled = !myTurn;
       if (!out) {
         input.placeholder = !myTurn ? c.placeholderWait : letter ? c.placeholderTurn(letter) : c.placeholderFirst;
-        if (myTurn) input.focus({ preventScroll: true });
+        if (myTurn) takeFocus(input);
       }
       bar?.stop();
       bar = timerBar(ctx, ctx.toLocal(p.endsAt as number), p.ms as number);

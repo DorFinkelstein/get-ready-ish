@@ -398,7 +398,7 @@
   color: var(--c-text);
   box-shadow: var(--shadow-card);
   overflow: auto;
-  animation: sheet-in var(--dur-slow) var(--ease-pop) both;
+  animation: sheet-in var(--dur-slow) var(--ease-pop) backwards; /* not both: the chat inside is placed on the screen, not the sheet */
 }
 .sheet::backdrop { background: rgb(10 10 30 / 0.6); animation: fade var(--dur-base) linear both; }
 .sheet-closing { animation: sheet-out var(--dur-fast) linear both; }
@@ -417,6 +417,7 @@
   background: var(--c-surface);
 }
 .sheet-title { font-family: var(--font-display); font-size: var(--fs-xl); }
+.sheet-head .dock-slot { margin: 0 var(--space-2) 0 auto; }
 .sheet-head .icon-btn { width: 44px; height: 44px; padding: 13px; box-shadow: none; border-color: var(--c-surface-raised); }
 .sheet-body { padding: 0 var(--space-4) var(--space-5); }
 
@@ -487,12 +488,29 @@
 .qr-lobby { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1; letter-spacing: 0.18em; text-indent: 0.18em; color: var(--c-highlight); }
 .qr-count { font-weight: 700; color: var(--c-text-muted); }
 
-/* ---------- Reactions ---------- */
-.react-bar {
+/* ---------- Dock: chat and reactions ---------- */
+.dock {
   position: fixed;
   z-index: 16;
   right: max(var(--space-3), env(safe-area-inset-right));
-  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + var(--press-depth));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dock-btn { width: var(--tap); height: var(--tap); flex: none; padding: 0; }
+.dock-btn .icon { width: 30px; height: 30px; }
+.dock-label { display: none; }
+.dock.has-label .dock-btn:last-child { width: auto; padding-inline: var(--space-3); }
+.dock.has-label .dock-label { display: inline; }
+/* In a game: next to the scores, small and flat. */
+.dock.is-inline { position: relative; inset: auto; z-index: 6; }
+.is-inline .dock-btn { width: 42px; height: 42px; min-height: 0; box-shadow: none; border-color: var(--c-surface-raised); }
+.is-inline .dock-btn .icon { width: 26px; height: 26px; }
+/* Room to scroll the last button clear of the dock. */
+.has-dock .screen { padding-bottom: calc(var(--tap) + 3rem + env(safe-area-inset-bottom)); }
+
+.react-bar {
   display: flex;
   gap: 2px;
   padding: 4px;
@@ -500,8 +518,10 @@
   border-radius: var(--radius-lg);
   background: var(--c-surface);
   box-shadow: var(--shadow-btn-secondary);
-  animation: pop-in var(--dur-slow) var(--ease-pop) both;
+  animation: pop-in var(--dur-base) var(--ease-pop) both;
 }
+.react-bar.is-popover { position: absolute; right: 0; bottom: calc(100% + var(--space-2) + var(--press-depth)); }
+.is-inline .react-bar.is-popover { top: calc(100% + var(--space-2)); bottom: auto; }
 .react-btn {
   width: var(--tap);
   height: var(--tap);
@@ -514,7 +534,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .react-btn:hover { background: var(--c-surface-raised); }
-.react-air { position: fixed; z-index: 17; right: max(var(--space-3), env(safe-area-inset-right)); bottom: 0; width: 220px; height: 70dvh; pointer-events: none; overflow: hidden; }
+.react-air { --rise: 44dvh; position: fixed; z-index: 17; right: max(var(--space-3), env(safe-area-inset-right)); bottom: 0; width: 220px; height: 70dvh; pointer-events: none; overflow: hidden; }
 .react-float {
   position: absolute;
   bottom: 84px;
@@ -529,19 +549,18 @@
 @keyframes react-rise {
   0% { opacity: 0; transform: translateY(24px) scale(0.5); }
   10% { opacity: 1; transform: translateY(0) scale(1.1); }
-  40% { transform: translate(calc(var(--sway) * 14px), -14dvh) rotate(calc(var(--sway) * 8deg)); }
-  75% { opacity: 1; transform: translate(calc(var(--sway) * -10px), -32dvh) rotate(calc(var(--sway) * -6deg)); }
-  100% { opacity: 0; transform: translate(0, -44dvh); }
+  40% { transform: translate(calc(var(--sway) * 14px), calc(var(--rise) * -0.32)) rotate(calc(var(--sway) * 8deg)); }
+  75% { opacity: 1; transform: translate(calc(var(--sway) * -10px), calc(var(--rise) * -0.73)) rotate(calc(var(--sway) * -6deg)); }
+  100% { opacity: 0; transform: translate(0, calc(var(--rise) * -1)); }
 }
 .react-float.is-still { animation: none; bottom: calc(84px + var(--x) * 30dvh); }
-/* Room to scroll the last button clear of the bar. */
-.has-reactions .screen { padding-bottom: calc(var(--tap) + var(--space-6) + env(safe-area-inset-bottom)); }
+/* While you play: only over the header, never over the game. */
+.react-air.is-quiet { --rise: 80px; top: 0; bottom: auto; height: 150px; }
+.is-quiet .react-float { bottom: 0; }
+.is-quiet .react-float .icon { width: 38px; height: 38px; }
+.is-quiet .react-float.is-still { bottom: calc(var(--x) * 70px); }
 
-/* ---------- Lobby chat ---------- */
-.chat-fab, .chat-panel { position: fixed; z-index: 16; right: max(var(--space-3), env(safe-area-inset-right)); }
-.chat-panel { z-index: 21; } /* over the settings button: on short screens they meet */
-.chat-fab { bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + var(--press-depth)); padding-inline: var(--space-3); }
-.chat-fab .icon { width: 1.5em; height: 1.5em; }
+/* ---------- Chat ---------- */
 .chat-badge {
   position: absolute;
   top: -10px;
@@ -555,8 +574,11 @@
 }
 /* --view-*: the part of the page a phone's keyboard leaves visible (ui/chat.ts). */
 .chat-panel {
+  position: fixed;
+  z-index: 21; /* over the settings button: on short screens they meet */
+  right: max(var(--space-3), env(safe-area-inset-right));
   --gap: max(var(--space-3), env(safe-area-inset-bottom));
-  --height: min(30rem, var(--view-height, 100dvh) - var(--space-3) - var(--gap));
+  --height: min(var(--tallest, 30rem), var(--view-height, 100dvh) - var(--space-3) - var(--gap));
   top: calc(var(--view-bottom, 100dvh) - var(--gap) - var(--height));
   width: min(24rem, 100vw - 2 * max(var(--space-3), env(safe-area-inset-right)));
   height: var(--height);
@@ -569,6 +591,7 @@
   box-shadow: var(--shadow-card);
   animation: sheet-in var(--dur-base) var(--ease-standard) both;
 }
+.chat-panel.is-small { --tallest: 18rem; } /* leaves you some of the game */
 .chat-title { grid-area: title; align-self: center; padding-left: var(--space-3); }
 .chat-close { grid-area: close; border-color: transparent; background: none; box-shadow: none; padding: 14px; }
 .chat-main { grid-area: main; position: relative; min-height: 0; background: var(--c-bg-deep); }

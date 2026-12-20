@@ -9,7 +9,7 @@ import { h, replay, setText } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
-import { showReactions } from "../ui/reactions";
+import { showReactions } from "../ui/dock";
 import { GAMES } from "./registry";
 import { TREX as CFG } from "./config";
 import { arcade, STEP_MS } from "./arcade";

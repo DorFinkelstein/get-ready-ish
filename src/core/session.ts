@@ -233,9 +233,9 @@ const hostCallbacks = {
   },
   onMessage(pid: string, msg: ToHost) {
     if (msg.t === "ready") setReady(pid, msg.ready);
-    else if (!session.get().players.some((p) => p.id === pid)) return; // only waiting: no say in the game
     else if (msg.t === "chat") postChat(pid, msg.text);
     else if (msg.t === "react") postReaction(pid, msg.r);
+    else if (!session.get().players.some((p) => p.id === pid)) return; // only waiting: no say in the game
     // Never trust the sender field from the wire: stamp it with the real connection's id.
     else if (msg.t === "game") post({ ...msg.data, from: pid, to: "host" });
   },
@@ -338,7 +338,7 @@ export function gameSend(env: Omit<Envelope, "from">, from?: string) {
   }
 }
 
-/** Any player: say something in the lobby chat. It shows up once the host has passed it on. */
+/** Any player: say something in the chat. It shows up once the host has passed it on. */
 export function sendChat(raw: string) {
   const text = cleanChatText(raw);
   if (!text) return;
@@ -351,7 +351,8 @@ let chatFrom = 0; // after taking over: well past any number the last host gave 
 /** Host: numbers a message and sends it to everyone, its writer included, so all see the same order. */
 function postChat(from: string, raw: unknown) {
   const text = cleanChatText(raw);
-  const p = session.get().players.find((x) => x.id === from);
+  const { players, waiting } = session.get();
+  const p = [...players, ...waiting].find((x) => x.id === from);
   if (!p || !text || !chatLimit.ok(from)) return;
   const msg: ChatMessage = { n: Math.max(chatFrom, (chat.get().messages.at(-1)?.n ?? 0) + 1), from, name: p.name, avatar: p.avatar, text };
   receiveChat(msg);

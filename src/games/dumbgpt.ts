@@ -2,7 +2,7 @@
 // best answer (anonymous until the results). (Ported from Broken Reception.)
 import { dumbgptBot } from "../bots/dumbgpt";
 import { clock } from "../core/clock";
-import { clear, h } from "../core/dom";
+import { clear, h, takeFocus } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -170,7 +170,7 @@ const dumbgpt: GameModule<My, Record<string, string>> = {
         form
       )
     );
-    input.focus({ preventScroll: true });
+    takeFocus(input);
 
     ctx.on("phase-answer", (p) => {
       timerSlot.replaceChildren(timerBar(ctx, ctx.toLocal(p.endsAt as number), CFG.answerSeconds * 1000).el);
