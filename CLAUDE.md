@@ -51,6 +51,10 @@ Pushing in the middle of someone's game is safe, but players with different vers
 - Prompts (words, questions, cards) are dealt with `deck()` (`core/deck.ts`): no repeats until all are used,
   remembered on the host's device.
 
+- **Lobby chat** (`core/chat.ts`, `ui/chat.ts`): only in the lobby, so nobody spoils a game. The host numbers each message and passes it on;
+  newcomers get the last 100, one message at a time because of the 16 KB limit. It's kept through rounds and gone when you leave.
+  Phone keyboards cover the page without CSS knowing, so the window follows `visualViewport`.
+
 ### Mini-games (`src/games/`)
 
 Each game is a `GameModule` (`runtime.ts`):

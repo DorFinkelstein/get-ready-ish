@@ -67,6 +67,8 @@
 
 /* ---------- Lobby ---------- */
 .lobby { width: min(100%, var(--content-wide)); margin-inline: auto; }
+/* Room to scroll the last button clear of the chat button. */
+.screen[data-phase="lobby"] { padding-bottom: calc(var(--tap) + var(--space-5) + env(safe-area-inset-bottom)); }
 .lobby-grid { display: grid; gap: var(--space-5); align-items: start; grid-template-areas: "code" "players" "controls"; }
 .code-card { grid-area: code; }
 .players-card { grid-area: players; }
@@ -74,12 +76,13 @@
 @media (min-width: 860px) {
   .lobby-grid { grid-template-columns: 22rem 1fr; grid-template-areas: "code players" "controls players"; grid-template-rows: auto 1fr; }
 }
-.code-card { display: grid; gap: var(--space-3); justify-items: center; text-align: center; }
-.code-tiles { display: flex; gap: 6px; }
+.code-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); justify-items: center; text-align: center; }
+.code-tiles { display: flex; gap: 6px; width: min(100%, 306px); }
 .code-tile {
   display: grid;
   place-items: center;
-  width: clamp(38px, 11vw, 46px);
+  flex: 1; /* shrinks on the narrowest phones */
+  min-width: 0;
   height: clamp(50px, 14vw, 60px);
   border-radius: var(--radius-sm);
   background: var(--c-bg-deep);

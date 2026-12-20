@@ -5,6 +5,7 @@
 //   (SharedState) to every guest whenever it changes.
 // - GUESTS never mutate shared state themselves. They mirror the host's snapshots and send
 //   small action messages (hello / ready / leave) that the host applies.
+import { chat, cleanChatText, clearChat, mayChat, receiveChat, type ChatMessage } from "./chat";
 import { clock } from "./clock";
 import { Store } from "./store";
 import { prefs } from "./prefs";
@@ -123,6 +124,8 @@ export const session = new Store<SessionState>({
 
 // Before anything else hears about it. Also covers leaving or losing a frozen lobby.
 session.subscribe((s) => clock.setFrozen(s.frozen));
+// The chat belongs to the lobby. Losing the host keeps it, for when you get back in.
+session.subscribe((s) => s.phase === "home" && clearChat());
 
 const patch = (p: Partial<SessionState>) => session.update((s) => ({ ...s, ...p }));
 
@@ -208,6 +211,7 @@ const hostCallbacks = {
     const { players, waiting } = session.get();
     if ([...players, ...waiting].some((p) => p.id === pid)) {
       queueBroadcast(); // they need a fresh snapshot
+      queueMicrotask(() => sendChatSoFar(pid));
       return null;
     }
     if (players.length + waiting.length >= MAX_PLAYERS) {
@@ -220,11 +224,13 @@ const hostCallbacks = {
     if (session.get().phase === "playing") patch({ waiting: [...waiting, player] });
     else addPlayer(player);
     restoreSkipped();
+    queueMicrotask(() => sendChatSoFar(pid)); // after the snapshot, which has to come first
     return null;
   },
   onMessage(pid: string, msg: ToHost) {
     if (msg.t === "ready") setReady(pid, msg.ready);
     else if (!session.get().players.some((p) => p.id === pid)) return; // only waiting: no say in the game
+    else if (msg.t === "chat") postChat(pid, msg.text);
     // Never trust the sender field from the wire: stamp it with the real connection's id.
     else if (msg.t === "game") post({ ...msg.data, from: pid, to: "host" });
   },
@@ -258,6 +264,7 @@ const guestCallbacks = {
   onMessage(msg: ToGuest) {
     if (msg.t === "state") applySnapshot(msg);
     else if (msg.t === "game") post(msg.data);
+    else if (msg.t === "chat") receiveChat(msg.msg, msg.old);
     else if (msg.t === "closed") goLost("closed");
   },
   onLost() {
@@ -311,6 +318,30 @@ export function gameSend(env: Omit<Envelope, "from">, from?: string) {
   } else {
     host?.send(e.to, { t: "game", data: e });
   }
+}
+
+/** Any player: say something in the lobby chat. It shows up once the host has passed it on. */
+export function sendChat(raw: string) {
+  const text = cleanChatText(raw);
+  if (!text) return;
+  const s = session.get();
+  if (s.isHost) postChat(s.selfId, text);
+  else guest?.send({ t: "chat", text });
+}
+
+/** Host: numbers a message and sends it to everyone, its writer included, so all see the same order. */
+function postChat(from: string, raw: unknown) {
+  const text = cleanChatText(raw);
+  const p = session.get().players.find((x) => x.id === from);
+  if (!p || !text || !mayChat(from)) return;
+  const msg: ChatMessage = { n: (chat.get().messages.at(-1)?.n ?? 0) + 1, from, name: p.name, avatar: p.avatar, text };
+  receiveChat(msg);
+  host?.broadcast({ t: "chat", msg });
+}
+
+/** One by one: all of them together could be over PeerJS's 16 KB limit. */
+function sendChatSoFar(pid: string) {
+  for (const msg of chat.get().messages) host?.send(pid, { t: "chat", msg, old: true });
 }
 
 function enterLobbyAsHost(code: string, offline = false) {

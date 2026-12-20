@@ -478,3 +478,67 @@
 .preview-bar summary { cursor: pointer; font-weight: 800; color: var(--c-highlight); }
 .preview-bar[open] { display: grid; gap: var(--space-2); }
 .preview-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+/* ---------- Lobby chat ---------- */
+.chat-fab, .chat-panel { position: fixed; z-index: 16; right: max(var(--space-3), env(safe-area-inset-right)); }
+.chat-panel { z-index: 21; } /* over the settings button: on short screens they meet */
+.chat-fab { bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + var(--press-depth)); padding-inline: var(--space-3); }
+.chat-fab .icon { width: 1.5em; height: 1.5em; }
+.chat-badge {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  min-width: 26px;
+  padding: 3px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--c-highlight);
+  color: var(--c-on-highlight);
+  font: 800 var(--fs-sm) / 20px var(--font-body);
+}
+/* --view-*: the part of the page a phone's keyboard leaves visible (ui/chat.ts). */
+.chat-panel {
+  --gap: max(var(--space-3), env(safe-area-inset-bottom));
+  --height: min(30rem, var(--view-height, 100dvh) - var(--space-3) - var(--gap));
+  top: calc(var(--view-bottom, 100dvh) - var(--gap) - var(--height));
+  width: min(24rem, 100vw - 2 * max(var(--space-3), env(safe-area-inset-right)));
+  height: var(--height);
+  display: grid;
+  grid: "title close" auto "main main" minmax(0, 1fr) "form form" auto / 1fr auto;
+  overflow: hidden;
+  border: var(--border-width) solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-card);
+  animation: sheet-in var(--dur-base) var(--ease-standard) both;
+}
+.chat-title { grid-area: title; align-self: center; padding-left: var(--space-3); }
+.chat-close { grid-area: close; border-color: transparent; background: none; box-shadow: none; padding: 14px; }
+.chat-main { grid-area: main; position: relative; min-height: 0; background: var(--c-bg-deep); }
+.chat-empty { position: absolute; inset: 0; display: grid; place-content: center; padding: var(--space-4); text-align: center; }
+.chat-log { height: 100%; padding: var(--space-3); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--c-surface-raised) transparent; }
+.chat-log:focus-visible { outline-offset: -4px; }
+.chat-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-2); justify-items: start; margin-top: var(--space-3); }
+.chat-row:first-child { margin-top: 0; }
+.chat-row.is-more { margin-top: var(--space-1); }
+.chat-row .avatar { grid-row: span 2; }
+.chat-name { max-width: 100%; font-size: var(--fs-xs); font-weight: 700; line-height: 1.4; color: var(--c-text-muted); overflow-wrap: anywhere; }
+.chat-bubble {
+  grid-column: 2;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background: var(--c-surface-raised);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.chat-row.is-mine { justify-items: end; }
+.is-mine .chat-bubble { background: var(--c-accent); color: var(--c-on-accent); }
+.chat-form { grid-area: form; display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-2) calc(var(--space-2) + var(--press-depth)); }
+.chat-form .input { min-width: 0; }
+.chat-form .input:focus-visible { box-shadow: 0 0 0 3px var(--c-focus); }
+.chat-send { flex: none; width: 56px; padding: 0; }
+.chat-send .icon { width: 1.5em; height: 1.5em; }
+/* A keyboard on a phone held sideways leaves very little: drop the title. */
+.chat-panel.is-tight { grid: "main close" minmax(0, 1fr) "form form" auto / 1fr auto; }
+.is-tight .chat-title { display: none; }
+.is-tight .chat-log { padding-block: var(--space-2); }

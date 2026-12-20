@@ -52,6 +52,15 @@ export const copy = {
     },
   },
 
+  chat: {
+    title: "Chat",
+    open: (unread: number) => (unread ? `Open the chat, ${unread} new` : "Open the chat"),
+    close: "Close the chat",
+    empty: "Nobody's said anything yet. Somebody be brave.",
+    placeholder: "Say something",
+    send: "Send",
+  },
+
   idle: {
     title: "Idle Games",
     intro: "Something to poke at until the round starts. No points, no glory.",

@@ -1,5 +1,6 @@
 // Wire format between guests and the host. Star topology: guests only ever talk to the host.
 import type { AvatarId } from "../ui/avatars";
+import type { ChatMessage } from "../core/chat";
 import type { SharedState } from "../core/session";
 import type { Envelope } from "../games/bus";
 
@@ -11,6 +12,7 @@ export type ToHost =
   | { t: "ready"; ready: boolean }
   | { t: "ping" }
   | { t: "leave" }
+  | { t: "chat"; text: string }
   | { t: "game"; data: Envelope };
 
 /** Host -> guest */
@@ -19,6 +21,7 @@ export type ToGuest =
   | { t: "reject"; reason: RejectReason }
   | { t: "pong" }
   | { t: "closed" }
+  | { t: "chat"; msg: ChatMessage; old?: boolean }
   | { t: "game"; data: Envelope };
 
 /** PeerJS ids live in one global namespace on the public broker, so prefix ours. */

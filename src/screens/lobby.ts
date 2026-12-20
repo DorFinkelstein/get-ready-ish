@@ -11,6 +11,7 @@ import { devOptions } from "../core/devOptions";
 import { addBot, removeBot } from "../bots";
 import { addBotSeat, emptySeat, playerTile, wordmark } from "../ui/parts";
 import { toast } from "../ui/controls";
+import { mountChat } from "../ui/chat";
 import { openHostSettings } from "./hostSettings";
 import { openIdleGames } from "./idleGames";
 import type { Screen } from "./types";
@@ -142,11 +143,13 @@ export const lobbyScreen: Screen = (root) => {
   }
 
   render(s0);
+  const unmountChat = mountChat();
   const unsub = session.subscribe((s) => s.phase === "lobby" && render(s));
   const unsubDev = devOptions.subscribe(() => session.get().phase === "lobby" && render(session.get()));
   return () => {
     unsub();
     unsubDev();
+    unmountChat();
     closeIdle?.(); // the round is starting
   };
 };

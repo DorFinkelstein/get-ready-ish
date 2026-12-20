@@ -2,7 +2,7 @@
 // Plain data: scripts/convert-sounds.mjs reads it too. When each one plays is listed in sounds/README.md.
 export const SOUND_IDS = [
   "ui.hover", "ui.click", "ui.error",
-  "lobby.join", "lobby.leave",
+  "lobby.join", "lobby.leave", "lobby.chat",
   "intro.ready", "intro.tick", "intro.go",
   "flappy.flap", "flappy.point", "flappy.crash",
   "clicker.click", "clicker.finish",

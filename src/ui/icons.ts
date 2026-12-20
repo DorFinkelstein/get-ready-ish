@@ -69,6 +69,8 @@ export const ICONS = {
   share: wrap(`<path class="ln-ui" d="M32 40V8M20 20l12-12 12 12"/><path class="ln-ui" d="M14 30v22a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V30"/>`),
   check: wrap(`<path class="ln-ui" d="M12 34l13 13 27-29"/>`),
   crown: wrap(`<path class="ln f-amber" d="M8 50l-2-30 14 12 12-20 12 20 14-12-2 30z"/>`),
+  chat: wrap(`<path class="ln-ui" d="M14 10h36a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H31L19 55V44h-5a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z"/><path class="ln-ui" d="M21 22h22M21 32h13"/>`),
+  send: wrap(`<path class="ln-ui" d="M8 12l48 20L8 52l7-20zM15 32h20"/>`),
   back: wrap(`<path class="ln-ui" d="M38 14L20 32l18 18"/>`),
   plug: wrap(`
     <path class="ln f-grey" d="M14 22h22v14a11 11 0 0 1-22 0z"/>

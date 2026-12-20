@@ -31,7 +31,7 @@ hand-written answers, clues and sketches are in `src/bots/`.
   guest opens one data channel to the host. Signaling uses the free public PeerJS broker;
   PeerJS's default ICE config adds Google STUN + PeerJS's free TURN relays for strict networks.
 - The host runs the state machine (`src/core/session.ts`) and broadcasts a snapshot after every
-  change. Guests only send `hello` / `ready` / `leave` and game messages (see `src/net/protocol.ts`).
+  change. Guests only send `hello` / `ready` / `leave`, lobby chat and game messages (see `src/net/protocol.ts`).
 - Heartbeat every 3s; a silent peer is dropped after 12s. Closing a tab notifies immediately.
 - A guest who reloads gets the code pre-filled and rejoins as the same player (points kept).
   Someone who closed the tab gets them back with the same name and avatar. Joining during a mini-game
