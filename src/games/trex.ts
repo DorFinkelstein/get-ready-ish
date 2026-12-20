@@ -3,6 +3,7 @@
 //
 // Players only send their button presses. The host replays them to get the score, and passes them on so
 // that anyone can be watched.
+import { clock } from "../core/clock";
 import { h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -78,7 +79,7 @@ function runHost(ctx: GameCtx<My, null>) {
     const r = runs.get(from);
     const to = Number(p.to);
     if (!r || r.run.out || !Number.isInteger(to) || to < r.run.to) return;
-    if (to > Math.min(lastStep, stepsIn(Date.now() - startsAt) + SLACK_STEPS)) return;
+    if (to > Math.min(lastStep, stepsIn(clock.now() - startsAt) + SLACK_STEPS)) return;
     const presses = checkPresses(p.presses, r.run.to, to);
     if (!presses) return;
     r.run.presses.push(...presses);
@@ -167,7 +168,7 @@ export function trexSolo(life: Life, o: SoloRunOptions) {
     label: c.board, className: "trex-arena", createScene,
     onPress() {
       if (phase === "crashed") {
-        if (performance.now() - crashedAt < CFG.retryMs) return;
+        if (clock.perf() - crashedAt < CFG.retryMs) return;
         scenery += world.distance;
         world = newWorld();
         before = { height: 0, distance: 0 };
@@ -336,7 +337,7 @@ const trex: GameModule<My, null> = {
       shown = playback.world;
       remember();
       leaving = false;
-      switchableAt = performance.now() + 500;
+      switchableAt = clock.perf() + 500;
       phase = "watching";
       hush();
       showTag();
@@ -391,7 +392,7 @@ const trex: GameModule<My, null> = {
 
     // ---- input
     const press = (outside: boolean) => {
-      if (phase === "watching" && !outside && performance.now() >= switchableAt) watchNext();
+      if (phase === "watching" && !outside && clock.perf() >= switchableAt) watchNext();
       if (phase !== "running") return;
       unsent.push([steps, 1]);
       withJumpSound(world, () => world.press());

@@ -32,7 +32,7 @@ points live in `src/games/config.ts`.
   puts you in a waiting room until that game ends. Max 8 players.
 - A guest who loses the host keeps trying to get back in for a minute. Screens stay on while connected.
 
-**Dev tools**: the bottom-left panel adds bots on the host. Settings > Advanced > Developer options shows or hides it:
+**Dev tools**: the bottom-left panel adds bots on the host and can freeze the game for everyone. Settings > Advanced > Developer options shows or hides it:
 on by default with `npm run dev`, off on the live site, and back to that default on every page load. On the dev server only,
 `http://localhost:5173/?x#preview=lobby` (or `intro`, `playing`, `results`, `lost`) jumps to a
 screen offline. `#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`, `play-likely`) plays one game against 4 bots. To test multiplayer locally, open two browser tabs: host in one, join in the other.

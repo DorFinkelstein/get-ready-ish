@@ -1,3 +1,4 @@
+import { clock } from "../core/clock";
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -74,7 +75,7 @@ export const introScreen: Screen = (root) => {
   const tick = () => {
     const r = session.get().round;
     if (!r) return;
-    const left = Math.max(0, r.introEndsAt - Date.now());
+    const left = Math.max(0, r.introEndsAt - clock.now());
     fill.setAttribute("stroke-dashoffset", String(RING_LEN * (1 - left / total)));
     const sec = Math.ceil(left / 1000);
     if (sec !== lastSec) {
@@ -86,7 +87,7 @@ export const introScreen: Screen = (root) => {
       }
       lastSec = sec;
     }
-    raf = requestAnimationFrame(tick);
+    raf = clock.requestFrame(tick);
   };
 
   render(s0);
@@ -94,6 +95,6 @@ export const introScreen: Screen = (root) => {
   const unsub = session.subscribe((s) => s.phase === "intro" && render(s));
   return () => {
     unsub();
-    cancelAnimationFrame(raf);
+    clock.cancelFrame(raf);
   };
 };

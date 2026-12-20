@@ -1,5 +1,6 @@
 // The games in the lobby's Idle Games window: the same play areas as in a round, but alone, without a
 // host, a clock or points. They only report how it went.
+import { clock } from "../core/clock";
 import { h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -71,7 +72,7 @@ const aim: SoloGame = {
     const c = copy.aim;
     const durationMs = AIM.durationSeconds * 1000;
     let raf = 0;
-    life.onCleanup(() => cancelAnimationFrame(raf));
+    life.onCleanup(() => clock.cancelFrame(raf));
     const round = () => {
       const score = h("span", { class: "race-score-n" }, "0");
       const time = h("span", { class: "race-time-n" }, String(AIM.durationSeconds));
@@ -87,17 +88,17 @@ const aim: SoloGame = {
         score.textContent = String(hits);
         replay(score, "bump");
         if (endsAt) return;
-        endsAt = Date.now() + durationMs;
+        endsAt = clock.now() + durationMs;
         hint.textContent = c.tapHint;
         frame();
       });
       const frame = () => {
-        const left = endsAt - Date.now();
+        const left = endsAt - clock.now();
         if (left <= 0) return finish();
         fill.style.transform = `scaleX(${left / durationMs})`;
         time.textContent = String(Math.ceil(left / 1000));
         hud.classList.toggle("is-urgent", left <= 5000);
-        raf = requestAnimationFrame(frame);
+        raf = clock.requestFrame(frame);
       };
       const finish = () => {
         board.end();
@@ -136,7 +137,7 @@ const clicker: SoloGame = {
         selfId: "me",
         hud: h("div", { class: "race-score" }, seconds, h("span", { class: "race-score-label" }, idle.seconds)),
         onEarlyClick() {
-          startedAt = Date.now();
+          startedAt = clock.now();
           track.start(startedAt);
           track.say(copy.clicker.go, 900);
         },
@@ -151,7 +152,7 @@ const clicker: SoloGame = {
       track.say(idle.clickToStart);
       root.replaceChildren(track.el);
       current.every(100, () => {
-        if (track.racing()) seconds.textContent = ((Date.now() - startedAt) / 1000).toFixed(1);
+        if (track.racing()) seconds.textContent = ((clock.now() - startedAt) / 1000).toFixed(1);
       });
     };
     race();

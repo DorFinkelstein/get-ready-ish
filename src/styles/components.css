@@ -395,6 +395,12 @@
 .sheet-head .icon-btn { width: 44px; height: 44px; padding: 13px; box-shadow: none; border-color: var(--c-surface-raised); }
 .sheet-body { padding: 0 var(--space-4) var(--space-5); }
 
+/* ---------- Frozen (dev tools) ---------- */
+/* At the top with a light backdrop, so you can still study the stopped game. */
+.frozen { margin-top: var(--space-5); width: min(100% - 2 * var(--space-3), 22rem); }
+.frozen::backdrop { background: rgb(10 10 30 / 0.3); }
+.frozen-body { display: grid; gap: var(--space-3); padding: var(--space-4); text-align: center; }
+
 /* ---------- Toast ---------- */
 .toast-host {
   position: fixed;

@@ -1,6 +1,7 @@
 // Clicker Race: everyone drives a wind-up toy car. Every click winds it a bit more, and without
 // clicks it runs down. First three over the line score. Each device drives its own car, so clicks
 // feel instant; the host checks the reports, decides the places and shares everyone's position.
+import { clock } from "../core/clock";
 import { clear, h, motionReduced, replay, svg } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -133,7 +134,7 @@ export function toyTrack(life: Life, o: TrackOptions) {
   const press = () => {
     if (!racing && mine.d === 0) o.onEarlyClick?.();
     if (!racing) return;
-    const now = performance.now();
+    const now = clock.perf();
     clicks = clicks.filter((t) => now - t < 1000);
     if (clicks.length >= CFG.maxClicksPerSecond) return;
     clicks.push(now);
@@ -159,7 +160,7 @@ export function toyTrack(life: Life, o: TrackOptions) {
   window.addEventListener("keydown", onKey);
   life.onCleanup(() => window.removeEventListener("keydown", onKey));
   life.every(REPORT_MS, () => {
-    const now = performance.now();
+    const now = clock.perf();
     clicks = clicks.filter((t) => now - t < 1000);
     if (mine.d < FINISH) cps.textContent = c.cps(clicks.length);
   });
@@ -176,10 +177,10 @@ export function toyTrack(life: Life, o: TrackOptions) {
   };
 
   // ---- every frame: drive my car, glide the others towards their last report, move the room
-  let last = performance.now();
+  let last = clock.perf();
   let raf = 0;
   const frame = (now: number) => {
-    raf = requestAnimationFrame(frame);
+    raf = clock.requestFrame(frame);
     const dt = Math.min(1000, Math.max(0, now - last)) / 1000;
     last = now;
     if (racing) {
@@ -190,7 +191,7 @@ export function toyTrack(life: Life, o: TrackOptions) {
         goLabel.textContent = c.parked;
         cps.textContent = c.phew;
         // Take off the bit driven past the line this frame, so frame rate doesn't decide close races.
-        const ms = Math.round(Date.now() - startedAt - ((mine.d - FINISH) / mine.v) * 1000);
+        const ms = Math.round(clock.now() - startedAt - ((mine.d - FINISH) / mine.v) * 1000);
         mine.d = FINISH;
         o.onFinish(ms);
         if (!calm) confetti();
@@ -221,11 +222,11 @@ export function toyTrack(life: Life, o: TrackOptions) {
     floor.style.transform = `translate3d(${(-wrap(camera, 600)).toFixed(1)}px,0,0)`;
     skirting.style.transform = `translate3d(${(-wrap(camera * 0.6, view.wallTile)).toFixed(1)}px,0,0)`;
   };
-  raf = requestAnimationFrame(frame);
+  raf = clock.requestFrame(frame);
 
   const stop = () => {
     racing = false;
-    cancelAnimationFrame(raf);
+    clock.cancelFrame(raf);
     resizer.disconnect();
   };
   life.onCleanup(stop);
@@ -237,7 +238,7 @@ const clicker: GameModule<My, null> = {
   info: GAMES.clicker,
 
   setup(ids) {
-    const my: My = { startsAt: Date.now() + CFG.countdownMs };
+    const my: My = { startsAt: clock.now() + CFG.countdownMs };
     return { perPlayer: Object.fromEntries(ids.map((id) => [id, my])), secret: null };
   },
 
@@ -260,14 +261,14 @@ const clicker: GameModule<My, null> = {
         const car = cars[from];
         const d = Number(p.d), v = Number(p.v);
         if (!car || done || !Number.isFinite(d) || !Number.isFinite(v)) return;
-        const furthest = (TOP_SPEED * Math.max(0, Date.now() - startsAt + SLACK_MS)) / 1000;
+        const furthest = (TOP_SPEED * Math.max(0, clock.now() - startsAt + SLACK_MS)) / 1000;
         car.d = Math.max(car.d, Math.min(d, furthest, FINISH));
         car.v = Math.max(0, Math.min(v, TOP_SPEED));
       });
 
       ctx.on("finish", (p, from) => {
         const ms = Number(p.ms);
-        const now = Date.now() - startsAt;
+        const now = clock.now() - startsAt;
         if (!cars[from] || done || !Number.isFinite(ms) || finished.some((f) => f.id === from)) return;
         // Their own clock decides a photo finish, not who has the better Wi-Fi. Within reason.
         if (ms < (FINISH / TOP_SPEED) * 1000 || ms > now + SLACK_MS || ms < now - SLACK_MS) return;
@@ -275,7 +276,7 @@ const clicker: GameModule<My, null> = {
         finished.push({ id: from, ms });
         finished.sort((a, b) => a.ms - b.ms);
         ctx.broadcast({ k: "places", ids: finished.map((f) => f.id) });
-        if (finished.length === 1) endsAt = Math.min(endsAt, Date.now() + CFG.stragglerSeconds * 1000);
+        if (finished.length === 1) endsAt = Math.min(endsAt, clock.now() + CFG.stragglerSeconds * 1000);
       });
 
       const end = () => {
@@ -298,9 +299,9 @@ const clicker: GameModule<My, null> = {
         const racing = ctx.alive().some((id) => !finished.some((f) => f.id === id));
         if (!closing && finished.length && (finished.length >= scoringPlaces || !racing)) {
           closing = true; // the places are settled; a moment to enjoy it
-          endsAt = Math.min(endsAt, Date.now() + CFG.celebrateMs);
+          endsAt = Math.min(endsAt, clock.now() + CFG.celebrateMs);
         }
-        if (Date.now() >= endsAt) end();
+        if (clock.now() >= endsAt) end();
       });
     }
 
@@ -327,7 +328,7 @@ const clicker: GameModule<My, null> = {
         if (r === mine || !cars[r.id]) continue;
         r.d = cars[r.id].d;
         r.v = cars[r.id].v;
-        r.seenAt = performance.now();
+        r.seenAt = clock.perf();
       }
     });
     ctx.on("places", (p) => {

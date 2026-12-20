@@ -1,5 +1,6 @@
 // Imposter: everyone shares a secret word except one player. Hints go round in turns,
 // then everyone votes on who was bluffing. (Ported from Broken Reception.)
+import { clock } from "../core/clock";
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -59,8 +60,8 @@ const imposter: GameModule<My, Secret> = {
       const votes: Record<string, string | null> = {};
       let voteTimer = 0;
       ctx.onCleanup(() => {
-        clearTimeout(turnTimer);
-        clearTimeout(voteTimer);
+        clock.clearTimeout(turnTimer);
+        clock.clearTimeout(voteTimer);
       });
 
       const current = () => order[turn % order.length];
@@ -71,14 +72,14 @@ const imposter: GameModule<My, Secret> = {
           turn++;
         }
         if (turn >= totalTurns) return startVote();
-        const endsAt = Date.now() + CFG.turnSeconds * 1000;
+        const endsAt = clock.now() + CFG.turnSeconds * 1000;
         ctx.broadcast({ k: "turn", i: turn, pid: current(), endsAt });
-        clearTimeout(turnTimer);
-        turnTimer = window.setTimeout(() => submitHint(null), CFG.turnSeconds * 1000);
+        clock.clearTimeout(turnTimer);
+        turnTimer = clock.setTimeout(() => submitHint(null), CFG.turnSeconds * 1000);
       };
       const submitHint = (text: string | null) => {
         if (phase !== "hints") return;
-        clearTimeout(turnTimer);
+        clock.clearTimeout(turnTimer);
         ctx.broadcast({ k: "hint", i: turn, pid: current(), text });
         turn++;
         nextTurn();
@@ -95,9 +96,9 @@ const imposter: GameModule<My, Secret> = {
 
       const startVote = () => {
         phase = "vote";
-        const endsAt = Date.now() + CFG.voteSeconds * 1000;
+        const endsAt = clock.now() + CFG.voteSeconds * 1000;
         ctx.broadcast({ k: "vote-start", endsAt });
-        voteTimer = window.setTimeout(endVote, CFG.voteSeconds * 1000);
+        voteTimer = clock.setTimeout(endVote, CFG.voteSeconds * 1000);
       };
       ctx.on("vote-submit", (p, from) => {
         if (phase !== "vote" || !order.includes(from)) return;
@@ -111,7 +112,7 @@ const imposter: GameModule<My, Secret> = {
       const endVote = () => {
         if (phase !== "vote") return;
         phase = "done";
-        clearTimeout(voteTimer);
+        clock.clearTimeout(voteTimer);
         const { imposterId, word: secretWord } = ctx.secret!;
         const { counts, top } = tally(votes);
         // caught: the imposter alone has the most votes.

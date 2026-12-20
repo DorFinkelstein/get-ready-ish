@@ -1,5 +1,7 @@
 // Tiny DOM helpers. No framework: screens build elements with h() and clean up after themselves.
 
+import { clock } from "./clock";
+
 type Child = Node | string | number | null | undefined | false;
 type Props = Record<string, unknown> & {
   class?: string;
@@ -73,12 +75,12 @@ export function countUp(el: Element, from: number, to: number, ms = 900) {
     el.textContent = String(to);
     return;
   }
-  const start = performance.now();
+  const start = clock.perf();
   const step = (now: number) => {
     const t = Math.min(1, (now - start) / ms);
     const eased = 1 - Math.pow(1 - t, 3);
     el.textContent = String(Math.round(from + (to - from) * eased));
-    if (t < 1) requestAnimationFrame(step);
+    if (t < 1) clock.requestFrame(step);
   };
-  requestAnimationFrame(step);
+  clock.requestFrame(step);
 }

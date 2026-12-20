@@ -1,4 +1,5 @@
 // Pieces shared by every mini-game screen.
+import { clock } from "../core/clock";
 import { h, motionReduced } from "../core/dom";
 import { copy } from "../core/copy";
 import { avatarBadge } from "../ui/parts";
@@ -15,16 +16,16 @@ export function timerBar(ctx: GameCtx<any, any>, endsAtLocal: number, totalMs: n
   let stopped = false;
   const tick = () => {
     if (stopped) return;
-    const left = Math.max(0, endsAtLocal - Date.now());
+    const left = Math.max(0, endsAtLocal - clock.now());
     fill.style.transform = `scaleX(${Math.min(1, left / totalMs)})`;
     secs.textContent = `${Math.ceil(left / 1000)}s`;
     el.classList.toggle("is-urgent", left <= 5000);
-    if (left > 0) raf = requestAnimationFrame(tick);
+    if (left > 0) raf = clock.requestFrame(tick);
   };
   tick();
   const stop = () => {
     stopped = true;
-    cancelAnimationFrame(raf);
+    clock.cancelFrame(raf);
   };
   ctx.onCleanup(stop);
   return { el, stop };
@@ -89,9 +90,9 @@ export function resultsFooter(ctx: GameCtx<any, any>, points: Record<string, num
     ctx.isLastGame ? copy.game.toResults : copy.game.next);
   const auto = h("p", { class: "hint center" });
   btn.addEventListener("click", () => ctx.finish(points));
-  const endsAt = Date.now() + RESULTS_AUTO_ADVANCE_MS;
+  const endsAt = clock.now() + RESULTS_AUTO_ADVANCE_MS;
   ctx.every(500, () => {
-    const left = Math.ceil((endsAt - Date.now()) / 1000);
+    const left = Math.ceil((endsAt - clock.now()) / 1000);
     auto.textContent = left <= 10 ? copy.game.autoNext(Math.max(0, left)) : "";
     if (left <= 0) ctx.finish(points);
   });

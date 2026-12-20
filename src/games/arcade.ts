@@ -1,5 +1,6 @@
 // The play area Flappy Bird and T-Rex Runner share, in a round and in Idle Games: a canvas with a counter
 // and a note on top, the jump button (tap, click, space, up) and the frame loop.
+import { clock } from "../core/clock";
 import { h, motionReduced } from "../core/dom";
 import type { Life } from "./runtime";
 
@@ -117,17 +118,17 @@ export function arcade<Scene extends { resize(): void }>(life: Life, o: ArcadeOp
   });
   resizer.observe(canvas);
   scene.resize();
-  let last = performance.now();
+  let last = clock.perf();
   let raf = 0;
   const frame = (now: number) => {
     const dt = Math.min(100, Math.max(0, now - last));
     last = now;
     o.onFrame(dt, now);
-    raf = requestAnimationFrame(frame);
+    raf = clock.requestFrame(frame);
   };
-  raf = requestAnimationFrame(frame);
+  raf = clock.requestFrame(frame);
   const stop = () => {
-    cancelAnimationFrame(raf);
+    clock.cancelFrame(raf);
     resizer.disconnect();
   };
   life.onCleanup(stop);
@@ -144,7 +145,7 @@ export function arcade<Scene extends { resize(): void }>(life: Life, o: ArcadeOp
     pop(text: string) {
       const el = h("span", { class: "flappy-point" }, text);
       arena.append(el);
-      window.setTimeout(() => el.remove(), 1100);
+      clock.setTimeout(() => el.remove(), 1100);
     },
   };
 }

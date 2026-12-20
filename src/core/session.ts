@@ -5,6 +5,7 @@
 //   (SharedState) to every guest whenever it changes.
 // - GUESTS never mutate shared state themselves. They mirror the host's snapshots and send
 //   small action messages (hello / ready / leave) that the host applies.
+import { clock } from "./clock";
 import { Store } from "./store";
 import { prefs } from "./prefs";
 import { shuffle } from "./random";
@@ -58,6 +59,7 @@ export interface SharedState {
   settings: HostSettings;
   round: RoundState | null;
   event: LobbyEvent | null;
+  frozen: boolean; // the host stopped time for everyone (dev tool)
 }
 
 export type LostReason = "dropped" | "closed";
@@ -111,12 +113,16 @@ export const session = new Store<SessionState>({
   settings: defaultSettings(),
   round: null,
   event: null,
+  frozen: false,
   inviteCode: null,
   busy: null,
   error: null,
   lostReason: null,
   rejoining: false,
 });
+
+// Before anything else hears about it. Also covers leaving or losing a frozen lobby.
+session.subscribe((s) => clock.setFrozen(s.frozen));
 
 const patch = (p: Partial<SessionState>) => session.update((s) => ({ ...s, ...p }));
 
@@ -176,6 +182,7 @@ function shared(s: SessionState): SharedState {
     settings: s.settings,
     round: s.round,
     event: s.event,
+    frozen: s.frozen,
   };
 }
 
@@ -188,7 +195,7 @@ function queueBroadcast() {
     broadcastQueued = false;
     const s = session.get();
     if (!host || !s.isHost || s.phase === "home" || s.phase === "lost") return;
-    host.broadcast({ t: "state", state: shared(s), now: Date.now() });
+    host.broadcast({ t: "state", state: shared(s), now: clock.now() });
   });
 }
 session.subscribe((s) => s.isHost && queueBroadcast());
@@ -230,10 +237,11 @@ let clockOffset = 0; // host clock minus our clock (0 on the host)
 /** Converts a timestamp from the host's clock to this device's clock. */
 export const hostToLocal = (t: number) => t - clockOffset;
 /** The current time on the host's clock. */
-export const hostNow = () => Date.now() + clockOffset;
+export const hostNow = () => clock.now() + clockOffset;
 
 function applySnapshot(msg: Extract<ToGuest, { t: "state" }>) {
-  const offset = msg.now - Date.now();
+  clock.setFrozen(!!msg.state.frozen); // first: the host's time in this message has already stopped or gone on
+  const offset = msg.now - clock.now();
   clockOffset = offset;
   const { state } = msg;
   const round = state.round ? { ...state.round, introEndsAt: state.round.introEndsAt - offset } : null;
@@ -256,7 +264,7 @@ const guestCallbacks = {
 function goLost(reason: LostReason) {
   guest?.close();
   guest = null;
-  patch({ phase: "lost", lostReason: reason, round: null, busy: null });
+  patch({ phase: "lost", lostReason: reason, round: null, busy: null, frozen: false });
 }
 
 // =====================================================================================
@@ -306,7 +314,7 @@ function enterLobbyAsHost(code: string, offline = false) {
   departed.clear();
   patch({
     phase: "lobby", code, selfId: me.id, isHost: true, players: [me], waiting: [], settings: defaultSettings(),
-    round: null, event: null, inviteCode: null, busy: null, error: null, lostReason: null,
+    round: null, event: null, frozen: false, inviteCode: null, busy: null, error: null, lostReason: null,
   });
   if (!offline) sessionStorage.setItem("gri.lastLobby", JSON.stringify({ code, role: "host" }));
 }
@@ -363,7 +371,7 @@ export function leaveLobby() {
   guest?.leave();
   guest = null;
   sessionStorage.removeItem("gri.lastLobby");
-  patch({ phase: "home", code: "", players: [], waiting: [], round: null, event: null, isHost: false, busy: null });
+  patch({ phase: "home", code: "", players: [], waiting: [], round: null, event: null, isHost: false, busy: null, frozen: false });
 }
 
 /** Host-only: add a player (a guest who said hello, or a dev bot). */
@@ -443,7 +451,7 @@ export function startRound() {
 
 let introTimer: number | undefined;
 function stopIntroTimer() {
-  if (introTimer) clearInterval(introTimer);
+  if (introTimer) clock.clearInterval(introTimer);
   introTimer = undefined;
 }
 
@@ -453,12 +461,12 @@ function enterIntro() {
   patch({
     phase: "intro",
     players: s.players.map((p) => ({ ...p, ready: false })),
-    round: { ...s.round, introEndsAt: Date.now() + s.settings.readySeconds * 1000 },
+    round: { ...s.round, introEndsAt: clock.now() + s.settings.readySeconds * 1000 },
   });
   stopIntroTimer();
-  introTimer = window.setInterval(() => {
+  introTimer = clock.setInterval(() => {
     const r = session.get().round;
-    if (r && Date.now() >= r.introEndsAt) launchGame();
+    if (r && clock.now() >= r.introEndsAt) launchGame();
   }, 250);
   botHooks?.onIntro();
 }
@@ -536,11 +544,16 @@ export async function rejoin() {
 
 export function goHome() {
   joinAttempt++;
-  patch({ phase: "home", busy: null, rejoining: false, waiting: [], players: [], round: null, event: null, error: null });
+  patch({ phase: "home", busy: null, rejoining: false, waiting: [], players: [], round: null, event: null, error: null, frozen: false });
 }
 
 export function setInviteCode(code: string | null) {
   patch({ inviteCode: code });
+}
+
+/** Dev tool, host only: stops time on every device, or lets it go on. */
+export function setFrozen(frozen: boolean) {
+  if (session.get().isHost) patch({ frozen });
 }
 
 /** Dev tool: the host vanishes. Really closes the lobby, so real guests aren't left in a dead one. */

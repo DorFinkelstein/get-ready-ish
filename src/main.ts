@@ -13,6 +13,7 @@ import { normalizeCode, session, setInviteCode, type Phase } from "./core/sessio
 import { keepScreenOn } from "./core/wakeLock";
 import { GAMES } from "./games/registry";
 import { mountBackground } from "./ui/background";
+import { mountFrozenScreen } from "./ui/frozen";
 import { toast } from "./ui/controls";
 import { disableRightClick } from "./ui/noRightClick";
 import { mountSettingsButton } from "./ui/settingsPanel";
@@ -44,6 +45,7 @@ mountBackground();
 keepScreenOn();
 mountSettingsButton();
 mountPreviewToolbar();
+mountFrozenScreen();
 
 // Invite links look like  …/#join=ABC123
 const invite = /join=([A-Za-z0-9]+)/.exec(location.hash)?.[1];

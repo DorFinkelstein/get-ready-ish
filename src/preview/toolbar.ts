@@ -2,7 +2,7 @@
 import { h } from "../core/dom";
 import { copy } from "../core/copy";
 import { devOptions } from "../core/devOptions";
-import { session, simulateLost } from "../core/session";
+import { session, setFrozen, simulateLost } from "../core/session";
 import { addBot, removeAllBots, removeBot } from "./bots";
 
 export function mountPreviewToolbar() {
@@ -13,7 +13,8 @@ export function mountPreviewToolbar() {
     h("div", { class: "preview-actions" },
       h("button", { class: "btn btn-ghost btn-sm", type: "button", on: { click: addBot } }, c.addBot),
       h("button", { class: "btn btn-ghost btn-sm", type: "button", on: { click: removeBot } }, c.removeBot),
-      h("button", { class: "btn btn-ghost btn-sm", type: "button", on: { click: simulateLost } }, c.disconnect)
+      h("button", { class: "btn btn-ghost btn-sm", type: "button", on: { click: simulateLost } }, c.disconnect),
+      h("button", { class: "btn btn-ghost btn-sm", type: "button", on: { click: () => setFrozen(true) } }, c.freeze)
     )
   );
   document.body.append(panel);

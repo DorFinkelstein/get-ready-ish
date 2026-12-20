@@ -1,5 +1,6 @@
 // Connect The Words: take turns writing a word that starts with the last letter of the one before.
 // A point per 4 words, plus one for the longest word. Run out of time and you lose a heart; lose all three and you only watch.
+import { clock } from "../core/clock";
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -48,7 +49,7 @@ const words: GameModule<My, null> = {
       let done = false;
       ctx.onCleanup(() => {
         done = true;
-        clearTimeout(turnTimer);
+        clock.clearTimeout(turnTimer);
       });
 
       const playing = () => {
@@ -59,7 +60,7 @@ const words: GameModule<My, null> = {
       const nextTurn = () => {
         if (done) return;
         const left = playing();
-        if (left.length < 2 || Date.now() >= gameEndsAt) return end(left);
+        if (left.length < 2 || clock.now() >= gameEndsAt) return end(left);
         do seat = (seat + 1) % order.length;
         while (!left.includes(order[seat]));
         current = order[seat];
@@ -68,10 +69,10 @@ const words: GameModule<My, null> = {
         const ms = Math.round(1000 * (CFG.minTurnSeconds + extra));
         // With two players you're always next, so there's nothing to announce.
         const next = left.length > 2 ? left[(left.indexOf(current) + 1) % left.length] : null;
-        ctx.broadcast({ k: "turn", n: turn, pid: current, next, letter, ms, endsAt: Date.now() + ms });
-        clearTimeout(turnTimer);
+        ctx.broadcast({ k: "turn", n: turn, pid: current, next, letter, ms, endsAt: clock.now() + ms });
+        clock.clearTimeout(turnTimer);
         // A little grace for words already on their way when the clock hits zero.
-        turnTimer = window.setTimeout(miss, ms + 400);
+        turnTimer = clock.setTimeout(miss, ms + 400);
       };
 
       const miss = () => {
@@ -97,7 +98,7 @@ const words: GameModule<My, null> = {
         const reason = refusal(word);
         if (reason) return ctx.sendTo(from, { k: "refused", n: turn, word, reason, letter });
         current = null;
-        clearTimeout(turnTimer);
+        clock.clearTimeout(turnTimer);
         used.add(word);
         letter = lastLetter(word);
         wrote[from]++;
@@ -111,7 +112,7 @@ const words: GameModule<My, null> = {
         if (!current || done) return;
         if (playing().includes(current) && playing().length > 1) return;
         current = null;
-        clearTimeout(turnTimer);
+        clock.clearTimeout(turnTimer);
         nextTurn();
       });
 
@@ -124,12 +125,12 @@ const words: GameModule<My, null> = {
         ctx.broadcast({ k: "result", survivors, points, wrote, hearts, count: used.size, longest });
       };
 
-      const ready = Promise.race([loadDictionary(), new Promise<null>((r) => window.setTimeout(() => r(null), 8000))]);
+      const ready = Promise.race([loadDictionary(), new Promise<null>((r) => clock.setTimeout(() => r(null), 8000))]);
       ctx.later(CFG.startMs, () => {
         void ready.then((list) => {
           if (done) return;
           dictionary = list;
-          gameEndsAt = Date.now() + CFG.maxMinutes * 60_000;
+          gameEndsAt = clock.now() + CFG.maxMinutes * 60_000;
           nextTurn();
         });
       });

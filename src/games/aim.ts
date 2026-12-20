@@ -1,5 +1,6 @@
 // Aim: everyone gets their own board and the same clock. Smash targets; one you miss hops
 // somewhere else. Most hits wins. (Ported from Broken Reception and redesigned.)
+import { clock } from "../core/clock";
 import { h, motionReduced, svg } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -50,7 +51,7 @@ export function aimBoard(onHit: (hits: number) => void) {
       if (target !== t) return;
       t.classList.add("is-gone");
       target = null;
-      window.setTimeout(() => t.remove(), 160);
+      clock.setTimeout(() => t.remove(), 160);
       spawn();
     });
     arena.append(t);
@@ -63,7 +64,7 @@ export function aimBoard(onHit: (hits: number) => void) {
       h("b", null, "+1")
     );
     arena.append(fx);
-    window.setTimeout(() => fx.remove(), 700);
+    clock.setTimeout(() => fx.remove(), 700);
   };
 
   const hit = (t: HTMLButtonElement, x: number, y: number) => {
@@ -73,7 +74,7 @@ export function aimBoard(onHit: (hits: number) => void) {
     play("ui.click");
     target = null;
     t.classList.add("is-hit");
-    window.setTimeout(() => t.remove(), 180);
+    clock.setTimeout(() => t.remove(), 180);
     if (!quick) burst(x, y);
     spawn();
   };
@@ -83,7 +84,7 @@ export function aimBoard(onHit: (hits: number) => void) {
     const r = arena.getBoundingClientRect();
     const miss = h("span", { class: "aim-miss", style: `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px` });
     arena.append(miss);
-    window.setTimeout(() => miss.remove(), 450);
+    clock.setTimeout(() => miss.remove(), 450);
   });
 
   return {
@@ -132,7 +133,7 @@ const aim: GameModule<RaceMy, null> = {
       }
       b.later(skill + Math.random() * 300, tick);
     };
-    b.later(Math.max(0, start - Date.now()), tick);
+    b.later(Math.max(0, start - clock.now()), tick);
   },
 };
 

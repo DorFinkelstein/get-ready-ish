@@ -1,5 +1,6 @@
 // Most Likely To: everyone votes for whoever fits the prompt best, themselves included. If you picked
 // the one most people picked, you get a point. Votes stay secret until the reveal, then they're very public.
+import { clock } from "../core/clock";
 import { clear, h, replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -42,7 +43,7 @@ const likely: GameModule<null, string[]> = {
       let candidates: string[] = [];
       let votes: Record<string, string | null> = {};
       let timer = 0;
-      ctx.onCleanup(() => clearTimeout(timer));
+      ctx.onCleanup(() => clock.clearTimeout(timer));
 
       const nextPrompt = () => {
         if (n >= prompts.length || ctx.alive().length < 2) return void ctx.broadcast({ k: "result", points, titles });
@@ -50,23 +51,23 @@ const likely: GameModule<null, string[]> = {
         candidates = ctx.alive();
         votes = {};
         open = true;
-        const endsAt = Date.now() + CFG.voteSeconds * 1000;
+        const endsAt = clock.now() + CFG.voteSeconds * 1000;
         ctx.broadcast({ k: "prompt", n, total: prompts.length, text: prompts[n - 1], candidates, endsAt });
         // A little grace for a vote already on its way when the clock hits zero.
-        timer = window.setTimeout(reveal, CFG.voteSeconds * 1000 + 400);
+        timer = clock.setTimeout(reveal, CFG.voteSeconds * 1000 + 400);
       };
 
       const reveal = () => {
         if (!open) return;
         open = false;
-        clearTimeout(timer);
+        clock.clearTimeout(timer);
         const { counts, top } = tally(votes);
         const winners = top.filter((id) => counts[id] >= CFG.minVotes);
         const right = Object.keys(votes).filter((id) => votes[id] && winners.includes(votes[id]));
         for (const id of right) points[id] += CFG.pointsPerMatch;
         titles.push({ text: prompts[n - 1], winners });
         ctx.broadcast({ k: "reveal", n, votes, winners });
-        timer = window.setTimeout(nextPrompt, CFG.revealMs);
+        timer = clock.setTimeout(nextPrompt, CFG.revealMs);
       };
 
       const count = () => {

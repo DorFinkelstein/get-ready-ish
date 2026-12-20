@@ -1,5 +1,6 @@
 // DumbGPT: everyone answers a different question as the world's worst AI, then votes for the
 // best answer (anonymous until the results). (Ported from Broken Reception.)
+import { clock } from "../core/clock";
 import { clear, h } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -61,13 +62,13 @@ const dumbgpt: GameModule<My, Record<string, string>> = {
       const votes: Record<string, string | null> = {};
       let phase: "answer" | "vote" | "done" = "answer";
       let cards: Card[] = [];
-      const answerTimer = window.setTimeout(() => reveal(), CFG.answerSeconds * 1000);
+      const answerTimer = clock.setTimeout(() => reveal(), CFG.answerSeconds * 1000);
       let voteTimer = 0;
       ctx.onCleanup(() => {
-        clearTimeout(answerTimer);
-        clearTimeout(voteTimer);
+        clock.clearTimeout(answerTimer);
+        clock.clearTimeout(voteTimer);
       });
-      ctx.broadcast({ k: "phase-answer", endsAt: Date.now() + CFG.answerSeconds * 1000 });
+      ctx.broadcast({ k: "phase-answer", endsAt: clock.now() + CFG.answerSeconds * 1000 });
 
       ctx.on("answer", (p, from) => {
         if (phase !== "answer" || !ids.includes(from) || answers[from]) return;
@@ -83,15 +84,15 @@ const dumbgpt: GameModule<My, Record<string, string>> = {
       const reveal = () => {
         if (phase !== "answer") return;
         phase = "vote";
-        clearTimeout(answerTimer);
+        clock.clearTimeout(answerTimer);
         cards = shuffle(ids).map((id, i) => {
           authorOf[`c${i}`] = id;
           return { id: `c${i}`, q: ctx.secret![id], a: answers[id] ?? c.noAnswer };
         });
-        const endsAt = Date.now() + CFG.voteSeconds * 1000;
+        const endsAt = clock.now() + CFG.voteSeconds * 1000;
         ctx.broadcast({ k: "cards", cards, endsAt });
         for (const [cardId, author] of Object.entries(authorOf)) ctx.sendTo(author, { k: "mine", id: cardId });
-        voteTimer = window.setTimeout(endVote, CFG.voteSeconds * 1000);
+        voteTimer = clock.setTimeout(endVote, CFG.voteSeconds * 1000);
       };
 
       ctx.on("vote", (p, from) => {
@@ -107,7 +108,7 @@ const dumbgpt: GameModule<My, Record<string, string>> = {
       const endVote = () => {
         if (phase !== "vote") return;
         phase = "done";
-        clearTimeout(voteTimer);
+        clock.clearTimeout(voteTimer);
         const { counts, top } = tally(votes);
         const result: ResultCard[] = cards
           .map((card) => ({ ...card, author: authorOf[card.id], votes: counts[card.id] ?? 0 }))

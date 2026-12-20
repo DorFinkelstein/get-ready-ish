@@ -1,6 +1,7 @@
 // One Line Each: the drawers know the word and add one line each to the same drawing, the guessers
 // type what they think it is. A right guess scores for everyone. Everyone guesses once per game,
 // in pairs when there are many players.
+import { clock } from "../core/clock";
 import { clear, h, replay, svg } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -67,10 +68,10 @@ const lines: GameModule<null, null> = {
       let pen: { pid: string; ink: Stroke; used: number } | null = null;
       let timer = 0;
       const wait = (ms: number, fn: () => void) => {
-        clearTimeout(timer);
-        timer = window.setTimeout(fn, ms);
+        clock.clearTimeout(timer);
+        timer = clock.setTimeout(fn, ms);
       };
-      ctx.onCleanup(() => clearTimeout(timer));
+      ctx.onCleanup(() => clock.clearTimeout(timer));
       const here = (id: string) => ctx.alive().includes(id);
 
       const nextDrawing = () => {
@@ -94,14 +95,14 @@ const lines: GameModule<null, null> = {
         now.order = now.order.filter(here);
         if (!now.order.length) return endDrawing("left", null);
         if (i >= CFG.linesPerDrawing) {
-          ctx.broadcast({ k: "last-guess", n, endsAt: Date.now() + CFG.lastGuessSeconds * 1000 });
+          ctx.broadcast({ k: "last-guess", n, endsAt: clock.now() + CFG.lastGuessSeconds * 1000 });
           return wait(CFG.lastGuessSeconds * 1000 + 400, () => endDrawing("time", null));
         }
         const pid = now.order.shift()!;
         now.order.push(pid);
         pen = { pid, ink: [], used: 0 };
         const next = i + 1 < CFG.linesPerDrawing ? now.order[0] : null;
-        ctx.broadcast({ k: "turn", n, i, pid, next, endsAt: Date.now() + CFG.lineSeconds * 1000 });
+        ctx.broadcast({ k: "turn", n, i, pid, next, endsAt: clock.now() + CFG.lineSeconds * 1000 });
         // A little grace for a line still on its way when the clock hits zero.
         wait(CFG.lineSeconds * 1000 + 500, endLine);
       };
@@ -119,7 +120,7 @@ const lines: GameModule<null, null> = {
 
       const endDrawing = (how: Ending, by: string | null) => {
         if (!now) return;
-        clearTimeout(timer);
+        clock.clearTimeout(timer);
         if (pen && pen.used >= CFG.minInk) ctx.broadcast({ k: "line", n, ink: pen.ink });
         pen = null;
         const { guessers, names: [word] } = now;
@@ -154,8 +155,8 @@ const lines: GameModule<null, null> = {
 
       ctx.on("guess", (p, from) => {
         if (!now || p.n !== n || !now.guessers.includes(from) || !here(from)) return;
-        if (Date.now() - (lastSaid[from] ?? 0) < 250) return;
-        lastSaid[from] = Date.now();
+        if (clock.now() - (lastSaid[from] ?? 0) < 250) return;
+        lastSaid[from] = clock.now();
         const text = tidy(p.text);
         if (!text) return;
         const right = now.names.some((w) => isRight(text, w));
@@ -270,7 +271,7 @@ const lines: GameModule<null, null> = {
         unsent = [];
         ctx.toHost({ k: "ink", n, i: mine.i, pts });
       };
-      const sender = window.setInterval(flush, 70);
+      const sender = clock.setInterval(flush, 70);
       const showInk = () => pencil.style.setProperty("--ink", String(Math.max(0, 1 - used / CFG.ink)));
 
       /** Adds a point to my line. Returns false once the pencil is used up. */
@@ -402,7 +403,7 @@ const lines: GameModule<null, null> = {
         },
         stop() {
           bar?.stop();
-          clearInterval(sender);
+          clock.clearInterval(sender);
           stopFit();
         },
       };

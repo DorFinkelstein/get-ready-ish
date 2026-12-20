@@ -6,6 +6,7 @@
 //   - players talk to the host with ctx.toHost()
 //   - the host answers with ctx.broadcast() / ctx.sendTo() and finally ctx.finish(points)
 // Bots (dev tool) are driven on the host by the game's optional bot() function.
+import { clock } from "../core/clock";
 import { listen, pruneInbox, type Envelope, type Payload } from "./bus";
 import { finishGame, gameSend, hostNow, hostToLocal, session, type HostSettings, type Player } from "../core/session";
 import { clear } from "../core/dom";
@@ -25,12 +26,12 @@ export function newLife(): Life & { end(): void } {
   const intervals: number[] = [];
   const cleanups: (() => void)[] = [];
   return {
-    later: (ms, fn) => void timers.push(window.setTimeout(fn, ms)),
-    every: (ms, fn) => void intervals.push(window.setInterval(fn, ms)),
+    later: (ms, fn) => void timers.push(clock.setTimeout(fn, ms)),
+    every: (ms, fn) => void intervals.push(clock.setInterval(fn, ms)),
     onCleanup: (fn) => void cleanups.push(fn),
     end() {
-      timers.forEach(clearTimeout);
-      intervals.forEach(clearInterval);
+      timers.forEach(clock.clearTimeout);
+      intervals.forEach(clock.clearInterval);
       cleanups.forEach((fn) => fn());
     },
   };
@@ -114,7 +115,7 @@ export function mountGame(container: HTMLElement, game: GameModule, key: string)
         on: makeOn(bot.id, false),
         toHost: (p) => gameSend({ g: key, to: "host", p }, bot.id),
         later,
-        hostNow: () => Date.now(),
+        hostNow: () => clock.now(),
       });
     }
   }

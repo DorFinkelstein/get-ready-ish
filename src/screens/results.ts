@@ -1,3 +1,4 @@
+import { clock } from "../core/clock";
 import { countUp, h, motionReduced } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -39,7 +40,7 @@ export const resultsScreen: Screen = (root) => {
       ),
       h("div", { class: "podium-block" }, h("span", { class: "podium-rank" }, String(rank)))
     );
-    timers.push(window.setTimeout(() => {
+    timers.push(clock.setTimeout(() => {
       col.classList.add("is-up");
       countUp(pts, 0, p.score, 800);
       play(slot === 1 ? "results.winner" : "results.reveal");
@@ -57,7 +58,7 @@ export const resultsScreen: Screen = (root) => {
   const headline = h("p", { class: "results-headline" },
     winners.length > 1 ? c.tie : c.winner(winners[0]?.name ?? "")
   );
-  timers.push(window.setTimeout(() => headline.classList.add("is-shown"), quick ? 0 : 2500));
+  timers.push(clock.setTimeout(() => headline.classList.add("is-shown"), quick ? 0 : 2500));
 
   const restList = rest.length
     ? h("ol", { class: "rest-list", start: 4 },
@@ -83,5 +84,5 @@ export const resultsScreen: Screen = (root) => {
     )
   );
 
-  return () => timers.forEach(clearTimeout);
+  return () => timers.forEach(clock.clearTimeout);
 };

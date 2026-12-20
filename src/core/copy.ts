@@ -410,5 +410,13 @@ export const copy = {
     addBot: "Add bot",
     removeBot: "Remove bot",
     disconnect: "Simulate disconnect",
+    freeze: "Freeze everyone",
+  },
+
+  frozen: {
+    title: "Frozen",
+    host: "Time has stopped on every screen, not just yours.",
+    guest: "The host stopped time. Enjoy the break, it's not your Wi-Fi.",
+    unfreeze: "Unfreeze everyone",
   },
 };

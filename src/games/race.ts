@@ -1,5 +1,6 @@
 // Shared by the "everyone plays alone against the same clock, highest number wins" games
 // (Aim, Flappy Bird, T-Rex Runner): host tally, countdown and clock, live board, results.
+import { clock } from "../core/clock";
 import { clear, h, replay } from "../core/dom";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -19,7 +20,7 @@ interface Row {
 const GRACE_MS = 1500;
 
 export function dealRace(ids: string[], cfg: { countdownMs: number; durationSeconds: number }) {
-  const my: RaceMy = { startsAt: Date.now() + cfg.countdownMs, durationMs: cfg.durationSeconds * 1000 };
+  const my: RaceMy = { startsAt: clock.now() + cfg.countdownMs, durationMs: cfg.durationSeconds * 1000 };
   return { perPlayer: Object.fromEntries(ids.map((id) => [id, my])), secret: null };
 }
 
@@ -49,7 +50,7 @@ export function raceHost(ctx: GameCtx<RaceMy, null>, opts: HostOptions) {
     if (opts.countedByHost || done || !ids.includes(from)) return;
     const n = Number(p.n);
     if (!Number.isInteger(n) || n <= scores[from]) return;
-    if (opts.maxAt && n > opts.maxAt(Date.now() - startsAt)) return;
+    if (opts.maxAt && n > opts.maxAt(clock.now() - startsAt)) return;
     report(from, n);
   });
   ctx.every(250, () => {
@@ -70,7 +71,7 @@ export function raceHost(ctx: GameCtx<RaceMy, null>, opts: HostOptions) {
     }
     ctx.broadcast({ k: "result", rows, winners, points });
   };
-  ctx.later(startsAt + durationMs + GRACE_MS - Date.now(), finish);
+  ctx.later(startsAt + durationMs + GRACE_MS - clock.now(), finish);
   return { report, finish };
 }
 
@@ -85,7 +86,7 @@ export function countdownOverlay(
   let lastCount = -1;
   let raf = 0;
   const frame = () => {
-    const left = opts.localStart - Date.now();
+    const left = opts.localStart - clock.now();
     if (left <= 0) {
       overlay.classList.add("is-hidden");
       countEl.textContent = opts.go;
@@ -99,10 +100,10 @@ export function countdownOverlay(
       replay(countEl, "race-tick");
       play("intro.tick");
     }
-    raf = requestAnimationFrame(frame);
+    raf = clock.requestFrame(frame);
   };
-  raf = requestAnimationFrame(frame);
-  const stop = () => cancelAnimationFrame(raf);
+  raf = clock.requestFrame(frame);
+  const stop = () => clock.cancelFrame(raf);
   life.onCleanup(stop);
   return { overlay, stop };
 }
@@ -210,12 +211,12 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
   let over = false;
   let raf = 0;
   const frame = () => {
-    const left = localEnd - Date.now();
+    const left = localEnd - clock.now();
     if (left <= 0) return end();
     timeFill.style.transform = `scaleX(${left / durationMs})`;
     timeNum.textContent = String(Math.ceil(left / 1000));
     hud.classList.toggle("is-urgent", left <= 5000);
-    raf = requestAnimationFrame(frame);
+    raf = clock.requestFrame(frame);
   };
   const countdown = countdownOverlay(ctx, {
     arena: opts.arena, localStart, getReady: c.getReady, go: c.go,
@@ -237,11 +238,11 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
     );
     countdown.overlay.classList.remove("is-hidden");
   };
-  ctx.onCleanup(() => cancelAnimationFrame(raf));
+  ctx.onCleanup(() => clock.cancelFrame(raf));
 
   // ---- results
   ctx.on("result", (p) => {
-    cancelAnimationFrame(raf);
+    clock.cancelFrame(raf);
     countdown.stop();
     end();
     const rows = p.rows as Row[];

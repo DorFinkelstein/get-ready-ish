@@ -21,6 +21,7 @@ Pushing in the middle of someone's game is safe, but players with different vers
 - Dev tools panel (bottom left) adds bots to a lobby you host. It shows while Settings > Advanced > Developer options is
   on (`core/devOptions.ts`): on by default with `npm run dev`, off in builds and on GitHub Pages. Anyone can switch it on
   there, but it isn't saved, so every page load goes back to the default. Switching it off removes the bots.
+  "Freeze everyone" in the panel stops the game on every device until the host unfreezes it.
 - `http://localhost:5173/?x#preview=play-aim` (or `play-imposter`, `play-dumbgpt`, `play-words`, `play-flappy`, `play-clicker`, `play-taboo`, `play-trex`, `play-lines`, `play-likely`) plays one game
   against 4 bots. `#preview=lobby|intro|playing|results|lost` jumps to a screen. Dev server only. Changing only the
   hash doesn't reload the page, so change the `?x` part too.
@@ -35,6 +36,10 @@ Pushing in the middle of someone's game is safe, but players with different vers
 - **Single page on purpose.** A page navigation would drop the P2P connections.
 - **Screens** (`src/screens/`) are functions that fill a root element and return a cleanup.
 - **Times** in messages are on the host's clock. Convert them with `ctx.toLocal` / `hostToLocal`.
+- **Game time** comes from `core/clock.ts`, never from `Date.now`, `performance.now`, `setTimeout`, `setInterval` or
+  `requestAnimationFrame`: use `clock.now()`, `clock.perf()`, `clock.setTimeout()`, `clock.requestFrame()` and so on (or `ctx.later` /
+  `ctx.every`). That's what lets the host freeze everyone (`frozen` in the shared state, `ui/frozen.ts`). Only networking,
+  sound and menus use real time, so connections survive a freeze.
 - Whoever (re)joins during a mini-game goes into `waiting` (screen `waiting.ts`, which offers Idle Games) and
   becomes a player when that game ends. In the lobby, intro and results they're in right away. Returning
   players keep their points, matched by tab id, or else by name and avatar.

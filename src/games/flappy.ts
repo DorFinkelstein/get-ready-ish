@@ -1,5 +1,6 @@
 // Flappy Bird: everyone flies their own bird through the same gaps on the same clock. Crash and
 // you start over; your best run counts. Rules in flappyWorld.ts, drawing in flappyArt.ts.
+import { clock } from "../core/clock";
 import { replay } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -52,7 +53,7 @@ export function flappyFlight(life: Life, o: FlightOptions) {
   };
 
   const press = () => {
-    const now = performance.now();
+    const now = clock.perf();
     if (phase === "crashed" && now - crashedAt >= CFG.retryMs) {
       restart();
       phase = "ready"; // and the same tap takes off, so nobody has to tap twice

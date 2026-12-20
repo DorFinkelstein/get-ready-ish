@@ -1,5 +1,6 @@
 // DEV TOOL. Bots are fake players that live on the host only, handy for testing with
 // fewer real devices. They never join on their own; add them from the dev tools panel.
+import { clock } from "../core/clock";
 import {
   session, setBotHooks, addPlayer, removePlayer, setReady, finishGame, hostOffline, startRound,
   simulateLost, updateSettings, type Player,
@@ -50,7 +51,7 @@ export function fakeFinish() {
 setBotHooks({
   onIntro() {
     for (const p of session.get().players) {
-      if (p.isBot) window.setTimeout(() => setReady(p.id, true), 1000 + Math.random() * 5000);
+      if (p.isBot) clock.setTimeout(() => setReady(p.id, true), 1000 + Math.random() * 5000);
     }
   },
 });

@@ -1,6 +1,7 @@
 // Taboo Trap: one player types clues for a secret word, the others see three banned words and either
 // guess the word (2 points each for guesser and clue giver) or buzz a banned word (1 point).
 // Everyone gives clues once per game. The clue giver never learns the banned words until the reveal.
+import { clock } from "../core/clock";
 import { clear, h, replay, svg } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
@@ -62,7 +63,7 @@ const taboo: GameModule<null, null> = {
       let timer = 0;
       const jammed: Record<string, number> = {};
       const lastSaid: Record<string, number> = {};
-      ctx.onCleanup(() => clearTimeout(timer));
+      ctx.onCleanup(() => clock.clearTimeout(timer));
 
       const nextRound = () => {
         const here = ctx.alive();
@@ -73,24 +74,24 @@ const taboo: GameModule<null, null> = {
         const card = dealCards(1)[0];
         now = { giver, word: card.word, banned: shuffle(card.banned), how: "time", by: null, slip: null, live: false, clues: 0 };
         for (const id of here) jammed[id] = 0;
-        const startsAt = Date.now() + CFG.readMs;
+        const startsAt = clock.now() + CFG.readMs;
         const endsAt = startsAt + CFG.clueSeconds * 1000;
         const total = n + queue.filter((id) => here.includes(id)).length;
         // Each side only ever receives its own half of the card.
         for (const id of here) {
           ctx.sendTo(id, { k: "round", n, total, giver, startsAt, endsAt, ...(id === giver ? { word: card.word } : { banned: now.banned }) });
         }
-        timer = window.setTimeout(() => {
+        timer = clock.setTimeout(() => {
           if (!now) return;
           now.live = true;
           // A little grace for a guess already on its way when the clock hits zero.
-          timer = window.setTimeout(() => endRound("time", null), CFG.clueSeconds * 1000 + 400);
+          timer = clock.setTimeout(() => endRound("time", null), CFG.clueSeconds * 1000 + 400);
         }, CFG.readMs);
       };
 
       const endRound = (how: Ending, by: string | null) => {
         if (!now) return;
-        clearTimeout(timer);
+        clock.clearTimeout(timer);
         const { live: _live, clues: _clues, ...round } = { ...now, how, by };
         now = null;
         const gained: Record<string, number> = {};
@@ -99,13 +100,13 @@ const taboo: GameModule<null, null> = {
         for (const [id, g] of Object.entries(gained)) points[id] += g;
         rounds.push(round);
         ctx.broadcast({ k: "over", n, round, gained });
-        timer = window.setTimeout(nextRound, CFG.revealMs);
+        timer = clock.setTimeout(nextRound, CFG.revealMs);
       };
 
       /** Nobody types this fast; keeps a stuck key or a script from flooding everyone. */
       const tooSoon = (id: string) => {
-        if (Date.now() - (lastSaid[id] ?? 0) < 250) return true;
-        lastSaid[id] = Date.now();
+        if (clock.now() - (lastSaid[id] ?? 0) < 250) return true;
+        lastSaid[id] = clock.now();
         return false;
       };
       const guesserHere = (id: string) => !!now && id !== now.giver && ctx.alive().includes(id);
@@ -135,9 +136,9 @@ const taboo: GameModule<null, null> = {
       });
 
       ctx.on("buzz", (p, from) => {
-        if (!now?.live || !guesserHere(from) || p.n !== n || Date.now() < jammed[from]) return;
+        if (!now?.live || !guesserHere(from) || p.n !== n || clock.now() < jammed[from]) return;
         if (now.slip) return endRound("buzzed", from);
-        jammed[from] = Date.now() + CFG.jamMs;
+        jammed[from] = clock.now() + CFG.jamMs;
         ctx.broadcast({ k: "false-alarm", n, pid: from });
       });
 
@@ -190,7 +191,7 @@ const taboo: GameModule<null, null> = {
       const buzzer = h("button", { class: "tb-buzz", type: "button", "aria-label": c.buzzLabel, disabled: true }, buzzArt);
       const buzzText = buzzArt.querySelector(".tb-buzz-text")!;
       const press = () => {
-        if (!live || over || Date.now() < jammedUntil) return;
+        if (!live || over || clock.now() < jammedUntil) return;
         replay(buzzer, "is-pressed");
         play("taboo.buzz");
         ctx.toHost({ k: "buzz", n });
@@ -248,7 +249,7 @@ const taboo: GameModule<null, null> = {
         play("ui.click");
       });
 
-      timers.push(window.setTimeout(() => {
+      timers.push(clock.setTimeout(() => {
         if (over) return;
         live = true;
         sendBtn.disabled = buzzer.disabled = false;
@@ -257,11 +258,11 @@ const taboo: GameModule<null, null> = {
         bar = timerBar(ctx, endsAt, CFG.clueSeconds * 1000);
         timerSlot.replaceChildren(bar.el);
         play("intro.go");
-      }, Math.max(0, startsAt - Date.now())));
+      }, Math.max(0, startsAt - clock.now())));
       let bar: { el: HTMLElement; stop(): void } | null = null;
 
-      const unjam = window.setInterval(() => {
-        const left = Math.ceil((jammedUntil - Date.now()) / 1000);
+      const unjam = clock.setInterval(() => {
+        const left = Math.ceil((jammedUntil - clock.now()) / 1000);
         buzzer.classList.toggle("is-jammed", left > 0);
         buzzText.textContent = left > 0 ? c.jammed(left) : c.buzz;
       }, 200);
@@ -290,7 +291,7 @@ const taboo: GameModule<null, null> = {
         falseAlarm(pid) {
           const mine = pid === ctx.selfId;
           if (mine) {
-            jammedUntil = Date.now() + CFG.jamMs;
+            jammedUntil = clock.now() + CFG.jamMs;
             play("taboo.falseAlarm");
           }
           addRow(h("li", { class: "tb-note" }, mine ? c.myFalseAlarm : c.falseAlarm(name(pid))));
@@ -329,8 +330,8 @@ const taboo: GameModule<null, null> = {
         },
         stop() {
           bar?.stop();
-          timers.forEach(clearTimeout);
-          clearInterval(unjam);
+          timers.forEach(clock.clearTimeout);
+          clock.clearInterval(unjam);
           stopFit();
         },
       };
