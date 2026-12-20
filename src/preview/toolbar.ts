@@ -2,6 +2,7 @@
 import { h } from "../core/dom";
 import { copy } from "../core/copy";
 import { devOptions } from "../core/devOptions";
+import { removeAllBots } from "../bots";
 import { session, setFrozen, simulateLost } from "../core/session";
 
 export function mountPreviewToolbar() {
@@ -21,5 +22,8 @@ export function mountPreviewToolbar() {
   };
   sync();
   session.subscribe(sync);
-  devOptions.subscribe(sync);
+  devOptions.subscribe((on) => {
+    if (!on) removeAllBots(); // the buttons for them are gone too
+    sync();
+  });
 }

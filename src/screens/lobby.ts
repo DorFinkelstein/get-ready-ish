@@ -7,6 +7,7 @@ import {
 import { icon } from "../ui/icons";
 import { GAME_IDS, GAMES } from "../games/registry";
 import { MAX_PLAYERS } from "../net/protocol";
+import { devOptions } from "../core/devOptions";
 import { addBot, removeBot } from "../bots";
 import { addBotSeat, emptySeat, playerTile, wordmark } from "../ui/parts";
 import { toast } from "../ui/controls";
@@ -88,13 +89,14 @@ export const lobbyScreen: Screen = (root) => {
 
   function render(s: SessionState) {
     // players
+    const botControls = s.isHost && devOptions.get();
     const adding = !!document.activeElement?.closest(".bot-seat");
     clear(list);
     const gone = [...seen].filter((id) => !s.players.some((p) => p.id === id));
     gone.forEach((id) => seen.delete(id)); // so coming back counts as joining again
     if (gone.length) play("lobby.leave");
     s.players.forEach((p, i) => {
-      const tile = playerTile(p, s.selfId, i, s.isHost ? () => removeBot(p.id) : undefined);
+      const tile = playerTile(p, s.selfId, i, botControls ? () => removeBot(p.id) : undefined);
       if (!seen.has(p.id)) {
         tile.classList.add(first ? "pop-in" : "bounce-in");
         if (!first) play("lobby.join");
@@ -105,7 +107,7 @@ export const lobbyScreen: Screen = (root) => {
     const seats = Math.min(MAX_PLAYERS, Math.max(4, s.players.length + 1)) - s.players.length;
     for (let i = 0; i < seats; i++) {
       const at = s.players.length + i;
-      list.append(s.isHost && !i ? addBotSeat(at, addBot) : emptySeat(at));
+      list.append(botControls && !i ? addBotSeat(at, addBot) : emptySeat(at));
     }
     if (adding) list.querySelector<HTMLElement>(".bot-seat button")?.focus({ preventScroll: true }); // for adding the next one
     countLabel.textContent = c.players(s.players.length);
@@ -141,8 +143,10 @@ export const lobbyScreen: Screen = (root) => {
 
   render(s0);
   const unsub = session.subscribe((s) => s.phase === "lobby" && render(s));
+  const unsubDev = devOptions.subscribe(() => session.get().phase === "lobby" && render(session.get()));
   return () => {
     unsub();
+    unsubDev();
     closeIdle?.(); // the round is starting
   };
 };

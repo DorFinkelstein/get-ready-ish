@@ -2,7 +2,6 @@
 // type what they think it is. A right guess scores for everyone. Everyone guesses once per game,
 // in pairs when there are many players.
 import { linesBot, onThePaper } from "../bots/lines";
-import { SKETCHES } from "../bots/sketches";
 import { clock } from "../core/clock";
 import { clear, h, replay, svg } from "../core/dom";
 import { copy } from "../core/copy";
@@ -39,8 +38,6 @@ const PENCIL_TIP = `<svg viewBox="0 0 54 18" xmlns="http://www.w3.org/2000/svg">
   <path class="ln-thin f-cream" d="M3 9L26 2v14z"/><path class="f-ink" d="M2 9l9-3v6z"/><path class="ln-thin f-game" d="M26 2h30v14H26q4-7 0-14z"/>
 </svg>`;
 
-/** With bots around, only things they can draw. */
-const dealDrawable = deck("lines.bots", THINGS.filter((t) => SKETCHES.has(t.split("/")[0])), (t) => t);
 
 const lines: GameModule<null, null> = {
   info: GAMES.lines,
@@ -83,7 +80,7 @@ const lines: GameModule<null, null> = {
         n++;
         i = 0;
         const order = shuffle(ctx.alive().filter((id) => !guessers.includes(id))).sort((a, b) => (drawn[a] ?? 0) - (drawn[b] ?? 0));
-        now = { guessers, order, names: (ctx.players.some((p) => p.isBot) ? dealDrawable : dealWord)(1)[0].split("/") };
+        now = { guessers, order, names: dealWord(1)[0].split("/") };
         onThePaper.word = now.names[0];
         const total = n + teams.filter((t) => t.some(here)).length;
         // The guessers are never sent the word before it's over.

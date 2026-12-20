@@ -37,14 +37,14 @@ export const copy = {
     removeBot: (name: string) => `Remove ${name}`,
     settings: "Game settings",
     start: "Start round",
-    needMore: (n: number) => `Need ${n} more ${n === 1 ? "person" : "people"}. Call your mom or add a bot.`,
+    needMore: (n: number) => `Need ${n} more ${n === 1 ? "person" : "people"}. Call your mom.`,
     needMoreFor: (games: string[], n: number) => `${games.join(" and ")} ${games.length === 1 ? "needs" : "need"} ${n} more ${n === 1 ? "person" : "people"}.`,
     noGames: "Turn on at least one game, genius.",
     waitingHost: "Waiting for the host to stop fiddling with settings…",
     idleGames: "Idle Games",
     leave: "Leave",
     status: {
-      hostEmpty: "Lobby's open. Send the code to someone who likes you, or add a bot. They like everyone.",
+      hostEmpty: "Lobby's open. Send the code to someone who likes you.",
       joined: (name: string) => `${name} showed up.`,
       left: (name: string) => `${name} left. Rude.`,
       skipped: (name: string, games: string[]) => `${name} left. Not enough people for ${games.join(" or ")} now.`,
@@ -404,7 +404,7 @@ export const copy = {
     soundNote: "Music is on its way.",
     advanced: "Advanced",
     devOptions: "Developer options",
-    devOptionsHint: "Test buttons, in a lobby you host.",
+    devOptionsHint: "Bots and test buttons, in a lobby you host.",
   },
 
   preview: {

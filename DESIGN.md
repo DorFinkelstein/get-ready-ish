@@ -140,3 +140,4 @@ Same base everywhere; each game gets its own icon and one tint (`--c-game`) via 
 - 2026-12-20 — Settings: a folded, muted "Advanced" section at the bottom holds the Developer options switch, out of the way of players. It starts unfolded while that switch is on.
 - 2026-12-20 — added the frozen screen (dev tools): a small sheet at the top with a lighter backdrop than other sheets, so the stopped game stays visible. Only the host sees the button to go on.
 - 2026-12-20 — bots for everyone: the host's first empty seat is an "Add a bot" button (dashed `--c-border` outline and a plus, where other empty seats stay muted). Bots carry a quiet "bot" tag in `--c-surface-raised` where "you" is amber, and the host gets a small cross on their tile.
+- 2026-12-20 — the "Add a bot" seat and the cross on bot tiles only show while Developer options is on.

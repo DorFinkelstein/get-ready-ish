@@ -18,7 +18,8 @@ Pushing in the middle of someone's game is safe, but players with different vers
 
 ## Trying things out
 
-- "Add a bot" in the lobby works for any host, also on the live site, so one person can try every game.
+- With Developer options on, the host's first empty seat in the lobby is "Add a bot", and bots get a ✕. Switching it off
+  hides both and removes the bots. Everyone else never sees a way to add one.
 - Dev tools panel (bottom left) shows in a lobby you host while Settings > Advanced > Developer options is
   on (`core/devOptions.ts`): on by default with `npm run dev`, off in builds and on GitHub Pages. Anyone can switch it on
   there, but it isn't saved, so every page load goes back to the default.
@@ -92,7 +93,7 @@ with good and bad moments, never all or nothing. They run on the host only and g
   **A new question, Imposter word or Taboo card needs a line there too**, matched by exact text. Without one, bots shrug.
 - Taboo: bots guess from what the clues say, so they understand people too. They're slower with clues from other bots
   (they know those by heart), and the more bots there are, the less each one catches. That leaves people room to win.
-- One Line Each: with a bot playing, only words with a sketch are dealt. Bots fit their sketch onto what's already drawn.
+- One Line Each: every word in `linesWords.ts` has a sketch, and a new word needs one. Bots fit their sketch onto what's already drawn.
   They can't recognize a doodle: the host tells them the word (`onThePaper`) and they "get it" after a while.
 - After changing numbers, simulate a few hundred rounds. Aim for: Taboo about two thirds guessed in around 14 s, One Line Each
   about 60% guessed, imposter caught in about 40% of games with 5 players, Aim 13-18 hits, Flappy Bird 6-17, T-Rex Runner around 300.

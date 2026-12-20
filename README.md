@@ -21,7 +21,7 @@ points live in `src/games/config.ts`.
 
 ## Bots
 
-Nobody around? The host can fill empty seats with bots from the lobby. They write answers, give clues, guess, bluff and
+With Settings > Advanced > Developer options on, the host can fill empty seats in the lobby with bots. They write answers, give clues, guess, bluff and
 draw at a human pace, with human mistakes. A bot leaves when a real person needs its seat. Code and their
 hand-written answers, clues and sketches are in `src/bots/`.
 

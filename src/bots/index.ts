@@ -1,4 +1,4 @@
-// Computer players. The host adds them in the lobby, to fill the couch or to play without anyone else.
+// Computer players. The host adds them in the lobby while Developer options is on.
 // They live on the host's device only and play through each game's `bot()`; how they behave is in this folder.
 import { clock } from "../core/clock";
 import { addPlayer, removePlayer, session, setBotHooks, setReady, type Player } from "../core/session";
@@ -30,6 +30,10 @@ export function addBot() {
 export function removeBot(id: string) {
   const s = session.get();
   if (s.isHost && s.players.some((p) => p.id === id && p.isBot)) removePlayer(id);
+}
+
+export function removeAllBots() {
+  for (const p of session.get().players) if (p.isBot) removeBot(p.id);
 }
 
 setBotHooks({
