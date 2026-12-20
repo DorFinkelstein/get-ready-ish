@@ -60,7 +60,26 @@ export const ICONS = {
     <circle class="ln f-cream" cx="33" cy="22" r="10.500"/>
     <circle class="f-ink" cx="29.500" cy="20.500" r="1.900"/><circle class="f-ink" cx="36.500" cy="20.500" r="1.900"/><path class="ln-thin" d="M29 26q4 3 8-.5"/>`),
 
+  // Reactions
+  laugh: wrap(`
+    <circle class="ln f-amber" cx="32" cy="32" r="25"/>
+    <path class="ln-thin" d="M15 25q5-7 10 0M39 25q5-7 10 0"/>
+    <path class="ln f-ink" d="M17 34h30q-1 15-15 15T17 34z"/><path class="f-coral" d="M24 45q8-6 16 0-8 6-16 0z"/>
+    <path class="ln f-blue" d="M12 28q-9 9-3 13 7 2 6-5zM52 28q9 9 3 13-7 2-6-5z"/>`),
+  wow: wrap(`
+    <circle class="ln f-cream" cx="32" cy="33" r="25"/>
+    <path class="ln-thin" d="M17 17q5-5 10-3M37 14q5-2 10 3"/>
+    <circle class="f-ink" cx="22" cy="27" r="4"/><circle class="f-ink" cx="42" cy="27" r="4"/>
+    <ellipse class="f-ink" cx="32" cy="45" rx="7" ry="9"/><circle class="blush" cx="14" cy="37" r="4"/><circle class="blush" cx="50" cy="37" r="4"/>`),
+  love: wrap(`<path class="ln f-coral" d="M32 57C7 40 4 27 7 19c4-12 19-14 25-1 6-13 21-11 25 1 3 8 0 21-25 38z"/>
+    <path class="tube t-cream" d="M15 25q1-7 7-7"/>`),
+  tomato: wrap(`
+    <path class="ln f-tomato" d="M32 18q13-7 22 3 8 11 1 24-8 13-23 13T9 45q-7-13 1-24 9-10 22-3z"/>
+    <path class="ln f-leaf" d="M32 19q-4 8-12 7 3-5 2-8-5 0-8-4 8-3 13 0 0-7 5-11l4 2q-3 4-2 9 6-4 13-1-3 5-8 5 0 4 3 7-7 1-10-6z"/>
+    <path class="tube t-cream" d="M14 38q1 6 5 9"/>`),
+
   // Interface
+  qr: wrap(`<path class="ln-ui" d="M9 9h17v17H9zM38 9h17v17H38zM9 38h17v17H9zM38 38v7M38 55h7M55 38v7h-8M55 55v-1"/>`),
   heart: wrap(`<path class="ln f-coral" d="M32 55C8 39 6 27 8 20c3-11 18-13 24-1 6-12 21-10 24 1 2 7 0 19-24 35z"/>`),
   gear: wrap(`<path class="ln-ui" d="M32 21a11 11 0 1 0 0 22 11 11 0 0 0 0-22z"/>
     <path class="ln-ui" d="M28 6h8l1.5 7 5 2 6-4 5.5 5.5-4 6 2 5 7 1.5v8l-7 1.5-2 5 4 6-5.5 5.5-6-4-5 2L36 58h-8l-1.5-7-5-2-6 4-5.5-5.5 4-6-2-5L6 36v-8l7-1.5 2-5-4-6L16.5 10l6 4 5-2z"/>`),

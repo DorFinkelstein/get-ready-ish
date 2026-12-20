@@ -31,12 +31,15 @@ hand-written answers, clues and sketches are in `src/bots/`.
   guest opens one data channel to the host. Signaling uses the free public PeerJS broker;
   PeerJS's default ICE config adds Google STUN + PeerJS's free TURN relays for strict networks.
 - The host runs the state machine (`src/core/session.ts`) and broadcasts a snapshot after every
-  change. Guests only send `hello` / `ready` / `leave`, lobby chat and game messages (see `src/net/protocol.ts`).
+  change. Guests only send `hello` / `ready` / `leave`, lobby chat, reactions and game messages (see `src/net/protocol.ts`).
 - Heartbeat every 3s; a silent peer is dropped after 12s. Closing a tab notifies immediately.
 - A guest who reloads gets the code pre-filled and rejoins as the same player (points kept).
   Someone who closed the tab gets them back with the same name and avatar. Joining during a mini-game
   puts you in a waiting room until that game ends. Max 8 players.
-- A guest who loses the host keeps trying to get back in for a minute. Screens stay on while connected.
+- If the host leaves, the next player takes over within seconds with the same code and points. If the host only
+  disappears, the others wait 15 seconds first, and up to a minute longer while the broker still holds the code.
+  A mini-game in progress starts over. An old host who returns joins as a normal player.
+- A guest who loses the host keeps trying to get back in for two minutes. Screens stay on while connected.
 
 **Dev tools**: the bottom-left panel on the host can freeze the game for everyone. Settings > Advanced > Developer options shows or hides it:
 on by default with `npm run dev`, off on the live site, and back to that default on every page load. On the dev server only,

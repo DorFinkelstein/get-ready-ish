@@ -1,4 +1,5 @@
 // The lobby chat's messages on this device. The host numbers them and passes them on (session.ts); ui/chat.ts shows them.
+import { limiter } from "./limiter";
 import { Store } from "./store";
 import type { AvatarId } from "../ui/avatars";
 
@@ -12,8 +13,8 @@ export interface ChatMessage {
 
 export const CHAT_MAX_LENGTH = 200;
 const KEEP = 100;
-const BURST = 10; // messages per player...
-const BURST_MS = 5000; // ...in this time
+/** Host only: how much one player can say. */
+export const chatLimit = limiter(10, 5000);
 
 export const chat = new Store<{ messages: ChatMessage[]; read: number }>({ messages: [], read: 0 });
 
@@ -34,16 +35,6 @@ export function markChatRead() {
 }
 
 export function clearChat() {
-  sentAt.clear();
+  chatLimit.clear();
   if (chat.get().messages.length) chat.set({ messages: [], read: 0 });
-}
-
-const sentAt = new Map<string, number[]>();
-/** Host only: false for someone flooding the chat. */
-export function mayChat(id: string) {
-  const now = Date.now();
-  const recent = (sentAt.get(id) ?? []).filter((t) => now - t < BURST_MS);
-  if (recent.length >= BURST) return false;
-  sentAt.set(id, [...recent, now]);
-  return true;
 }

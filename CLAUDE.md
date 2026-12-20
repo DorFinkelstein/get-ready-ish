@@ -47,13 +47,21 @@ Pushing in the middle of someone's game is safe, but players with different vers
   players keep their points, matched by tab id, or else by name and avatar.
 - Each game appears at most once per round. Games that lose too many players are dropped from it
   (`skipUnplayable`) and come back if the players do (`restoreSkipped`).
-- A guest who loses the host retries for a minute by itself (`rejoin`). `wakeLock.ts` keeps screens on while connected.
+- **Losing the host doesn't end the game** ("Taking over" in `session.ts`). The host's id on the PeerJS broker works as a lock: guests
+  try to claim it in turn (right away if the host left, 15 seconds after losing one who dropped), and whoever gets it carries on from the last
+  snapshot. A mini-game in progress starts over, because its secrets are gone, unless its results were already showing (`notePoints`).
+  A host who comes back too late is refused the id and joins as a guest (`onReplaced`). Bots stay and the new host can remove them.
+- A guest who loses the host retries for two minutes by itself (`rejoin`). `wakeLock.ts` keeps screens on while connected.
 - Prompts (words, questions, cards) are dealt with `deck()` (`core/deck.ts`): no repeats until all are used,
   remembered on the host's device.
 
 - **Lobby chat** (`core/chat.ts`, `ui/chat.ts`): only in the lobby, so nobody spoils a game. The host numbers each message and passes it on;
   newcomers get the last 100, one message at a time because of the 16 KB limit. It's kept through rounds and gone when you leave.
   Phone keyboards cover the page without CSS knowing, so the window follows `visualViewport`.
+
+- **Reactions** (`core/reactions.ts`, `ui/reactions.ts`): `showReactions()` shows the bar while there's nothing to play, which is results and
+  watching in T-Rex Runner. `resultsFooter` does it for every game. Players who are still playing see no faces.
+- The invite QR code (`ui/qr.ts`) is made on the device with `uqr`, so no outside service sees the code.
 
 ### Mini-games (`src/games/`)
 

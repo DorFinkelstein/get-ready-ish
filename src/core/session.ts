@@ -3,10 +3,13 @@
 // Networking model (host-authoritative star):
 // - The HOST runs this state machine for real and broadcasts a snapshot of the shared part
 //   (SharedState) to every guest whenever it changes.
+// - When the host is gone for good, the next player carries on from the last snapshot (see "Taking over").
 // - GUESTS never mutate shared state themselves. They mirror the host's snapshots and send
 //   small action messages (hello / ready / leave) that the host applies.
-import { chat, cleanChatText, clearChat, mayChat, receiveChat, type ChatMessage } from "./chat";
+import { chat, chatLimit, cleanChatText, clearChat, receiveChat, type ChatMessage } from "./chat";
 import { clock } from "./clock";
+import { limiter } from "./limiter";
+import { isReaction, receiveReaction, type Reaction } from "./reactions";
 import { Store } from "./store";
 import { prefs } from "./prefs";
 import { shuffle } from "./random";
@@ -63,7 +66,8 @@ export interface SharedState {
   frozen: boolean; // the host stopped time for everyone (dev tool)
 }
 
-export type LostReason = "dropped" | "closed";
+/** "replaced": we were hosting, dozed off, and someone else took over. */
+export type LostReason = "dropped" | "closed" | "replaced";
 export type Busy = "host" | "join" | null;
 
 export interface SessionState extends Omit<SharedState, "phase"> {
@@ -231,6 +235,7 @@ const hostCallbacks = {
     if (msg.t === "ready") setReady(pid, msg.ready);
     else if (!session.get().players.some((p) => p.id === pid)) return; // only waiting: no say in the game
     else if (msg.t === "chat") postChat(pid, msg.text);
+    else if (msg.t === "react") postReaction(pid, msg.r);
     // Never trust the sender field from the wire: stamp it with the real connection's id.
     else if (msg.t === "game") post({ ...msg.data, from: pid, to: "host" });
   },
@@ -239,6 +244,13 @@ const hostCallbacks = {
     const p = [...players, ...waiting].find((x) => x.id === pid);
     if (p) departed.set(pid, p);
     removePlayer(pid);
+  },
+  onReplaced() {
+    stopIntroTimer();
+    host?.close();
+    host = null;
+    goLost("replaced");
+    void rejoin();
   },
 };
 
@@ -265,7 +277,11 @@ const guestCallbacks = {
     if (msg.t === "state") applySnapshot(msg);
     else if (msg.t === "game") post(msg.data);
     else if (msg.t === "chat") receiveChat(msg.msg, msg.old);
-    else if (msg.t === "closed") goLost("closed");
+    else if (msg.t === "react") msg.from !== session.get().selfId && receiveReaction(msg.r, msg.from);
+    else if (msg.t === "closed") {
+      goLost("closed");
+      void rejoin();
+    }
   },
   onLost() {
     goLost("dropped");
@@ -276,7 +292,9 @@ const guestCallbacks = {
 function goLost(reason: LostReason) {
   guest?.close();
   guest = null;
-  patch({ phase: "lost", lostReason: reason, round: null, busy: null, frozen: false });
+  const s = session.get();
+  if (s.phase !== "lost") held = s.isHost ? null : { ...shared(s), phase: s.phase === "waiting" ? "playing" : (s.phase as SharedPhase) };
+  patch({ phase: "lost", lostReason: reason, round: null, busy: null, frozen: false, isHost: false });
 }
 
 // =====================================================================================
@@ -329,12 +347,13 @@ export function sendChat(raw: string) {
   else guest?.send({ t: "chat", text });
 }
 
+let chatFrom = 0; // after taking over: well past any number the last host gave out
 /** Host: numbers a message and sends it to everyone, its writer included, so all see the same order. */
 function postChat(from: string, raw: unknown) {
   const text = cleanChatText(raw);
   const p = session.get().players.find((x) => x.id === from);
-  if (!p || !text || !mayChat(from)) return;
-  const msg: ChatMessage = { n: (chat.get().messages.at(-1)?.n ?? 0) + 1, from, name: p.name, avatar: p.avatar, text };
+  if (!p || !text || !chatLimit.ok(from)) return;
+  const msg: ChatMessage = { n: Math.max(chatFrom, (chat.get().messages.at(-1)?.n ?? 0) + 1), from, name: p.name, avatar: p.avatar, text };
   receiveChat(msg);
   host?.broadcast({ t: "chat", msg });
 }
@@ -344,8 +363,24 @@ function sendChatSoFar(pid: string) {
   for (const msg of chat.get().messages) host?.send(pid, { t: "chat", msg, old: true });
 }
 
+/** Any player: your own shows right away, the others get it through the host. */
+export function sendReaction(r: Reaction) {
+  const s = session.get();
+  receiveReaction(r, s.selfId);
+  if (s.isHost) host?.broadcast({ t: "react", r, from: s.selfId });
+  else guest?.send({ t: "react", r });
+}
+
+const reactionLimit = limiter(15, 3000);
+function postReaction(from: string, r: unknown) {
+  if (!isReaction(r) || !reactionLimit.ok(from)) return;
+  receiveReaction(r, from);
+  host?.broadcast({ t: "react", r, from });
+}
+
 function enterLobbyAsHost(code: string, offline = false) {
   clockOffset = 0;
+  chatFrom = 0;
   const me = selfPlayer(true);
   departed.clear();
   patch({
@@ -471,13 +506,15 @@ function pickGames(count: number): GameId[] {
   return shuffle(playableGames()).slice(0, count);
 }
 
+const newRoundId = () => Math.random().toString(36).slice(2, 7);
+
 export function startRound() {
   const s = session.get();
   if (!s.isHost || !playableGames().length) return;
   const scoresAtStart = Object.fromEntries(s.players.map((p) => [p.id, p.score]));
   patch({
     round: {
-      id: Math.random().toString(36).slice(2, 7),
+      id: newRoundId(),
       gameIds: pickGames(s.settings.gamesPerRound), skipped: [], index: 0, introEndsAt: 0, scoresAtStart,
     },
     event: null,
@@ -491,13 +528,13 @@ function stopIntroTimer() {
   introTimer = undefined;
 }
 
-function enterIntro() {
+function enterIntro(minSeconds = 0) {
   const s = session.get();
   if (!s.round) return;
   patch({
     phase: "intro",
     players: s.players.map((p) => ({ ...p, ready: false })),
-    round: { ...s.round, introEndsAt: clock.now() + s.settings.readySeconds * 1000 },
+    round: { ...s.round, introEndsAt: clock.now() + Math.max(minSeconds, s.settings.readySeconds) * 1000 },
   });
   stopIntroTimer();
   introTimer = clock.setInterval(() => {
@@ -559,23 +596,111 @@ export function backToLobby() {
   patch({ phase: "lobby", round: null, event: { kind: "roundDone" } });
 }
 
-const REJOIN_FOR_MS = 60_000;
+const REJOIN_FOR_MS = 120_000; // the broker can hold on to a dead host's code for a minute
 const REJOIN_PAUSE_MS = 2500;
 
-/** Keeps trying for a minute. The host may be the one who's away, sending someone the code for example. */
+/** Keeps trying to get back in, and takes over as host if that's what it takes. */
 export async function rejoin() {
-  const { code, rejoining } = session.get();
+  const { code, rejoining, lostReason } = session.get();
   if (rejoining) return;
   if (!code) return goHome();
   patch({ rejoining: true, error: null });
-  const giveUpAt = Date.now() + REJOIN_FOR_MS;
+  const pause = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+  const startedAt = Date.now();
+  // A host who only dropped may be back soon (sending someone the code, for example). One who left won't.
+  const patience = lostReason === "closed" ? 0 : HOST_BACK_MS;
+  const myTurnAt = startedAt + patience + turnToHost() * NEXT_IN_LINE_MS;
+  if (lostReason === "closed") await pause(CODE_FREE_MS);
   while (session.get().rejoining) {
+    if (Date.now() >= myTurnAt && (await takeOver(code))) return;
+    if (!session.get().rejoining) return;
     await joinLobby(code);
     if (!session.get().rejoining) return; // back in, or went home
-    if (session.get().error === JOIN_ERRORS.full || Date.now() > giveUpAt) break;
-    await new Promise((r) => window.setTimeout(r, REJOIN_PAUSE_MS));
+    if (session.get().error === JOIN_ERRORS.full || Date.now() > startedAt + REJOIN_FOR_MS) break;
+    await pause(REJOIN_PAUSE_MS);
   }
   patch({ rejoining: false });
+}
+
+// =====================================================================================
+// Taking over
+//
+// The host's id on the broker doubles as a lock: only one device can have it. So when the host is gone, the guests
+// try to claim it, one after the other, and whoever gets it carries on from the last snapshot. The others find them
+// under the same code. A host who comes back too late is refused their old id and joins as a guest (onReplaced).
+// =====================================================================================
+
+const HOST_BACK_MS = 15_000;
+const CODE_FREE_MS = 800; // a host who leaves needs a moment to let go of the code
+const NEXT_IN_LINE_MS = 5000;
+const ABSENT_MS = 20_000; // for the others to find the new host
+
+/** What we last heard from the host, for whoever takes over. */
+let held: SharedState | null = null;
+/** The points of a game that's showing its results. The host only adds them up when moving on. */
+let shownPoints: { key: string; points: Record<string, number> } | null = null;
+const gameKey = (r: RoundState | null) => (r ? `${r.id}-${r.index}` : "");
+
+/** Every device: this game's results are on screen. */
+export function notePoints(points: Record<string, number>) {
+  shownPoints = { key: gameKey(session.get().round), points };
+}
+
+/** 0 goes first. Same order on every device. */
+function turnToHost() {
+  if (!held) return Infinity;
+  const line = [...held.players, ...held.waiting].filter((p) => !p.isHost && !p.isBot);
+  return line.findIndex((p) => p.id === session.get().selfId);
+}
+
+async function takeOver(code: string): Promise<boolean> {
+  let net: HostNet;
+  try {
+    net = await HostNet.open(code, hostCallbacks);
+  } catch {
+    return false; // the host is still there or back, or someone beat us to it
+  }
+  const last = held;
+  if (!session.get().rejoining || !last) {
+    net.close();
+    return false;
+  }
+  host = net;
+  held = null;
+  clockOffset = 0;
+  chatFrom = (chat.get().messages.at(-1)?.n ?? 0) + 100;
+
+  const { selfId } = session.get();
+  const { round, phase } = last;
+  const points = phase === "playing" && shownPoints?.key === gameKey(round) ? shownPoints.points : null;
+  const everyone = [...last.players, ...last.waiting]
+    .map((p) => ({ ...p, ready: false, isHost: p.id === selfId, score: p.score + (points?.[p.id] ?? 0) }));
+  const oldId = last.players.find((p) => p.isHost)?.id;
+  const old = everyone.find((p) => p.id === oldId);
+  departed.clear();
+  if (old) departed.set(old.id, old);
+
+  const base = {
+    code, isHost: true, players: everyone.filter((p) => p !== old), waiting: [], settings: last.settings, frozen: false,
+    event: old ? { kind: "left" as const, name: old.name } : null,
+    busy: null, error: null, lostReason: null, rejoining: false,
+  };
+  sessionStorage.setItem("gri.lastLobby", JSON.stringify({ code, role: "host" }));
+  if (!round || phase === "lobby") patch({ ...base, phase: "lobby", round: null });
+  else if (phase === "results" || (points && round.index + 1 >= round.gameIds.length)) patch({ ...base, round, phase: "results" });
+  else {
+    // The secrets of a game in progress left with the old host, so it starts over, unless it was already decided.
+    // A new round id keeps messages from the first try out of the second.
+    patch({ ...base, round: { ...round, id: newRoundId(), index: points ? round.index + 1 : round.index } });
+    enterIntro(ABSENT_MS / 1000);
+    if (old) skipUnplayable(old.name);
+  }
+  window.setTimeout(() => {
+    if (host !== net) return;
+    const { players } = session.get();
+    for (const p of players) if (p.id !== selfId && !p.isBot && !net.has(p.id)) hostCallbacks.onDrop(p.id);
+  }, ABSENT_MS);
+  return true;
 }
 
 export function goHome() {
@@ -601,7 +726,7 @@ export function simulateLost() {
 }
 
 // Mid-round, ask before closing or reloading: you only get back in at the next mini-game, and the
-// host leaving ends it for everyone. Browsers show their own text, and only after a click/tap.
+// host leaving interrupts it for everyone. Browsers show their own text, and only after a click/tap.
 window.addEventListener("beforeunload", (e) => {
   const { phase } = session.get();
   if (phase === "intro" || phase === "playing") e.preventDefault();
@@ -609,6 +734,8 @@ window.addEventListener("beforeunload", (e) => {
 
 // Closing the tab: tell the other side right away instead of waiting for a timeout.
 window.addEventListener("pagehide", () => {
+  // Someone takes over: if this was a reload, offer the way back in (main.ts).
+  if (host && !host.empty) sessionStorage.setItem("gri.lastLobby", JSON.stringify({ code: session.get().code, role: "guest" }));
   host?.close();
   guest?.leave();
 });

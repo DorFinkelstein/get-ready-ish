@@ -12,6 +12,7 @@ import { addBot, removeBot } from "../bots";
 import { addBotSeat, emptySeat, playerTile, wordmark } from "../ui/parts";
 import { toast } from "../ui/controls";
 import { mountChat } from "../ui/chat";
+import { openQr } from "../ui/qr";
 import { openHostSettings } from "./hostSettings";
 import { openIdleGames } from "./idleGames";
 import type { Screen } from "./types";
@@ -48,6 +49,10 @@ export const lobbyScreen: Screen = (root) => {
     toast((await copyText(inviteLink(session.get().code))) ? c.linkCopied : c.copyFailed);
   });
 
+  let closeQr: (() => void) | undefined;
+  const qrBtn = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, icon("qr"), h("span", null, c.showQr));
+  qrBtn.addEventListener("click", () => (closeQr = openQr(inviteLink(session.get().code))));
+
   // --- host controls / guest note ---
   const settingsBtn = h("button", { class: "btn btn-secondary btn-block", type: "button" }, c.settings);
   settingsBtn.addEventListener("click", openHostSettings);
@@ -77,7 +82,7 @@ export const lobbyScreen: Screen = (root) => {
         h("section", { class: "card code-card pop-in" },
           h("span", { class: "label" }, c.code),
           codeTiles,
-          h("div", { class: "btn-row" }, copyBtn, shareBtn)
+          h("div", { class: "btn-row" }, qrBtn, copyBtn, shareBtn)
         ),
         h("section", { class: "card players-card pop-in", style: "--delay:60ms" },
           h("div", { class: "card-head" }, h("h2", { class: "card-title" }, "Players"), countLabel),
@@ -101,7 +106,7 @@ export const lobbyScreen: Screen = (root) => {
     gone.forEach((id) => seen.delete(id)); // so coming back counts as joining again
     if (gone.length) play("lobby.leave");
     s.players.forEach((p, i) => {
-      const tile = playerTile(p, s.selfId, i, botControls ? () => removeBot(p.id) : undefined);
+      const tile = playerTile(p, s.selfId, i, s.isHost ? () => removeBot(p.id) : undefined);
       if (!seen.has(p.id)) {
         tile.classList.add(first ? "pop-in" : "bounce-in");
         if (!first) play("lobby.join");
@@ -151,5 +156,6 @@ export const lobbyScreen: Screen = (root) => {
     unsubDev();
     unmountChat();
     closeIdle?.(); // the round is starting
+    closeQr?.();
   };
 };

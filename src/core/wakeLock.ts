@@ -1,5 +1,5 @@
 // Keeps the screen on while you're in a lobby or a game. A phone that falls asleep stops talking to the
-// others and gets dropped, and if it's the host's phone, that ends it for everyone.
+// others and gets dropped, and if it's the host's phone, that interrupts the game for everyone.
 import { session } from "./session";
 
 let lock: WakeLockSentinel | null = null;

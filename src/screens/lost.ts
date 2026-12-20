@@ -6,7 +6,9 @@ import type { Screen } from "./types";
 
 export const lostScreen: Screen = (root) => {
   const c = copy.lost;
-  const closed = session.get().lostReason === "closed";
+  const reason = session.get().lostReason;
+  const [title, body] =
+    reason === "closed" ? [c.closedTitle, c.closedBody] : reason === "replaced" ? [c.replacedTitle, c.replacedBody] : [c.title, c.body];
   const again = h("button", { class: "btn btn-primary btn-lg btn-block", type: "button" }, c.rejoin);
   again.addEventListener("click", () => void rejoin());
   const error = h("p", { class: "form-error", role: "alert" });
@@ -14,12 +16,12 @@ export const lostScreen: Screen = (root) => {
     h("div", { class: "lost" },
       h("section", { class: "card lost-card pop-in" },
         h("div", { class: "lost-art" }, icon("plug", "plug-art")),
-        h("h1", { class: "screen-title" }, closed ? c.closedTitle : c.title),
-        h("p", { class: "muted" }, closed ? c.closedBody : c.body),
-        closed ? null : error,
+        h("h1", { class: "screen-title" }, title),
+        h("p", { class: "muted" }, body),
+        error,
         h("div", { class: "stack-sm" },
-          closed ? null : again,
-          h("button", { class: closed ? "btn btn-primary btn-lg btn-block" : "btn btn-ghost btn-block", type: "button", on: { click: goHome } }, c.home)
+          again,
+          h("button", { class: "btn btn-ghost btn-block", type: "button", on: { click: goHome } }, c.home)
         )
       )
     )

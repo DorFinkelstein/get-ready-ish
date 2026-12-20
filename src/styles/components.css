@@ -479,6 +479,64 @@
 .preview-bar[open] { display: grid; gap: var(--space-2); }
 .preview-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
+/* ---------- Invite QR code ---------- */
+.qr { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+/* Always dark on light: many cameras can't read it the other way around. */
+.qr-code { width: min(100%, 20rem, 100dvh - 17rem); min-width: 9rem; aspect-ratio: 1; border-radius: var(--radius-md); background: var(--c-text); overflow: hidden; }
+.qr-code svg { width: 100%; height: 100%; }
+.qr-lobby { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1; letter-spacing: 0.18em; text-indent: 0.18em; color: var(--c-highlight); }
+.qr-count { font-weight: 700; color: var(--c-text-muted); }
+
+/* ---------- Reactions ---------- */
+.react-bar {
+  position: fixed;
+  z-index: 16;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: var(--border-width) solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-btn-secondary);
+  animation: pop-in var(--dur-slow) var(--ease-pop) both;
+}
+.react-btn {
+  width: var(--tap);
+  height: var(--tap);
+  padding: 7px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.react-btn:hover { background: var(--c-surface-raised); }
+.react-air { position: fixed; z-index: 17; right: max(var(--space-3), env(safe-area-inset-right)); bottom: 0; width: 220px; height: 70dvh; pointer-events: none; overflow: hidden; }
+.react-float {
+  position: absolute;
+  bottom: 84px;
+  left: calc(var(--x) * (100% - 72px));
+  display: grid;
+  justify-items: center;
+  width: 72px;
+  animation: react-rise 2.5s linear both;
+}
+.react-float .icon { width: 52px; height: 52px; }
+.react-name { max-width: 100%; padding: 1px 8px; margin-top: -4px; border-radius: var(--radius-pill); background: var(--c-text); color: var(--c-bg); font-size: var(--fs-xs); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes react-rise {
+  0% { opacity: 0; transform: translateY(24px) scale(0.5); }
+  10% { opacity: 1; transform: translateY(0) scale(1.1); }
+  40% { transform: translate(calc(var(--sway) * 14px), -14dvh) rotate(calc(var(--sway) * 8deg)); }
+  75% { opacity: 1; transform: translate(calc(var(--sway) * -10px), -32dvh) rotate(calc(var(--sway) * -6deg)); }
+  100% { opacity: 0; transform: translate(0, -44dvh); }
+}
+.react-float.is-still { animation: none; bottom: calc(84px + var(--x) * 30dvh); }
+/* Room to scroll the last button clear of the bar. */
+.has-reactions .screen { padding-bottom: calc(var(--tap) + var(--space-6) + env(safe-area-inset-bottom)); }
+
 /* ---------- Lobby chat ---------- */
 .chat-fab, .chat-panel { position: fixed; z-index: 16; right: max(var(--space-3), env(safe-area-inset-right)); }
 .chat-panel { z-index: 21; } /* over the settings button: on short screens they meet */

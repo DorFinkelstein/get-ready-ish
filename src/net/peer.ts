@@ -49,6 +49,8 @@ export interface HostCallbacks {
   onHello(pid: string, msg: Extract<ToHost, { t: "hello" }>): RejectReason | null;
   onMessage(pid: string, msg: ToHost): void;
   onDrop(pid: string): void;
+  /** We were gone so long that someone else is hosting this code now. */
+  onReplaced(): void;
 }
 
 interface Guest {
@@ -59,10 +61,13 @@ interface Guest {
 export class HostNet {
   private guests = new Map<string, Guest>();
   private watchdog: number;
+  private closed = false;
 
   private constructor(private peer: Peer, private cb: HostCallbacks) {
     keepBrokerAlive(peer);
     peer.on("connection", (conn) => this.accept(conn));
+    // Getting back to the broker with our own id is fine. It's only refused if another device has it.
+    peer.on("error", (err) => err.type === "unavailable-id" && !this.closed && cb.onReplaced());
     let lastCheck = Date.now();
     this.watchdog = window.setInterval(() => {
       const now = Date.now();
@@ -83,9 +88,11 @@ export class HostNet {
   }
 
   private accept(conn: DataConnection) {
+    if (this.closed) return conn.close(); // on our way out: they have to find the next host
     let pid: string | null = null;
     conn.on("data", (raw) => {
       const msg = raw as ToHost;
+      if (this.closed) return;
       if (!pid) {
         if (msg.t !== "hello") return;
         const reason = this.cb.onHello(msg.pid, msg);
@@ -110,6 +117,7 @@ export class HostNet {
       else this.cb.onMessage(pid, msg);
     });
     const onGone = () => {
+      if (this.closed) return;
       if (pid && this.guests.get(pid)?.conn === conn) this.drop(pid);
     };
     conn.on("close", onGone);
@@ -136,8 +144,17 @@ export class HostNet {
     for (const g of this.guests.values()) if (g.conn.open) g.conn.send(msg);
   }
 
+  has(pid: string) {
+    return this.guests.has(pid);
+  }
+
+  get empty() {
+    return !this.guests.size;
+  }
+
   close() {
     this.broadcast({ t: "closed" });
+    this.closed = true;
     window.clearInterval(this.watchdog);
     // Give the "closed" message a moment to flush before tearing down.
     window.setTimeout(() => this.peer.destroy(), 300);

@@ -96,6 +96,16 @@ function show(phase: Phase) {
 show(session.get().phase);
 session.subscribe((s) => show(s.phase));
 
+// Someone else took over as host (or you did): say so, wherever you are.
+let hosted = { code: "", host: "" };
+session.subscribe((s) => {
+  if (s.phase === "home") hosted = { code: "", host: "" };
+  const host = s.players.find((p) => p.isHost);
+  if (s.phase === "home" || s.phase === "lost" || !host) return;
+  if (hosted.code === s.code && hosted.host !== host.id) toast(s.isHost ? copy.lost.youHost : copy.lost.newHost(host.name));
+  hosted = { code: s.code, host: host.id };
+});
+
 // Games skipped because someone left: say why the line-up changed. Guests get a fresh copy of the
 // event with every snapshot, so compare contents. (The lobby shows it in its own status line.)
 let lastSkip = "";

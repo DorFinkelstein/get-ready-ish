@@ -9,6 +9,7 @@ import { h, replay, setText } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
+import { showReactions } from "../ui/reactions";
 import { GAMES } from "./registry";
 import { TREX as CFG } from "./config";
 import { arcade, STEP_MS } from "./arcade";
@@ -330,6 +331,7 @@ const trex: GameModule<My, null> = {
       const from = watched ? ids.indexOf(watched) : -1;
       const next = [...ids.slice(from + 1), ...ids.slice(0, from + 1)].find((id) => left.includes(id))!;
       if (next === watched) return;
+      if (!watched) ctx.onCleanup(showReactions());
       watched = next;
       const run = runs.get(next)!;
       playback = new Playback(seed, run.presses);
