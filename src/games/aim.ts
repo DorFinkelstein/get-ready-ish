@@ -2,7 +2,7 @@
 // somewhere else. Most hits wins. (Ported from Broken Reception and redesigned.)
 import { aimBot } from "../bots/arcade";
 import { clock } from "../core/clock";
-import { h, motionReduced, svg } from "../core/dom";
+import { h, motionReduced, stamp } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { GAMES } from "./registry";
@@ -41,7 +41,7 @@ export function aimBoard(onHit: (hits: number) => void) {
     }
     lastPos = { x, y };
     const t = h("button", { class: `aim-target${waiting ? " is-waiting" : ""}`, type: "button", "aria-label": "target", style: `left:${x}%;top:${y}%;--life:${CFG.targetLifeMs}ms` });
-    t.append(svg(TARGET_ART));
+    t.append(stamp(TARGET_ART));
     t.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
       e.preventDefault();

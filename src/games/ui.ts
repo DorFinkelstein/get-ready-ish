@@ -1,6 +1,6 @@
 // Pieces shared by every mini-game screen.
 import { clock } from "../core/clock";
-import { h, motionReduced } from "../core/dom";
+import { h, motionReduced, setText } from "../core/dom";
 import { copy } from "../core/copy";
 import { avatarBadge } from "../ui/parts";
 import type { Player } from "../core/session";
@@ -18,7 +18,7 @@ export function timerBar(ctx: GameCtx<any, any>, endsAtLocal: number, totalMs: n
     if (stopped) return;
     const left = Math.max(0, endsAtLocal - clock.now());
     fill.style.transform = `scaleX(${Math.min(1, left / totalMs)})`;
-    secs.textContent = `${Math.ceil(left / 1000)}s`;
+    setText(secs, `${Math.ceil(left / 1000)}s`);
     el.classList.toggle("is-urgent", left <= 5000);
     if (left > 0) raf = clock.requestFrame(tick);
   };
@@ -86,14 +86,15 @@ export function resultsFooter(ctx: GameCtx<any, any>, points: Record<string, num
     return h("div", { class: "game-foot" },
       h("p", { class: "waiting-note" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), copy.game.waitingHost));
   }
-  const btn = h("button", { class: "btn btn-primary btn-lg", type: "button" },
-    ctx.isLastGame ? copy.game.toResults : copy.game.next);
+  const label = () => (ctx.isLastGame ? copy.game.toResults : copy.game.next);
+  const btn = h("button", { class: "btn btn-primary btn-lg", type: "button" }, label());
   const auto = h("p", { class: "hint center" });
   btn.addEventListener("click", () => ctx.finish(points));
   const endsAt = clock.now() + RESULTS_AUTO_ADVANCE_MS;
   ctx.every(500, () => {
     const left = Math.ceil((endsAt - clock.now()) / 1000);
-    auto.textContent = left <= 10 ? copy.game.autoNext(Math.max(0, left)) : "";
+    setText(auto, left <= 10 ? copy.game.autoNext(Math.max(0, left)) : "");
+    setText(btn, label()); // the games after this one can be dropped or come back while this is on screen
     if (left <= 0) ctx.finish(points);
   });
   return h("div", { class: "game-foot" }, btn, auto);

@@ -1,7 +1,7 @@
 // Eight household objects with faces. Drawn for this project in one consistent style:
 // 3px navy outline (.ln), flat palette fills (.f-*), two-dot eyes, one expression each.
 // Colors come from tokens via CSS classes, never hard-coded here.
-import { svg } from "../core/dom";
+import { stamp } from "../core/dom";
 
 export const AVATAR_IDS = ["lamp", "mug", "cushion", "remote", "plant", "toaster", "teapot", "sock"] as const;
 export type AvatarId = (typeof AVATAR_IDS)[number];
@@ -85,7 +85,7 @@ const ART: Record<AvatarId, string> = {
 };
 
 export function avatarSvg(id: AvatarId, className = ""): SVGSVGElement {
-  return svg(
+  return stamp(
     `<svg class="avatar-art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${ART[id] ?? ART.lamp}</svg>`,
     className
   );

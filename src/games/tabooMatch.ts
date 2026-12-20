@@ -34,7 +34,15 @@ export function tokens(text: string): { words: string[]; glued: string[] } {
   return { words, glued };
 }
 
+const known = new Map<string, Set<string>>();
+/** A word with its usual endings. Bots compare thousands of words, so each is only worked out once. */
 function forms(w: string): Set<string> {
+  let found = known.get(w);
+  if (!found) known.set(w, (found = allForms(w)));
+  return found;
+}
+
+function allForms(w: string): Set<string> {
   const out = new Set([w, `${w}s`, `${w}less`, `${w}ful`, `${w}ly`, `${w}ness`, `${w}al`, `${w}ian`, `${w}ous`]);
   const add = (stem: string, endings: string) => endings.split(" ").forEach((e) => out.add(stem + e));
   if (/a$/.test(w)) add(w, "n ns"); // Africa: African

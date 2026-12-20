@@ -98,6 +98,13 @@ const dumbgpt: GameModule<My, Record<string, string>> = {
         if (n >= alive.length) endVote();
       });
 
+      // The last one we were waiting for left.
+      ctx.every(500, () => {
+        const alive = ctx.alive();
+        if (phase === "answer" && alive.every((id) => answers[id])) reveal();
+        else if (phase === "vote" && alive.every((id) => votes[id])) endVote();
+      });
+
       const endVote = () => {
         if (phase !== "vote") return;
         phase = "done";

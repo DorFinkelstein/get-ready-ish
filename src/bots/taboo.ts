@@ -3,14 +3,14 @@ import type { BotCtx } from "../games/runtime";
 import { TABOO } from "../games/config";
 import { givesAway, isRight, same, says, tokens } from "../games/tabooMatch";
 import { shuffle } from "../core/random";
-import { between, chance, inTheirStyle, keywords, looksLikeWords, mindOf, pickBy, typingMs, type Mind } from "./mind";
+import { between, chance, inTheirStyle, keywords, looksLikeWords, mindOf, once, pickBy, typingMs, type Mind } from "./mind";
 import { KNOWN } from "./tabooClues";
 
 const CLOSE = ["close!", "almost", "so close", "warmer", "not quite", "ooh, nearly"];
 
 /** Everything that makes a bot think of a word. */
-const vocabulary = new Map(KNOWN.map((k) => [k.word, [...new Set([...k.links, ...keywords(k.clues.flatMap((c) => tokens(c).words))])]]));
-const related = (said: string, word: string) => vocabulary.get(word)!.some((v) => same(said, v));
+const vocabulary = once(() => new Map(KNOWN.map((k) => [k.word, [...new Set([...k.links, ...keywords(k.clues.flatMap((c) => tokens(c).words))])]])));
+const related = (said: string, word: string) => vocabulary().get(word)!.some((v) => same(said, v));
 
 /** How strongly a word someone said points at each secret word. Rare links say more than common ones. */
 const meanings = new Map<string, Map<string, number>>();
@@ -142,7 +142,7 @@ export function tabooBot(b: BotCtx, deck: readonly { word: string; banned: strin
       guesser?.wrong(text);
       // "Close!", once, if it was.
       if (giver === b.id && !encouraged && !p.right && p.pid !== b.id && chance(0.6)) {
-        const near = keywords(tokens(text).words).some((w) => pointsAt(w).has(word) || vocabulary.get(w)?.some((v) => same(v, word)));
+        const near = keywords(tokens(text).words).some((w) => pointsAt(w).has(word) || vocabulary().get(w)?.some((v) => same(v, word)));
         if (near) {
           encouraged = true;
           during(round, between(900, 1900), () => b.toHost({ k: "clue", n: round, text: CLOSE[Math.floor(Math.random() * CLOSE.length)] }));

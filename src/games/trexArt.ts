@@ -1,6 +1,6 @@
 // Draws T-Rex Runner on a canvas: a toy dinosaur running along the windowsill at night, past the
 // potted cacti. Same pen as the avatars; colors come from tokens.css.
-import { palette, quad, shape, type Ctx, type Palette } from "./canvasPen";
+import { fixed, palette, quad, shape, type Ctx, type Palette } from "./canvasPen";
 import { seeded } from "./flappyWorld";
 import { RUN, type Cactus, type TrexWorld } from "./trexWorld";
 
@@ -98,12 +98,12 @@ function drawSmall(c: Ctx, k: Palette, rnd: () => number) {
   if (kind < 2) {
     const f = kind ? -1 : 1;
     const arm = `M0-17h${6.2 * f}v-8M0-14h${-6 * f}v-6`;
-    shape(c, arm, null, k.ink, 7);
-    shape(c, arm, null, k.tint, 2.8);
+    shape(c, fixed(arm), null, k.ink, 7);
+    shape(c, fixed(arm), null, k.tint, 2.8);
   }
-  shape(c, body, k.tint, k.ink, 2.4);
+  shape(c, fixed(body), k.tint, k.ink, 2.4);
   shape(c, kind === 2 ? "M-2.5-24q-2 7 0 13M3-24q1.5 7 0 13" : "M.6-30v6M-.4-20v8", null, k.tintDark, 1.8);
-  if (kind === 2) shape(c, "M0-27q-5-1-4-5 2.5-1 4 1 1.5-2 4-1 1 4-4 5z", k.coral, k.ink, 2);
+  if (kind === 2) shape(c, fixed("M0-27q-5-1-4-5 2.5-1 4 1 1.5-2 4-1 1 4-4 5z"), k.coral, k.ink, 2);
   pot(c, k, 7.5, 11);
 }
 
@@ -111,17 +111,17 @@ function drawLarge(c: Ctx, k: Palette, rnd: () => number) {
   const f = rnd() < 0.5 ? -1 : 1;
   const low = 22 + Math.round(rnd() * 4);
   const arm = `M0-${low}h${9 * f}v-13M0-${low + 5}h${-8.8 * f}v-10`;
-  shape(c, arm, null, k.ink, 8.8);
-  shape(c, arm, null, k.tint, 4);
-  shape(c, "M-5.2-12V-44Q-5-50 0-50 5-50 5.2-44V-12z", k.tint, k.ink, 2.6);
-  shape(c, "M-1.8-43v10M1.8-37v12M-1.6-28v12", null, k.tintDark, 1.9);
-  if (rnd() < 0.45) shape(c, `M${9 * f}-${low + 15}q-4-1-3.5-4.5 2.2-.8 3.5 1 1.3-1.8 3.5-1 .5 3.5-3.5 4.5z`, k.coral, k.ink, 1.8);
+  shape(c, fixed(arm), null, k.ink, 8.8);
+  shape(c, fixed(arm), null, k.tint, 4);
+  shape(c, fixed("M-5.2-12V-44Q-5-50 0-50 5-50 5.2-44V-12z"), k.tint, k.ink, 2.6);
+  shape(c, fixed("M-1.8-43v10M1.8-37v12M-1.6-28v12"), null, k.tintDark, 1.9);
+  if (rnd() < 0.45) shape(c, fixed(`M${9 * f}-${low + 15}q-4-1-3.5-4.5 2.2-.8 3.5 1 1.3-1.8 3.5-1 .5 3.5-3.5 4.5z`), k.coral, k.ink, 1.8);
   pot(c, k, 10, 14);
 }
 
 function pot(c: Ctx, k: Palette, half: number, h: number) {
-  shape(c, `M${-half + 1} ${-h + 3}h${half * 2 - 2}L${half - 2.5} 0H${-half + 2.5}z`, k.amberDark, k.ink, 2.4);
-  shape(c, `M${-half}-${h}h${half * 2}v3.6h${-half * 2}z`, k.amberDark, k.ink, 2.2);
+  shape(c, fixed(`M${-half + 1} ${-h + 3}h${half * 2 - 2}L${half - 2.5} 0H${-half + 2.5}z`), k.amberDark, k.ink, 2.4);
+  shape(c, fixed(`M${-half}-${h}h${half * 2}v3.6h${-half * 2}z`), k.amberDark, k.ink, 2.2);
 }
 
 function drawCacti(c: Ctx, k: Palette, group: Cactus, x: number) {
@@ -180,13 +180,13 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose, calm: boolean) 
   c.rotate(rock);
   c.translate(-17, -33);
   // Spikes down the back, tucked behind the body.
-  shape(c, "M22.5 5l-5.5 2 4.5 4zM21 12l-6 1.5 4 4.5zM14.5 18l-5-1.5 1 5.5z", pose.paint === 2 ? k.cream : k.coral, k.ink, 2.2);
-  shape(c, BODY, skin);
+  shape(c, fixed("M22.5 5l-5.5 2 4.5 4zM21 12l-6 1.5 4 4.5zM14.5 18l-5-1.5 1 5.5z"), pose.paint === 2 ? k.cream : k.coral, k.ink, 2.2);
+  shape(c, fixed(BODY), skin);
   c.save();
-  c.clip(new Path2D(BODY));
-  shape(c, "M36 15Q26 18 25.5 26 25 33 15 39L36 40z", k.cream);
+  c.clip(fixed(BODY));
+  shape(c, fixed("M36 15Q26 18 25.5 26 25 33 15 39L36 40z"), k.cream);
   c.restore();
-  shape(c, BODY, null, k.ink, 2.7);
+  shape(c, fixed(BODY), null, k.ink, 2.7);
   // Tiny arm.
   const reach = air ? -2.5 : walking ? Math.sin(turn) * 2 : 0; // swings along
   const arm = `M28 23.5q4-1 6.8 ${1 + reach}`;
@@ -194,11 +194,11 @@ function drawDino(c: Ctx, k: Palette, x: number, pose: DinoPose, calm: boolean) 
   shape(c, arm, null, skin, 2);
   // Face.
   if (pose.dead) {
-    shape(c, "M29.5 4l5 5M34.5 4l-5 5", null, k.ink, 2.2);
-    shape(c, "M37 12.5q2.5-2.5 5.5-.5", null, k.ink, 2);
+    shape(c, fixed("M29.5 4l5 5M34.5 4l-5 5"), null, k.ink, 2.2);
+    shape(c, fixed("M37 12.5q2.5-2.5 5.5-.5"), null, k.ink, 2);
   } else {
-    shape(c, "M36 11.3q4 1 8-.8", null, k.ink, 2);
-    if (pose.blink) shape(c, "M29.8 6.5h4.4", null, k.ink, 2);
+    shape(c, fixed("M36 11.3q4 1 8-.8"), null, k.ink, 2);
+    if (pose.blink) shape(c, fixed("M29.8 6.5h4.4"), null, k.ink, 2);
     else {
       c.fillStyle = k.ink;
       c.beginPath();
@@ -305,7 +305,7 @@ export function createScene(canvas: HTMLCanvasElement, calm: boolean) {
       }
       c.save();
       c.translate(viewW - 92, Math.max(26, ground - 285));
-      shape(c, "M20 0a24 24 0 1 0 14 43 29 29 0 0 1-14-43z", k.far("amber", 0.3));
+      shape(c, fixed("M20 0a24 24 0 1 0 14 43 29 29 0 0 1-14-43z"), k.far("amber", 0.3));
       c.restore();
       const sunk = Math.min(64, Math.max(0, 340 - viewH) * 0.6); // keep some sky in a low, wide view
       for (const t of towns) strip(t.img, TOWN_TILE, TOWN_H, ground - TOWN_H + sunk, scenery * t.speed);

@@ -5,7 +5,7 @@
 // that anyone can be watched.
 import { trexBot } from "../bots/arcade";
 import { clock } from "../core/clock";
-import { h, replay } from "../core/dom";
+import { h, replay, setText } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -381,7 +381,7 @@ const trex: GameModule<My, null> = {
       const wasFine = !shown.crashed;
       playback!.advance(Math.floor(watchedStep), remember);
       if (airborne && !shown.jumping) landedAt = now;
-      counter.textContent = String(shown.units);
+      setText(counter, String(shown.units));
       if (shown.crashed && wasFine) bonk(arena, calm);
       if (leaving || !run.out || (!shown.crashed && watchedStep < run.to)) return;
       leaving = true;

@@ -11,7 +11,7 @@ import { WORDS } from "./imposterWords";
 import { GAMES } from "./registry";
 import { IMPOSTER as CFG } from "./config";
 import type { GameModule } from "./runtime";
-import { pick, pointsList, resultsFooter, shuffle, tally, timerBar, verdict } from "./ui";
+import { pick, pointsList, reduced, resultsFooter, shuffle, tally, timerBar, verdict } from "./ui";
 
 const dealWord = deck("imposter", WORDS, (w) => w);
 
@@ -54,7 +54,7 @@ const imposter: GameModule<My, Secret> = {
     if (ctx.isHost) {
       let turn = 0;
       let turnTimer = 0;
-      let phase: "hints" | "vote" | "done" = "hints";
+      let phase: "reading" | "hints" | "vote" | "done" = "reading";
       const used = new Set<string>(); // every hint said this game, by anyone
       const votes: Record<string, string | null> = {};
       let voteTimer = 0;
@@ -131,7 +131,16 @@ const imposter: GameModule<My, Secret> = {
         ctx.broadcast({ k: "result", imposterId, word: secretWord, outcome, counts, points });
       };
 
-      ctx.later(CFG.revealMs, nextTurn);
+      ctx.later(CFG.revealMs, () => {
+        phase = "hints";
+        nextTurn();
+      });
+      // Whoever we were waiting for left: don't sit out their time.
+      ctx.every(500, () => {
+        const alive = ctx.alive();
+        if (phase === "hints" && !alive.includes(current())) submitHint(null);
+        else if (phase === "vote" && alive.every((id) => votes[id])) endVote();
+      });
     }
 
     // ---------------------------------------------------------------- view
@@ -242,7 +251,7 @@ const imposter: GameModule<My, Secret> = {
         )
       );
       log.scrollTop = log.scrollHeight;
-      log.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      log.lastElementChild?.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
     });
 
     // Vote phase

@@ -48,6 +48,7 @@ export function flappyFlight(life: Life, o: FlightOptions) {
     scenery += world.distance;
     attempt++;
     world = new FlappyWorld(o.seed + attempt);
+    before = { y: world.y, distance: world.distance }; // or the next frame still shows a bit of the old run
     shownScore = 0;
     angle = 0;
     counter.textContent = "0";

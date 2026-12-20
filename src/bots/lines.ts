@@ -5,8 +5,8 @@ import type { BotCtx } from "../games/runtime";
 import { LINES } from "../games/config";
 import { inkUsed, SHEET, type Stroke } from "../games/linesPen";
 import { isRight } from "../games/tabooMatch";
-import { between, chance, inTheirStyle, mindOf, pickBy, wobble } from "./mind";
-import { SKETCHES } from "./sketches";
+import { between, chance, inTheirStyle, mindOf, once, pickBy, wobble } from "./mind";
+import { SKETCHED, sketchOf } from "./sketches";
 
 /** Set by the host for each drawing. Bots only run on the host. */
 export const onThePaper = { word: "" };
@@ -66,7 +66,7 @@ function startedWith(sketch: Stroke[], drawn: Stroke): number {
 
 /** Which line of the sketch to add next, given what's on the paper. */
 export function nextStroke(word: string, done: Stroke[]): Stroke {
-  const sketch = SKETCHES.get(word);
+  const sketch = sketchOf(word);
   if (!sketch) return extra(done, done.length);
   if (!done.length) {
     const size = between(0.82, 1), dx = between(-45, 45), dy = between(-20, 20);
@@ -128,13 +128,12 @@ const likeness = (a: number[], b: number[]) => {
   const sum = (x: number[]) => x.reduce((n, v) => n + v, 0);
   return a.reduce((n, v, i) => n + v * b[i], 0) / Math.sqrt(sum(a) * sum(b) || 1);
 };
-let shapes: Map<string, number[]> | null = null;
+const shapes = once(() => new Map(SKETCHED.map((w) => [w, shape(sketchOf(w)!)])));
 
 /** Something this drawing could be, other than what's been said. */
 export function looksLike(done: Stroke[], said: string[]): string {
-  shapes ??= new Map([...SKETCHES].map(([w, s]) => [w, shape(s)]));
   const seen = shape(done);
-  const ideas = [...shapes]
+  const ideas = [...shapes()]
     .filter(([w]) => !said.some((s) => isRight(s, w)))
     .map(([w, s]) => ({ w, n: likeness(seen, s) }))
     .sort((a, b) => b.n - a.n)
@@ -153,6 +152,7 @@ export function linesBot(b: BotCtx) {
   let guessing = false;
   let done: Stroke[] = [];
   let said: string[] = [];
+  shapes(); // now, while everyone is still getting ready, and not in the middle of somebody's line
 
   const guess = (round: number) => {
     b.later(m.pace * between(3800, 7500), () => {

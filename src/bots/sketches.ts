@@ -246,7 +246,16 @@ function parse(stroke: string): Stroke {
   return points.flat();
 }
 
-export const SKETCHES = new Map(LINES.trim().split("\n").map((line) => {
+const texts = new Map(LINES.trim().split("\n").map((line) => {
   const at = line.indexOf(": ");
-  return [line.slice(0, at), line.slice(at + 2).split("; ").map(parse)] as const;
+  return [line.slice(0, at), line.slice(at + 2)] as const;
 }));
+const ready = new Map<string, Stroke[]>();
+
+/** Worked out when a bot needs it: doing them all up front slowed down the start, also for people who never meet a bot. */
+export function sketchOf(word: string): Stroke[] | undefined {
+  const text = texts.get(word);
+  if (text && !ready.has(word)) ready.set(word, text.split("; ").map(parse));
+  return ready.get(word);
+}
+export const SKETCHED = [...texts.keys()];

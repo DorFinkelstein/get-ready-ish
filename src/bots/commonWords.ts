@@ -59,7 +59,11 @@ zealous zucchini
 
 const byLetter = (words: string[]) => {
   const map = new Map<string, string[]>();
-  for (const w of words) map.set(w[0], [...(map.get(w[0]) ?? []), w]);
+  for (const w of words) {
+    const list = map.get(w[0]);
+    if (list) list.push(w);
+    else map.set(w[0], [w]);
+  }
   return map;
 };
 export const COMMON_WORDS = byLetter([...new Set(COMMON)]);

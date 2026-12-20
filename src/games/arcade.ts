@@ -100,11 +100,13 @@ export function arcade<Scene extends { resize(): void }>(life: Life, o: ArcadeOp
   const onUp = (e: PointerEvent) => release(e.pointerId);
   window.addEventListener("pointerdown", onDown);
   window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp); // the phone took the finger over, for a notification for example
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKeyUp);
   life.onCleanup(() => {
     window.removeEventListener("pointerdown", onDown);
     window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("keyup", onKeyUp);
   });
@@ -115,6 +117,7 @@ export function arcade<Scene extends { resize(): void }>(life: Life, o: ArcadeOp
     scene.resize();
     // On a phone held sideways it starts below the fold, and you can't scroll by dragging it.
     arena.scrollIntoView({ block: "nearest" });
+    o.onFrame(0, last); // a new size wipes the canvas: draw now instead of flashing empty for a frame, or for a whole freeze
   });
   resizer.observe(canvas);
   scene.resize();

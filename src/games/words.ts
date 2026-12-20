@@ -9,7 +9,7 @@ import { avatarBadge } from "../ui/parts";
 import { icon } from "../ui/icons";
 import { GAMES } from "./registry";
 import { WORDS as CFG } from "./config";
-import { loadDictionary } from "./dictionary";
+import { loadDictionary, type Dictionary } from "./dictionary";
 import type { GameModule } from "./runtime";
 import { pointsList, reduced, resultsFooter, shuffle, timerBar, verdict } from "./ui";
 
@@ -39,7 +39,7 @@ const words: GameModule<My, null> = {
       const hearts: Record<string, number> = Object.fromEntries(order.map((id) => [id, CFG.hearts]));
       const wrote: Record<string, number> = Object.fromEntries(order.map((id) => [id, 0]));
       const used = new Set<string>();
-      let dictionary: Set<string> | null = null;
+      let dictionary: Dictionary | null = null;
       let letter = ""; // what the next word must start with; empty for the very first word
       let longest: { word: string; pid: string } | null = null;
       let seat = -1;

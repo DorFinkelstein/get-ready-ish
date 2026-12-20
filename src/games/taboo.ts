@@ -3,7 +3,7 @@
 // Everyone gives clues once per game. The clue giver never learns the banned words until the reveal.
 import { tabooBot } from "../bots/taboo";
 import { clock } from "../core/clock";
-import { clear, h, replay, svg } from "../core/dom";
+import { clear, h, replay, setText, svg } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -265,7 +265,7 @@ const taboo: GameModule<null, null> = {
       const unjam = clock.setInterval(() => {
         const left = Math.ceil((jammedUntil - clock.now()) / 1000);
         buzzer.classList.toggle("is-jammed", left > 0);
-        buzzText.textContent = left > 0 ? c.jammed(left) : c.buzz;
+        setText(buzzText, left > 0 ? c.jammed(left) : c.buzz);
       }, 200);
 
       return {

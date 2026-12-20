@@ -160,7 +160,7 @@ const departed = new Map<string, Player>();
 
 /** Takes a returning player's points out of `departed`, or starts a new player at zero. */
 function welcome(pid: string, msg: Extract<ToHost, { t: "hello" }>): Player {
-  const name = msg.name.slice(0, 16) || "???";
+  const name = String(msg.name ?? "").slice(0, 16) || "???";
   // A reloaded tab keeps its id. Someone who closed it and used the link again doesn't, so go by name and avatar.
   const before = departed.get(pid) ?? [...departed.values()].find((p) => p.name === name && p.avatar === msg.avatar);
   if (before) departed.delete(before.id);

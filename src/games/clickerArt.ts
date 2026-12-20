@@ -63,7 +63,11 @@ export function carArt(avatar: AvatarId, lane: number): CarArt {
   el.querySelector(".ck-driver")!.append(driver);
   const wheels = [...el.querySelectorAll<SVGGElement>(".ck-wheel")];
   const wings = el.querySelector(".ck-key-wings")!;
+  let atDistance = NaN, atWind = NaN;
   const turn = (distance: number, wind: number) => {
+    if (distance === atDistance && wind === atWind) return; // parked: nothing to redraw
+    atDistance = distance;
+    atWind = wind;
     const deg = (distance * 520) % 360;
     for (const w of wheels) w.setAttribute("transform", `translate(${w.dataset.x} 69) rotate(${deg.toFixed(1)})`);
     // The key turns around its own shaft, so from the side it only gets taller and shorter.

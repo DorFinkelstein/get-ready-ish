@@ -263,6 +263,9 @@
   animation: tg-life var(--life) linear forwards;
 }
 .aim-target.is-waiting .tg-life { animation: none; }
+/* Not decoration but the target's clock: at no duration, targets hop away before anyone can hit them. */
+:root[data-motion="reduced"] .tg-life { animation-duration: var(--life) !important; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .tg-life { animation-duration: var(--life) !important; } }
 @keyframes tg-life { to { stroke-dashoffset: 100; } }
 .aim-target:active { transform: scale(0.9); }
 .aim-target.is-hit { animation: target-hit 180ms ease-out forwards; pointer-events: none; }
@@ -300,7 +303,7 @@
 .race-row-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .race-row-name { font-weight: 700; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .race-row-bar { display: block; height: 8px; border-radius: var(--radius-pill); background: var(--c-bg-deep); overflow: hidden; }
-.race-row-bar span { display: block; height: 100%; background: var(--c-game); transform-origin: left; transition: transform var(--dur-slow) var(--ease-standard); border-radius: inherit; }
+.race-row-bar span { display: block; height: 100%; background: var(--c-game); transform-origin: left; border-radius: inherit; }
 .race-row-n { font-family: var(--font-display); min-width: 2ch; text-align: right; }
 @media (max-width: 899px) {
   .race-board { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
@@ -456,6 +459,9 @@ body:has(.flappy-arena) { touch-action: manipulation; user-select: none; -webkit
 .flappy-note-hint { font-size: var(--fs-lg); color: var(--c-highlight); }
 .flappy-note-hint:empty { display: none; }
 .flappy-point { left: 0; right: 0; top: 100px; font-size: var(--fs-xl); color: var(--c-highlight); animation: point-up 1100ms var(--ease-standard) forwards; }
+/* It fades out at the end, so without its duration nobody would ever see it. */
+:root[data-motion="reduced"] .flappy-point { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .flappy-point { animation: none; } }
 @keyframes point-up { from { transform: scale(0.5); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 70% { transform: none; opacity: 1; } to { transform: translateY(-24px); opacity: 0; } }
 
 /* ================================================================ T-Rex Runner */

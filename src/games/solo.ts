@@ -1,7 +1,7 @@
 // The games in the lobby's Idle Games window: the same play areas as in a round, but alone, without a
 // host, a clock or points. They only report how it went.
 import { clock } from "../core/clock";
-import { h, replay } from "../core/dom";
+import { h, replay, setText } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { prefs } from "../core/prefs";
@@ -96,7 +96,7 @@ const aim: SoloGame = {
         const left = endsAt - clock.now();
         if (left <= 0) return finish();
         fill.style.transform = `scaleX(${left / durationMs})`;
-        time.textContent = String(Math.ceil(left / 1000));
+        setText(time, String(Math.ceil(left / 1000)));
         hud.classList.toggle("is-urgent", left <= 5000);
         raf = clock.requestFrame(frame);
       };

@@ -1,6 +1,6 @@
 // Draws Flappy Bird on a canvas: a bird loose in the living room at night. Same hand as the
 // avatars: navy pen outline, flat palette fills, edges a little uneven. Colors come from tokens.css.
-import { palette, quad, shape, type Ctx, type Palette } from "./canvasPen";
+import { fixed, palette, quad, shape, type Ctx, type Palette } from "./canvasPen";
 import { seeded, WORLD, type FlappyWorld, type Pipe } from "./flappyWorld";
 
 const FLOOR = 42; // strip of floor below the play area
@@ -8,6 +8,7 @@ const VIEW_H = WORLD.height + FLOOR;
 const WALL_TILE = 1080;
 const ROOM_TILE = 1240;
 const BOARD_TILE = 480;
+const BOOKS_PAD = 10; // room around a pile for the books that stick out
 
 export interface BirdPose {
   y: number;
@@ -260,20 +261,20 @@ function drawBird(c: Ctx, k: Palette, x: number, pose: BirdPose) {
   c.save();
   c.translate(-13, 3);
   c.rotate(-push * 0.22);
-  shape(c, "M3-5L-9-11q-3 4 0 8-5 1-5 6 7 5 16 1z", k.amberDark, k.ink, 2.8);
+  shape(c, fixed("M3-5L-9-11q-3 4 0 8-5 1-5 6 7 5 16 1z"), k.amberDark, k.ink, 2.8);
   c.restore();
-  shape(c, "M2-15q-1-6-6-6M5-15.5q0-6-2-9M8-15q2-4 4-5", null, k.ink, 2.8); // tuft
-  shape(c, "M14 1.5q7 1 9 2-2 4-9 4z", k.coral, k.ink, 2.6); // beak, lower then upper
-  shape(c, "M14-5.5Q22-4 27 .5 25 3 14 3z", k.coral, k.ink, 2.8);
-  shape(c, BODY, k.amber);
+  shape(c, fixed("M2-15q-1-6-6-6M5-15.5q0-6-2-9M8-15q2-4 4-5"), null, k.ink, 2.8); // tuft
+  shape(c, fixed("M14 1.5q7 1 9 2-2 4-9 4z"), k.coral, k.ink, 2.6); // beak, lower then upper
+  shape(c, fixed("M14-5.5Q22-4 27 .5 25 3 14 3z"), k.coral, k.ink, 2.8);
+  shape(c, fixed(BODY), k.amber);
   c.save();
-  c.clip(new Path2D(BODY));
-  shape(c, "M-9 18Q-4 5 8 5q8 0 11 5v10z", k.cream); // belly
+  c.clip(fixed(BODY));
+  shape(c, fixed("M-9 18Q-4 5 8 5q8 0 11 5v10z"), k.cream); // belly
   c.restore();
-  shape(c, BODY, null, k.ink, 2.8);
+  shape(c, fixed(BODY), null, k.ink, 2.8);
   // Face.
   if (pose.dead) {
-    shape(c, "M4.5-8.5l5.6 5.6M10.1-8.5L4.5-2.9", null, k.ink, 2.5);
+    shape(c, fixed("M4.5-8.5l5.6 5.6M10.1-8.5L4.5-2.9"), null, k.ink, 2.5);
   } else {
     c.fillStyle = k.ink;
     c.beginPath();
@@ -283,7 +284,7 @@ function drawBird(c: Ctx, k: Palette, x: number, pose: BirdPose) {
     c.beginPath();
     c.arc(8.4, -6.6, 0.95, 0, 7);
     c.fill();
-    if (pose.diving) shape(c, "M3.5-11.5l6 1.6", null, k.ink, 2.2); // concentrating
+    if (pose.diving) shape(c, fixed("M3.5-11.5l6 1.6"), null, k.ink, 2.2); // concentrating
   }
   c.globalAlpha = 0.55;
   c.fillStyle = k.coral;
@@ -294,8 +295,8 @@ function drawBird(c: Ctx, k: Palette, x: number, pose: BirdPose) {
   // Wing: three feathers, hinged at the shoulder.
   c.translate(0, 1.5);
   c.rotate(pose.dead ? -0.7 : wingAngle(t, pose.diving));
-  shape(c, "M1-4.5C-5-8.5-13-7-20-2.5q-.5 4.5 4.5 4.3.3 4.2 5 3.6 1 3.4 5.2 2.2C1 6.5 4.5 0 1-4.5z", k.cream, k.ink, 2.6);
-  shape(c, "M-14 1.2q3-.2 5-1.6M-9.5 4.8q3-.6 4.8-2.4", null, k.ink, 1.8);
+  shape(c, fixed("M1-4.5C-5-8.5-13-7-20-2.5q-.5 4.5 4.5 4.3.3 4.2 5 3.6 1 3.4 5.2 2.2C1 6.5 4.5 0 1-4.5z"), k.cream, k.ink, 2.6);
+  shape(c, fixed("M-14 1.2q3-.2 5-1.6M-9.5 4.8q3-.6 4.8-2.4"), null, k.ink, 1.8);
   c.restore();
 }
 
@@ -316,6 +317,7 @@ export function createScene(canvas: HTMLCanvasElement, calm: boolean) {
   let viewW = 400;
   let layers: { img: HTMLCanvasElement; width: number; speed: number }[] = [];
   let boards: HTMLCanvasElement;
+  let stacks = new Map<string, HTMLCanvasElement>(); // books on screen
   let feathers: Feather[] = [];
   let lastNow = 0;
 
@@ -334,6 +336,24 @@ export function createScene(canvas: HTMLCanvasElement, calm: boolean) {
 
   const strip = (img: HTMLCanvasElement, width: number, offset: number) => {
     for (let x = -(offset % width); x < viewW; x += width) c.drawImage(img, x, 0, width + 0.5, VIEW_H);
+  };
+
+  /** A pile of books is dozens of lines, so each is drawn once and then moved along as a picture. */
+  const books = (pipe: Pipe, x: number, keep: Map<string, HTMLCanvasElement>) => {
+    const key = `${pipe.index}/${pipe.bottom}`;
+    const top = Math.floor((pipe.bottom - 5) * scale); // in whole pixels, to stay sharp
+    let img = stacks.get(key);
+    if (!img) {
+      img = document.createElement("canvas");
+      img.width = Math.ceil((WORLD.pipeWidth + BOOKS_PAD * 2) * scale);
+      img.height = canvas.height - top;
+      const t = img.getContext("2d")!;
+      t.setTransform(scale, 0, 0, scale, 0, -top);
+      t.lineJoin = t.lineCap = "round";
+      drawBooks(t, k, pipe, BOOKS_PAD);
+    }
+    keep.set(key, img);
+    c.drawImage(img, x - BOOKS_PAD, top / scale, img.width / scale, img.height / scale);
   };
 
   return {
@@ -357,6 +377,7 @@ export function createScene(canvas: HTMLCanvasElement, calm: boolean) {
         { img: tile(ROOM_TILE, drawRoom), width: ROOM_TILE, speed: calm ? 0 : 0.34 },
       ];
       boards = tile(BOARD_TILE, drawBoards);
+      stacks.clear();
     },
 
     /** Feathers everywhere. */
@@ -380,10 +401,12 @@ export function createScene(canvas: HTMLCanvasElement, calm: boolean) {
       const shown = world.pipes
         .map((p) => ({ p, x: p.x - distance + bx }))
         .filter(({ x }) => x > -WORLD.pipeWidth - 12 && x < viewW + 12);
+      const onScreen = new Map<string, HTMLCanvasElement>();
       for (const { p, x } of shown) {
         drawCurtain(c, k, p, x, calm ? 0 : Math.sin(now / 700 + p.index * 1.7) * 1.6);
-        drawBooks(c, k, p, x);
+        books(p, x, onScreen);
       }
+      stacks = onScreen;
       // Curtain rail along the ceiling, with rings.
       const rail = `M-5 7H${viewW + 5}`;
       shape(c, rail, null, k.ink, 9);

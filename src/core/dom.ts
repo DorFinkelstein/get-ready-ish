@@ -53,6 +53,21 @@ export function svg(markup: string, className?: string): SVGSVGElement {
   return node;
 }
 
+const drawn = new Map<string, SVGSVGElement>();
+/** Like svg(), for art that's used over and over (avatars, icons): parsed once, then copied. */
+export function stamp(markup: string, className?: string): SVGSVGElement {
+  let first = drawn.get(markup);
+  if (!first) drawn.set(markup, (first = svg(markup)));
+  const copy = first.cloneNode(true) as SVGSVGElement;
+  if (className) copy.classList.add(...className.split(" "));
+  return copy;
+}
+
+/** For text that's updated every frame: the page only has to be laid out again when it really changed. */
+export function setText(el: Element, text: string) {
+  if (el.textContent !== text) el.textContent = text;
+}
+
 export function clear(el: Element) {
   while (el.firstChild) el.firstChild.remove();
 }
@@ -77,7 +92,7 @@ export function countUp(el: Element, from: number, to: number, ms = 900) {
   }
   const start = clock.perf();
   const step = (now: number) => {
-    const t = Math.min(1, (now - start) / ms);
+    const t = Math.max(0, Math.min(1, (now - start) / ms)); // a frame's time can be just before `start`
     const eased = 1 - Math.pow(1 - t, 3);
     el.textContent = String(Math.round(from + (to - from) * eased));
     if (t < 1) clock.requestFrame(step);

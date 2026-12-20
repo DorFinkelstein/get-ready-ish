@@ -58,6 +58,7 @@ Each game is a `GameModule` (`runtime.ts`):
 - `run(ctx)` runs on every device. Host logic sits inside `if (ctx.isHost)`; the rest is the view.
   Players talk to the host with `ctx.toHost`, the host answers with `ctx.broadcast` / `ctx.sendTo`.
 - `bot()` plays for a bot, on the host. The bots themselves are in `src/bots/`.
+- If the host waits for everyone, also check with `ctx.every(500, …)` whether whoever is missing has left (`ctx.alive()`).
 - Validate every guest message on the host: sender, phase and content.
 - Don't broadcast secrets, such as who the imposter is or who wrote an answer, before the results.
 
@@ -65,6 +66,13 @@ Games where everyone plays alone against one clock and the highest number wins (
 `race.ts`: host tally, countdown, live board and results. Flappy Bird is split into `flappyWorld.ts`
 (physics, seeded so everyone gets the same gaps) and `flappyArt.ts` (canvas, colors read from tokens).
 T-Rex Runner is split the same way, and `canvasPen.ts` holds the drawing helpers both use.
+
+Keep frames cheap: `setText()` for text updated every frame, `stamp()` for icons and avatars (`core/dom.ts`), `fixed()` for
+canvas shapes that never change. Flappy Bird's book piles are drawn once and moved as pictures. Full-canvas pictures cost
+more than they save, so measure before adding one.
+
+With reduced motion, `base.css` makes every animation instant. If the game depends on an animation's length (the targets in
+Aim do), it needs an exception.
 
 The canvas play area (input, loop, notes) both use is in `arcade.ts`. Presses next to the picture
 count too, unless they land on a button. A keyboard game needs `holdFocus()` from there, or the settings button keeps
@@ -88,6 +96,7 @@ Bots are real opponents for people with nobody to play with, so they should come
 with good and bad moments, never all or nothing. They run on the host only and go through the same messages and checks as guests.
 - `index.ts` adds and removes them. They count as players. When a real person joins a full lobby, a bot gives up its seat.
 - `mind.ts` gives each bot a character from its id (pace, skill, chaos, typing style) and has the helpers for human timing.
+  Bot knowledge that takes work goes in `once()`, or it slows down the start for everybody.
   Nobody answers instantly: use `typingMs` and `between`, always through `b.later` (game time).
 - Social games have hand-written knowledge: `dumbAnswers.ts`, `imposterHints.ts`, `tabooClues.ts`, `sketches.ts`, `commonWords.ts`.
   **A new question, Imposter word or Taboo card needs a line there too**, matched by exact text. Without one, bots shrug.

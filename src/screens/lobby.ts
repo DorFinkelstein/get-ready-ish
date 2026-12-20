@@ -56,7 +56,11 @@ export const lobbyScreen: Screen = (root) => {
   const startBtn = h("button", { class: "btn btn-primary btn-lg btn-block", type: "button" }, c.start);
   startBtn.addEventListener("click", startRound);
   const startNote = h("p", { class: "hint center" });
-  const controls = h("div", { class: "lobby-controls" });
+  // Built once: taking a button off the page and back drops its focus, and a click that's halfway.
+  const controls = h("div", { class: "lobby-controls" },
+    s0.isHost
+      ? [startBtn, startNote, settingsBtn, idleBtn]
+      : [h("p", { class: "waiting-note" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), c.waitingHost), idleBtn]);
 
   const statusLine = h("p", { class: "status-line", role: "status", "aria-live": "polite" });
   const countLabel = h("span", { class: "card-count" });
@@ -122,7 +126,6 @@ export const lobbyScreen: Screen = (root) => {
       : s.isHost ? c.status.hostEmpty : "";
 
     // controls
-    clear(controls);
     if (s.isHost) {
       const playable = playableGames(s).length > 0;
       const need = minPlayersNeeded(s);
@@ -134,9 +137,6 @@ export const lobbyScreen: Screen = (root) => {
         : !playable ? c.needMore(need - s.players.length)
         : locked.length ? c.needMoreFor(locked.map((g) => g.name), Math.max(...locked.map((g) => g.minPlayers)) - s.players.length)
         : "";
-      controls.append(startBtn, startNote, settingsBtn, idleBtn);
-    } else {
-      controls.append(h("p", { class: "waiting-note" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), c.waitingHost), idleBtn);
     }
     first = false;
   }

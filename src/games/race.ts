@@ -1,7 +1,7 @@
 // Shared by the "everyone plays alone against the same clock, highest number wins" games
 // (Aim, Flappy Bird, T-Rex Runner): host tally, countdown and clock, live board, results.
 import { clock } from "../core/clock";
-import { clear, h, replay } from "../core/dom";
+import { clear, h, replay, setText } from "../core/dom";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
 import type { GameCtx, Life } from "./runtime";
@@ -175,22 +175,36 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
 
   // ---- live board
   const counts: Record<string, number> = Object.fromEntries(ids.map((id) => [id, 0]));
+  const seats = new Map(ids.map((id) => {
+    const p = ctx.player(id);
+    const bar = h("span");
+    const n = h("span", { class: "race-row-n" });
+    const el = h("li", null,
+      p ? avatarBadge(p, "sm") : null,
+      h("span", { class: "race-row-main" },
+        h("span", { class: "race-row-name" }, p?.name ?? "???"),
+        h("span", { class: "race-row-bar" }, bar)
+      ),
+      n
+    );
+    return [id, { el, bar, n }];
+  }));
+  let shownOrder = "";
+  /** Runs on every hit, so it only touches what changed. */
   const renderBoard = () => {
     const rows = ids.map((id) => ({ id, n: counts[id] })).sort((a, b) => b.n - a.n);
     const max = Math.max(1, rows[0].n);
-    board.replaceChildren(
-      ...rows.map((r) => {
-        const p = ctx.player(r.id);
-        return h("li", { class: `race-row${r.id === ctx.selfId ? " is-me" : ""} ${opts.rowClass?.(r.id) ?? ""}` },
-          p ? avatarBadge(p, "sm") : null,
-          h("span", { class: "race-row-main" },
-            h("span", { class: "race-row-name" }, p?.name ?? "???"),
-            h("span", { class: "race-row-bar" }, h("span", { style: `transform:scaleX(${r.n / max})` }))
-          ),
-          h("span", { class: "race-row-n" }, String(r.n))
-        );
-      })
-    );
+    for (const r of rows) {
+      const { el, bar, n } = seats.get(r.id)!;
+      const look = `race-row${r.id === ctx.selfId ? " is-me" : ""} ${opts.rowClass?.(r.id) ?? ""}`;
+      if (el.className !== look) el.className = look;
+      bar.style.transform = `scaleX(${r.n / max})`;
+      setText(n, String(r.n));
+    }
+    const order = rows.map((r) => r.id).join();
+    if (order === shownOrder) return;
+    shownOrder = order;
+    board.replaceChildren(...rows.map((r) => seats.get(r.id)!.el));
   };
   renderBoard();
   ctx.on("scores", (p) => {
@@ -214,7 +228,7 @@ export function raceView(ctx: GameCtx<RaceMy, null>, opts: ViewOptions) {
     const left = localEnd - clock.now();
     if (left <= 0) return end();
     timeFill.style.transform = `scaleX(${left / durationMs})`;
-    timeNum.textContent = String(Math.ceil(left / 1000));
+    setText(timeNum, String(Math.ceil(left / 1000)));
     hud.classList.toggle("is-urgent", left <= 5000);
     raf = clock.requestFrame(frame);
   };

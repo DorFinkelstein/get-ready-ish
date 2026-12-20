@@ -63,8 +63,16 @@ export function quad(c: Ctx, rnd: () => number, x: number, y: number, w: number,
   c.closePath();
 }
 
-export function shape(c: Ctx, d: string, fill: string | null, stroke?: string, width = 3) {
-  const path = new Path2D(d);
+const fixedPaths = new Map<string, Path2D>();
+/** For shapes that never change: the path is only read the first time, not on every frame. */
+export function fixed(d: string): Path2D {
+  let path = fixedPaths.get(d);
+  if (!path) fixedPaths.set(d, (path = new Path2D(d)));
+  return path;
+}
+
+export function shape(c: Ctx, d: string | Path2D, fill: string | null, stroke?: string, width = 3) {
+  const path = typeof d === "string" ? new Path2D(d) : d;
   if (fill) {
     c.fillStyle = fill;
     c.fill(path);

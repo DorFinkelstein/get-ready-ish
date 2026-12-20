@@ -1,5 +1,5 @@
 // Interface and game icons, drawn in the same outline style as the avatars.
-import { svg } from "../core/dom";
+import { stamp } from "../core/dom";
 
 const wrap = (body: string, vb = "0 0 64 64") =>
   `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
@@ -80,5 +80,5 @@ export const ICONS = {
 export type IconId = keyof typeof ICONS;
 
 export function icon(id: IconId, className = "icon"): SVGSVGElement {
-  return svg(ICONS[id], className);
+  return stamp(ICONS[id], className);
 }

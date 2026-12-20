@@ -22,6 +22,12 @@ export function mindOf(id: string): Mind {
   return { pace: 0.8 + r() * 0.5, skill: r(), chaos: r(), lazy: r() < 0.5 };
 }
 
+/** Works something out the first time it's asked for. Most devices never run a bot, so they shouldn't wait for this at the start. */
+export function once<T extends object>(make: () => T) {
+  let made: T | undefined;
+  return () => (made ??= make());
+}
+
 export const chance = (p: number) => Math.random() < p;
 export const between = (a: number, b: number) => a + Math.random() * (b - a);
 /** Around zero, rarely further out than 3. */

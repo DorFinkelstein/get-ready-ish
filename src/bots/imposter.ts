@@ -3,18 +3,18 @@
 import type { BotCtx } from "../games/runtime";
 import { same, tokens } from "../games/tabooMatch";
 import { HINTS, VAGUE } from "./imposterHints";
-import { between, chance, hash, inTheirStyle, keywords, mindOf, pickBy, typingMs, wobble, type Mind } from "./mind";
+import { between, chance, hash, inTheirStyle, keywords, mindOf, once, pickBy, typingMs, wobble, type Mind } from "./mind";
 
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const VAGUE_KEYS = new Set(VAGUE.map(plain));
 const meaning = (text: string) => keywords(tokens(text).words);
-const vocabulary = new Map([...HINTS].map(([word, hints]) => [word, [...new Set(meaning([word, ...hints].join(" ")))]]));
+const vocabulary = once(() => new Map([...HINTS].map(([word, hints]) => [word, [...new Set(meaning([word, ...hints].join(" ")))]])));
 
 /** The secret words someone could mean by this. Looked up once per word: comparing endings is slow. */
 const meant = new Map<string, Set<string>>();
 function couldBe(said: string) {
   let found = meant.get(said);
-  if (!found) meant.set(said, (found = new Set([...vocabulary].filter(([, own]) => own.some((v) => same(said, v))).map(([w]) => w))));
+  if (!found) meant.set(said, (found = new Set([...vocabulary()].filter(([, own]) => own.some((v) => same(said, v))).map(([w]) => w))));
   return found;
 }
 

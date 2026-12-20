@@ -4,7 +4,7 @@
 import { clickPace } from "../bots/arcade";
 import { between, mindOf } from "../bots/mind";
 import { clock } from "../core/clock";
-import { clear, h, motionReduced, replay, svg } from "../core/dom";
+import { clear, h, motionReduced, replay, setText, stamp } from "../core/dom";
 import { copy } from "../core/copy";
 import { play } from "../core/audio";
 import { avatarBadge } from "../ui/parts";
@@ -74,8 +74,8 @@ export function toyTrack(life: Life, o: TrackOptions) {
   const skirting = h("div", { class: "ck-tiles ck-tiles-wall" });
   const floor = h("div", { class: "ck-tiles ck-tiles-floor" });
   for (let i = 0; i < 4; i++) {
-    skirting.append(svg(SKIRTING));
-    floor.append(svg(FLOOR));
+    skirting.append(stamp(SKIRTING));
+    floor.append(stamp(FLOOR));
   }
   const ground = h("div", { class: "ck-ground" });
   const note = h("div", { class: "flappy-note ck-note is-hidden" });
@@ -100,7 +100,7 @@ export function toyTrack(life: Life, o: TrackOptions) {
   const mine = racers.find((r) => r.id === selfId)!;
 
   // ---- sizes: the arena decides, everything else follows
-  const view = { width: 0, meter: 40, carW: 100, front: 100, wallTile: 600 };
+  const view = { width: 0, strip: 0, meter: 40, carW: 100, front: 100, wallTile: 600 };
   let track: SVGSVGElement | null = null;
   const measure = () => {
     const width = arena.clientWidth;
@@ -121,8 +121,12 @@ export function toyTrack(life: Life, o: TrackOptions) {
     ground.prepend((track = next));
     el.scrollIntoView({ block: "nearest" });
   };
-  const resizer = new ResizeObserver(measure);
+  const resizer = new ResizeObserver((sized) => {
+    view.strip = strip.clientWidth;
+    if (sized.some((s) => s.target === arena)) measure();
+  });
   resizer.observe(arena);
+  resizer.observe(strip); // it gives way when the number next to it gets longer
 
   // ---- clicking
   let racing = false;
@@ -164,7 +168,7 @@ export function toyTrack(life: Life, o: TrackOptions) {
   life.every(REPORT_MS, () => {
     const now = clock.perf();
     clicks = clicks.filter((t) => now - t < 1000);
-    if (mine.d < FINISH) cps.textContent = c.cps(clicks.length);
+    if (mine.d < FINISH) setText(cps, c.cps(clicks.length));
   });
 
   const say = (text: string, ms = 0) => {
@@ -215,7 +219,7 @@ export function toyTrack(life: Life, o: TrackOptions) {
       r.art.turn((r.shown * view.meter) / view.carW, r.wind);
       r.el.style.transform = `translate3d(${(r.shown * view.meter - view.carW * 0.93).toFixed(1)}px,0,0)`;
       r.el.classList.toggle("is-rolling", moved > dt * 0.4);
-      r.pip.style.left = `${Math.min(1, r.shown / FINISH) * 100}%`;
+      r.pip.style.transform = `translateX(${(Math.min(1, r.shown / FINISH) * view.strip).toFixed(2)}px)`;
     }
     const end = FINISH * view.meter - view.width * 0.6;
     const camera = Math.min(mine.shown * view.meter - view.front, Math.max(end, -view.front));
@@ -354,7 +358,7 @@ const clicker: GameModule<My, null> = {
       if (!mine.shown) return;
       const at = places.indexOf(ctx.selfId);
       const rank = at >= 0 ? at + 1 : 1 + racers.filter((r) => r !== mine && (places.includes(r.id) || r.shown > mine.shown)).length;
-      placeNum.textContent = c.ordinal(rank);
+      setText(placeNum, c.ordinal(rank));
     });
 
     const stop = () => {
